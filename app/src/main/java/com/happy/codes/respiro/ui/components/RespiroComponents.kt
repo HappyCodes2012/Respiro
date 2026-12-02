@@ -65,6 +65,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -205,6 +207,8 @@ fun RespiroTopBar(
     }
 }
 
+private const val MAX_NAV_FONT_SCALE = 1.3f
+
 data class NavItem(val label: String, @DrawableRes val icon: Int)
 
 /** Bottom navigation: the selected item gets a lime pill behind its icon. */
@@ -255,11 +259,15 @@ private fun NavBarItem(item: NavItem, isSelected: Boolean, onClick: () -> Unit, 
                 modifier = Modifier.size(24.dp).scale(iconScale),
             )
         }
+        // Labels stop growing at 130% font scale so four tabs still fit; the rest of the app keeps scaling.
+        val fontScale = LocalDensity.current.fontScale
+        val navStyle = if (fontScale > MAX_NAV_FONT_SCALE) RespiroType.Nav.copy(fontSize = RespiroType.Nav.fontSize * (MAX_NAV_FONT_SCALE / fontScale)) else RespiroType.Nav
         Text(
             item.label,
-            style = if (isSelected) RespiroType.Nav.copy(fontWeight = FontWeight.Bold) else RespiroType.Nav,
+            style = if (isSelected) navStyle.copy(fontWeight = FontWeight.Bold) else navStyle,
             color = label,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

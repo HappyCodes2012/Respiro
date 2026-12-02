@@ -57,6 +57,11 @@ class LogRepository(private val dao: LogDao, private val clock: Clock = Clock.sy
 
     suspend fun delete(id: Long) = dao.delete(id)
 
+    /** Puts a deleted set back exactly as it was (for Undo); it gets a new id. */
+    suspend fun restore(entry: LogEntry) {
+        dao.insertAll(listOf(entry.toRow().copy(id = 0)))
+    }
+
     companion object {
         const val MAX_SETS = 20
     }

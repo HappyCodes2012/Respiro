@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +86,8 @@ class PlatesContext(
 
 @Composable
 fun PlatesScreen(
+    loadRequest: Long?,
+    onLoadHandled: () -> Unit,
     onOpenPaywall: () -> Unit,
     onOpenBars: () -> Unit,
     onOpenScheme: () -> Unit,
@@ -106,6 +109,8 @@ fun PlatesScreen(
     val shown = if (mode.pro && !isPro) PlatesMode.CALCULATOR else mode
     var barSheet by rememberSaveable { mutableStateOf(false) }
     val reduceMotion = rememberReduceMotion()
+    // "Load in Plates" from the Log: show the calculator with that weight.
+    LaunchedEffect(loadRequest) { if (loadRequest != null) mode = PlatesMode.CALCULATOR }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ModeChips(
@@ -133,6 +138,8 @@ fun PlatesScreen(
             when (m) {
                 PlatesMode.CALCULATOR -> CalculatorMode(
                     ctx,
+                    incoming = loadRequest,
+                    onIncomingHandled = onLoadHandled,
                     onBar = { barSheet = true },
                     onCollars = { on -> scope.launch { container.settings.setCollars(on) } },
                     modifier = page,
@@ -168,9 +175,22 @@ fun PlatesScreen(
 }
 
 @Composable
-private fun CalculatorMode(ctx: PlatesContext, onBar: () -> Unit, onCollars: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+private fun CalculatorMode(
+    ctx: PlatesContext,
+    incoming: Long?,
+    onIncomingHandled: () -> Unit,
+    onBar: () -> Unit,
+    onCollars: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val locale = currentLocale()
     var input by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(incoming) {
+        if (incoming != null) {
+            input = Format.centi(incoming, locale)
+            onIncomingHandled()
+        }
+    }
     val target = Weights.parse(input)
     val invalid = input.isNotBlank() && target == null
     val result = remember(target, ctx.bar, ctx.inventory) {

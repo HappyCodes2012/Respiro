@@ -1,8 +1,10 @@
 <resources>
     <!-- Navigation -->
-    <string name="tab_timer">Temporizador</string>
+    <!-- Short label: "Temporizador" clips in the four-tab bar at 130% text size. -->
+    <string name="tab_timer">Descanso</string>
     <string name="tab_plates">Discos</string>
     <string name="tab_one_rm">1RM</string>
+    <string name="tab_log">Registro</string>
     <string name="action_settings">Ajustes</string>
     <string name="action_back">Atrás</string>
 
@@ -212,4 +214,70 @@
     <string name="settings_saved_bars_note">Safety squat, barra hexagonal y más</string>
     <string name="settings_warmup">Esquemas de calentamiento</string>
     <string name="settings_warmup_note">Crea tus propias rampas</string>
+    <!-- Registro -->
+    <string name="log_tab_history">Historial</string>
+    <string name="log_tab_progress">Progreso</string>
+    <string name="log_lifts_cd">Ejercicio</string>
+    <string name="lift_squat">Sentadilla</string>
+    <string name="lift_bench">Banca</string>
+    <string name="lift_deadlift">Peso muerto</string>
+    <string name="log_best_e1rm">Mejor 1RM est.</string>
+    <string name="log_best_cd">Mejor máximo estimado</string>
+    <string name="log_heaviest">Más pesada %1$s × %2$d</string>
+    <string name="log_new_pr">Nuevo PR</string>
+    <string name="log_today">Hoy · %1$s</string>
+    <plurals name="log_sets_count">
+        <item quantity="one">%d serie</item>
+        <item quantity="many">%d series</item>
+        <item quantity="other">%d series</item>
+    </plurals>
+    <string name="log_rpe">RPE %1$s</string>
+    <string name="log_history_cd">Historial de series</string>
+    <string name="log_row_cd">%1$s a %2$d repeticiones, máximo estimado %3$s</string>
+    <string name="log_row_pr_cd">Récord personal</string>
+    <string name="log_empty_squat">Aún no hay series de sentadilla</string>
+    <string name="log_empty_bench">Aún no hay series de banca</string>
+    <string name="log_empty_deadlift">Aún no hay series de peso muerto</string>
+    <string name="log_empty_body">Registra una serie y Respiro estimará tu máximo, marcará tus PR y seguirá tu progreso. Registrar es siempre gratis.</string>
+    <string name="log_first_set">Registrar primera serie</string>
+    <string name="log_estimate_1rm">Calcular un máximo en 1RM</string>
+    <string name="log_set">Registrar serie</string>
+    <string name="log_edit_title">Editar serie</string>
+    <string name="log_close_cd">Cerrar</string>
+    <string name="log_weight">Peso</string>
+    <string name="log_reps">Reps</string>
+    <string name="log_sets">Series</string>
+    <string name="log_less_cd">Menos %1$s</string>
+    <string name="log_more_cd">Más %1$s</string>
+    <string name="log_rpe_optional">RPE · opcional</string>
+    <string name="log_note">Nota (opcional)</string>
+    <string name="log_repeat_last">Repetir última</string>
+    <string name="log_save">Guardar serie</string>
+    <string name="log_save_changes">Guardar cambios</string>
+    <string name="log_error_weight">Introduce un peso mayor que 0 %1$s para guardar la serie.</string>
+    <string name="log_menu_load">Cargar %1$s en Discos</string>
+    <string name="log_menu_edit">Editar serie</string>
+    <string name="log_menu_delete">Eliminar serie</string>
+    <string name="log_deleted">Serie eliminada</string>
+    <plurals name="log_saved">
+        <item quantity="one">Serie registrada</item>
+        <item quantity="many">%d series registradas</item>
+        <item quantity="other">%d series registradas</item>
+    </plurals>
+    <string name="log_saved_pr">Nuevo PR: máximo estimado de %1$s</string>
+
+    <!-- Registro: progreso -->
+    <string name="log_progress_title">1RM est. · %1$s</string>
+    <string name="log_range_1m">1M</string>
+    <string name="log_range_3m">3M</string>
+    <string name="log_range_6m">6M</string>
+    <string name="log_range_1y">1A</string>
+    <string name="log_range_all">Todo</string>
+    <plurals name="log_change_days">
+        <item quantity="one">%1$s · %2$d día</item>
+        <item quantity="many">%1$s · %2$d días</item>
+        <item quantity="other">%1$s · %2$d días</item>
+    </plurals>
+    <string name="log_progress_empty">Registra %1$s en dos días distintos para ver tu tendencia.</string>
+    <string name="log_chart_cd">El máximo estimado de %1$s pasó de %2$s a %3$s</string>
 </resources>
