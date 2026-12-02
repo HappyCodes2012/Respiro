@@ -27,6 +27,12 @@ class FormatTest {
     }
 
     @Test
+    fun `fixed one decimal keeps trailing zero for the 1RM tables`() {
+        assertEquals("104,0", Format.number(103.96, es, maxFractionDigits = 1, minFractionDigits = 1))
+        assertEquals("115.5", Format.number(115.5, en, maxFractionDigits = 1, minFractionDigits = 1))
+    }
+
+    @Test
     fun `durations round up to the next second`() {
         assertEquals("1:30", Format.duration(90_000))
         assertEquals("1:30", Format.duration(89_001))

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ splash icon: the ring draws itself in, like a rest timer filling up. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/splash_ring">
+    <target
+        android:name="ring"
+        android:animation="@animator/splash_ring_draw" />
+</animated-vector>

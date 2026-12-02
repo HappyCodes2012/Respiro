@@ -12,10 +12,10 @@ import java.util.Locale
 /** Locale-aware formatting. Spanish shows "102,5"; English shows "102.5". */
 object Format {
 
-    fun number(value: Double, locale: Locale, maxFractionDigits: Int = 2): String =
+    fun number(value: Double, locale: Locale, maxFractionDigits: Int = 2, minFractionDigits: Int = 0): String =
         NumberFormat.getNumberInstance(locale).apply {
             maximumFractionDigits = maxFractionDigits
-            minimumFractionDigits = 0
+            minimumFractionDigits = minFractionDigits
             isGroupingUsed = false
         }.format(value)
 

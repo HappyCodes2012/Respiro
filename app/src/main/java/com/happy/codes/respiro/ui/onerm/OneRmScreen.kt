@@ -1,18 +1,17 @@
 package com.happy.codes.respiro.ui.onerm
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,25 +21,42 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.data.UserSettings
 import com.happy.codes.respiro.domain.OneRepMax
 import com.happy.codes.respiro.domain.OneRmFormula
+import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.domain.Weights
+import com.happy.codes.respiro.ui.Format
+import com.happy.codes.respiro.ui.components.NumberInput
+import com.happy.codes.respiro.ui.components.RespiroCard
+import com.happy.codes.respiro.ui.components.SectionLabel
+import com.happy.codes.respiro.ui.components.caps
+import com.happy.codes.respiro.ui.currentLocale
+import com.happy.codes.respiro.ui.theme.RespiroColors
+import com.happy.codes.respiro.ui.theme.RespiroShapes
+import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.unitLabel
-import com.happy.codes.respiro.ui.weightText
+import java.util.Locale
+
+private const val GRID_COLUMNS = 4
 
 @Composable
 fun OneRmScreen(modifier: Modifier = Modifier) {
     val container = LocalAppContainer.current
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
     val unit = settings.unit
+    val locale = currentLocale()
 
     var weightInput by rememberSaveable { mutableStateOf("") }
     var repsInput by rememberSaveable { mutableStateOf("") }
@@ -53,96 +69,185 @@ fun OneRmScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(
-                value = weightInput,
-                onValueChange = { weightInput = it.take(9) },
-                label = { Text(stringResource(R.string.orm_weight_label)) },
-                suffix = { Text(unitLabel(unit)) },
-                singleLine = true,
-                isError = weightError,
-                supportingText = if (weightError) {
-                    { Text(stringResource(R.string.plates_invalid)) }
-                } else {
-                    null
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-                modifier = Modifier.weight(1.4f),
-            )
-            OutlinedTextField(
-                value = repsInput,
-                onValueChange = { repsInput = it.filter(Char::isDigit).take(2) },
-                label = { Text(stringResource(R.string.orm_reps_label)) },
-                singleLine = true,
-                isError = repsError,
-                supportingText = if (repsError) {
-                    { Text(stringResource(R.string.orm_reps_invalid, OneRepMax.MAX_REPS)) }
-                } else {
-                    null
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                modifier = Modifier.weight(1f),
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                InputCard(
+                    label = stringResource(R.string.orm_weight_label),
+                    value = weightInput,
+                    onValueChange = { weightInput = it.take(9) },
+                    unit = unitLabel(unit),
+                    error = weightError,
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Next,
+                    modifier = Modifier.weight(1f),
+                )
+                InputCard(
+                    label = stringResource(R.string.orm_reps_label),
+                    value = repsInput,
+                    onValueChange = { repsInput = it.filter(Char::isDigit).take(2) },
+                    unit = null,
+                    error = repsError,
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (weightError) ErrorText(stringResource(R.string.plates_invalid))
+            if (repsError) ErrorText(stringResource(R.string.orm_reps_invalid, OneRepMax.MAX_REPS))
         }
 
         if (estimate == null) {
-            Text(stringResource(R.string.orm_hint), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.orm_hint), style = RespiroType.Caption, color = RespiroColors.Muted)
             return@Column
         }
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(stringResource(R.string.orm_estimated), style = MaterialTheme.typography.labelLarge)
-                Text(
-                    weightText(estimate.average, unit),
-                    style = MaterialTheme.typography.displayMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                if (!estimate.reliable) {
-                    Text(
-                        stringResource(R.string.orm_unreliable, OneRepMax.RELIABLE_MAX_REPS),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+        HeroCard(estimate.average, unit, estimate.reliable, locale)
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionLabel(stringResource(R.string.orm_formulas))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OneRmFormula.entries.forEach { formula ->
+                    RespiroCard(
+                        modifier = Modifier.weight(1f),
+                        shape = RespiroShapes.Chip,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            stringResource(formula.label()),
+                            style = RespiroType.CaptionSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = RespiroColors.Muted,
+                            maxLines = 1,
+                        )
+                        Text(
+                            oneDecimal(estimate.byFormula.getValue(formula), locale),
+                            style = RespiroType.Numeral,
+                            color = RespiroColors.Chalk,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }
 
-        Text(stringResource(R.string.orm_formulas), style = MaterialTheme.typography.titleMedium)
-        OneRmFormula.entries.forEach { formula ->
-            ValueRow(stringResource(formula.label()), weightText(estimate.byFormula.getValue(formula), unit))
-        }
-
-        HorizontalDivider()
-
-        Text(stringResource(R.string.orm_percent_table), style = MaterialTheme.typography.titleMedium)
-        OneRepMax.percentTable(estimate.average).forEach { row ->
-            ValueRow(stringResource(R.string.percent_value, row.percent), weightText(row.weight, unit))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionLabel(stringResource(R.string.orm_percent_table))
+            OneRepMax.percentTable(estimate.average).chunked(GRID_COLUMNS).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { item ->
+                        val percent = stringResource(R.string.percent_value, item.percent)
+                        val value = oneDecimal(item.weight, locale)
+                        val cd = "$percent: $value ${unitLabel(unit)}"
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp)
+                                .background(RespiroColors.Card, RespiroShapes.Tile)
+                                .padding(horizontal = 12.dp)
+                                .semantics(mergeDescendants = true) { contentDescription = cd },
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(percent, style = RespiroType.Label.copy(letterSpacing = 0.em), color = RespiroColors.Muted, maxLines = 1)
+                            Text(
+                                value,
+                                style = RespiroType.NumeralSmall,
+                                color = if (item.percent == 100) RespiroColors.Accent else RespiroColors.Chalk,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    repeat(GRID_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
 }
+
+@Composable
+private fun InputCard(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    unit: String?,
+    error: Boolean,
+    keyboardType: KeyboardType,
+    imeAction: ImeAction,
+    modifier: Modifier = Modifier,
+) {
+    RespiroCard(
+        modifier = modifier,
+        shape = RespiroShapes.Field,
+        border = BorderStroke(2.dp, if (error) RespiroColors.Error else RespiroColors.Line),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(label.caps(), style = RespiroType.Label, color = RespiroColors.Muted, maxLines = 1)
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            NumberInput(
+                value = value,
+                onValueChange = onValueChange,
+                style = RespiroType.FieldSmall,
+                keyboardType = keyboardType,
+                imeAction = imeAction,
+                placeholder = "0",
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = label },
+            )
+            if (unit != null) {
+                Text(unit, style = RespiroType.Unit, color = RespiroColors.Muted, modifier = Modifier.padding(bottom = 4.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroCard(value: Double, unit: WeightUnit, reliable: Boolean, locale: Locale) {
+    val title = stringResource(R.string.orm_estimated)
+    val valueText = oneDecimal(value, locale)
+    val unitText = unitLabel(unit)
+    RespiroCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { contentDescription = "$title: $valueText $unitText" },
+        color = RespiroColors.Accent,
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(title.caps(), style = RespiroType.Overline.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold), color = RespiroColors.Ground)
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(valueText, style = RespiroType.Hero, color = RespiroColors.Ground, maxLines = 1)
+            Text(
+                unitText,
+                style = RespiroType.Unit.copy(fontSize = 30.sp, fontWeight = FontWeight.Bold),
+                color = RespiroColors.Ground,
+                modifier = Modifier.padding(bottom = 10.dp),
+            )
+        }
+        if (!reliable) {
+            Text(
+                stringResource(R.string.orm_unreliable, OneRepMax.RELIABLE_MAX_REPS),
+                style = RespiroType.CaptionSmall,
+                color = RespiroColors.OnAccentMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ErrorText(text: String) {
+    Text(text, style = RespiroType.CaptionSmall, color = RespiroColors.Error)
+}
+
+/** 1RM values always show one decimal ("104,0"), as on the 1RM board. */
+private fun oneDecimal(value: Double, locale: Locale): String =
+    Format.number(value, locale, maxFractionDigits = 1, minFractionDigits = 1)
 
 private fun OneRmFormula.label(): Int = when (this) {
     OneRmFormula.EPLEY -> R.string.orm_epley
     OneRmFormula.BRZYCKI -> R.string.orm_brzycki
     OneRmFormula.LOMBARDI -> R.string.orm_lombardi
-}
-
-@Composable
-private fun ValueRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-    }
 }

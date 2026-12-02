@@ -5,26 +5,24 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -34,15 +32,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,11 +55,87 @@ import com.happy.codes.respiro.data.UserSettings
 import com.happy.codes.respiro.domain.RestTimer
 import com.happy.codes.respiro.domain.TimerState
 import com.happy.codes.respiro.ui.Format
+import com.happy.codes.respiro.ui.components.GhostButton
+import com.happy.codes.respiro.ui.components.PillButton
+import com.happy.codes.respiro.ui.components.TimerRing
+import com.happy.codes.respiro.ui.components.caps
+import com.happy.codes.respiro.ui.theme.RespiroColors
+import com.happy.codes.respiro.ui.theme.RespiroDimens
+import com.happy.codes.respiro.ui.theme.RespiroShapes
+import com.happy.codes.respiro.ui.theme.RespiroType
 import kotlinx.coroutines.delay
 
 private const val STEP_MS = 15_000L
+private const val CHIPS_PER_ROW = 4
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Every colour the timer needs for one state; see the four "Timer" boards. */
+private data class TimerLook(
+    val ringTrack: Color,
+    val ringArc: Color,
+    val number: Color,
+    val status: Color,
+    val overline: Color,
+    val chip: Color,
+    val chipText: Color,
+    val chipSelected: Color,
+    val chipSelectedText: Color,
+    val chipSelectedBorder: Color,
+    val step: Color,
+    val stepText: Color,
+    val stepDisabled: Color,
+    val stepDisabledText: Color,
+    val main: Color,
+    val mainText: Color,
+    val reset: Color,
+)
+
+private val DefaultLook = TimerLook(
+    ringTrack = RespiroColors.Raised,
+    ringArc = RespiroColors.Accent,
+    number = RespiroColors.Chalk,
+    status = RespiroColors.Muted,
+    overline = RespiroColors.Muted,
+    chip = RespiroColors.Chip,
+    chipText = RespiroColors.Chalk,
+    chipSelected = RespiroColors.Card,
+    chipSelectedText = RespiroColors.Accent,
+    chipSelectedBorder = RespiroColors.Accent,
+    step = RespiroColors.Raised,
+    stepText = RespiroColors.Chalk,
+    stepDisabled = RespiroColors.Raised,
+    stepDisabledText = RespiroColors.Disabled,
+    main = RespiroColors.Accent,
+    mainText = RespiroColors.Ground,
+    reset = RespiroColors.Chalk,
+)
+
+private val TakeoverLook = TimerLook(
+    ringTrack = RespiroColors.AccentTrack,
+    ringArc = RespiroColors.Ground,
+    number = RespiroColors.Ground,
+    status = RespiroColors.Ground,
+    overline = RespiroColors.OnAccentMuted,
+    chip = RespiroColors.AccentDim,
+    chipText = RespiroColors.Ground,
+    chipSelected = RespiroColors.Accent,
+    chipSelectedText = RespiroColors.Ground,
+    chipSelectedBorder = RespiroColors.Ground,
+    step = RespiroColors.AccentDim,
+    stepText = RespiroColors.Ground,
+    stepDisabled = RespiroColors.AccentDim,
+    stepDisabledText = RespiroColors.DisabledOnAccent,
+    main = RespiroColors.Ground,
+    mainText = RespiroColors.Accent,
+    reset = RespiroColors.Ground,
+)
+
+private fun lookFor(state: TimerState): TimerLook = when (state) {
+    is TimerState.Idle -> DefaultLook
+    is TimerState.Running -> DefaultLook.copy(status = RespiroColors.Accent)
+    is TimerState.Paused -> DefaultLook.copy(ringArc = RespiroColors.Chalk, status = RespiroColors.Chalk)
+    is TimerState.Finished -> TakeoverLook
+}
+
 @Composable
 fun TimerScreen(modifier: Modifier = Modifier) {
     val container = LocalAppContainer.current
@@ -78,76 +157,50 @@ fun TimerScreen(modifier: Modifier = Modifier) {
     KeepScreenOn(settings.keepScreenOn && state is TimerState.Running)
     val requestNotifications = rememberNotificationPermissionRequester()
 
+    val look = lookFor(state)
+    val finished = state is TimerState.Finished
     val remaining = RestTimer.remainingMs(state, now)
-    val progress by animateFloatAsState(RestTimer.progress(state, now), label = "timerProgress")
-    val remainingText = Format.duration(remaining)
-    val remainingCd = stringResource(R.string.timer_remaining_cd, remainingText)
+    // "Rest over" shows a closed ring, as on the takeover board.
+    val progress by animateFloatAsState(if (finished) 1f else RestTimer.progress(state, now), label = "timerProgress")
 
     Column(
-        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceEvenly,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(
+        TimerDial(
+            remainingMs = remaining,
+            progress = progress,
+            state = state,
+            look = look,
             modifier = Modifier
-                .weight(1f, fill = false)
-                .fillMaxWidth(0.9f)
-                .aspectRatio(1f),
-            contentAlignment = Alignment.Center,
-        ) {
-            CircularProgressIndicator(
-                progress = { progress },
-                modifier = Modifier.fillMaxSize(),
-                strokeWidth = 14.dp,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                strokeCap = StrokeCap.Round,
-            )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = remainingText,
-                    style = TextStyle(fontSize = 88.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
-                    color = if (state is TimerState.Finished) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.semantics { contentDescription = remainingCd },
-                )
-                Text(
-                    text = stringResource(statusLabel(state)),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+                .weight(1f)
+                .fillMaxWidth(),
+        )
 
-        Text(stringResource(R.string.timer_presets_title), style = MaterialTheme.typography.labelLarge)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            settings.presetsSec(isPro).forEach { sec ->
-                val ms = sec * 1000L
-                FilterChip(
-                    selected = state.durationMs == ms,
-                    onClick = {
-                        requestNotifications()
-                        controller.start(ms)
-                    },
-                    label = { Text(Format.duration(ms)) },
-                )
-            }
-        }
+        QuickStart(
+            presetsSec = settings.presetsSec(isPro),
+            selectedMs = state.durationMs,
+            look = look,
+            onPick = { ms ->
+                requestNotifications()
+                controller.start(ms)
+            },
+        )
 
         Row(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val minusCd = stringResource(R.string.timer_minus_15_cd)
-            val plusCd = stringResource(R.string.timer_plus_15_cd)
-            OutlinedButton(
+            StepButton(
+                text = stringResource(R.string.timer_minus_15),
+                description = stringResource(R.string.timer_minus_15_cd),
+                enabled = !finished,
+                look = look,
                 onClick = { controller.adjust(-STEP_MS) },
-                enabled = state !is TimerState.Finished,
-                modifier = Modifier.semantics { contentDescription = minusCd },
-            ) { Text(stringResource(R.string.timer_minus_15)) }
-
-            Button(
+            )
+            PillButton(
                 onClick = {
                     when (state) {
                         is TimerState.Idle, is TimerState.Finished -> {
@@ -158,26 +211,139 @@ fun TimerScreen(modifier: Modifier = Modifier) {
                         is TimerState.Paused -> controller.resume()
                     }
                 },
+                containerColor = look.main,
+                contentColor = look.mainText,
                 modifier = Modifier
-                    .height(64.dp)
-                    .widthIn(min = 140.dp),
+                    .weight(1f)
+                    .height(RespiroDimens.TimerButton),
             ) {
-                Text(stringResource(primaryLabel(state)), style = MaterialTheme.typography.titleLarge)
+                Icon(painterResource(primaryIcon(state)), contentDescription = null, modifier = Modifier.size(26.dp))
+                Text(stringResource(primaryLabel(state)).caps(), style = RespiroType.Button, maxLines = 1)
             }
-
-            OutlinedButton(
+            StepButton(
+                text = stringResource(R.string.timer_plus_15),
+                description = stringResource(R.string.timer_plus_15_cd),
+                enabled = !finished,
+                look = look,
                 onClick = { controller.adjust(STEP_MS) },
-                enabled = state !is TimerState.Finished,
-                modifier = Modifier.semantics { contentDescription = plusCd },
-            ) { Text(stringResource(R.string.timer_plus_15)) }
+            )
         }
 
-        TextButton(onClick = controller::reset, enabled = state !is TimerState.Idle) {
-            Text(stringResource(R.string.timer_reset))
+        GhostButton(
+            text = stringResource(R.string.timer_reset),
+            onClick = controller::reset,
+            icon = R.drawable.ic_restart,
+            enabled = state !is TimerState.Idle,
+            color = look.reset,
+            style = if (finished) RespiroType.TextButton.copy(fontWeight = FontWeight.Bold) else RespiroType.TextButton,
+        )
+    }
+}
+
+/** Ring plus the big countdown; scales down with the space it gets, never past 332 dp. */
+@Composable
+private fun TimerDial(remainingMs: Long, progress: Float, state: TimerState, look: TimerLook, modifier: Modifier = Modifier) {
+    val remainingText = Format.duration(remainingMs)
+    val status = stringResource(statusLabel(state))
+    val description = when (state) {
+        is TimerState.Paused -> stringResource(R.string.timer_remaining_paused_cd, remainingText)
+        is TimerState.Finished -> status
+        else -> stringResource(R.string.timer_remaining_cd, remainingText)
+    }
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val ring = min(min(maxWidth, maxHeight), RespiroDimens.TimerRing)
+        val scale = ring / RespiroDimens.TimerRing
+        val density = LocalDensity.current
+        // Sized in dp, not sp: the numeral already fills the ring, so it must not grow with font scale.
+        val numberSize = with(density) { (132.dp * scale).toSp() }
+        Box(Modifier.size(ring), contentAlignment = Alignment.Center) {
+            TimerRing(progress, look.ringTrack, look.ringArc, Modifier.size(ring), stroke = RespiroDimens.TimerStroke * scale.coerceAtLeast(0.7f))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .semantics(mergeDescendants = true) { contentDescription = description },
+            ) {
+                Text(
+                    remainingText,
+                    style = RespiroType.Timer.copy(fontSize = numberSize, lineHeight = numberSize),
+                    color = look.number,
+                    maxLines = 1,
+                )
+                // Keep the label inside the ring; long translations ("¡Descanso terminado!") wrap to two lines.
+                val statusStyle = if (state is TimerState.Finished) RespiroType.Takeover else RespiroType.Status
+                Text(
+                    status.caps(),
+                    style = statusStyle.copy(fontSize = statusStyle.fontSize * scale, lineHeight = statusStyle.fontSize * scale * 1.05f),
+                    color = look.status,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    modifier = Modifier.widthIn(max = ring * 0.8f),
+                )
+            }
         }
     }
 }
 
+@Composable
+private fun QuickStart(presetsSec: List<Int>, selectedMs: Long, look: TimerLook, onPick: (Long) -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            stringResource(R.string.timer_presets_title).caps(),
+            style = RespiroType.Overline.copy(fontSize = 14.sp, letterSpacing = 0.14.em),
+            color = look.overline,
+        )
+        presetsSec.chunked(CHIPS_PER_ROW).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { sec ->
+                    val ms = sec * 1000L
+                    val selected = selectedMs == ms
+                    PillButton(
+                        onClick = { onPick(ms) },
+                        containerColor = if (selected) look.chipSelected else look.chip,
+                        contentColor = if (selected) look.chipSelectedText else look.chipText,
+                        shape = RespiroShapes.Chip,
+                        border = BorderStroke(2.dp, if (selected) look.chipSelectedBorder else Color.Transparent),
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(RespiroDimens.PresetChip)
+                            .semantics { this.selected = selected },
+                    ) {
+                        Text(
+                            Format.duration(ms),
+                            style = if (selected && look === TakeoverLook) RespiroType.Chip.copy(fontWeight = FontWeight.ExtraBold) else RespiroType.Chip,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                // Keep chip widths equal on a short last row (Pro users can have up to 8 presets).
+                repeat(CHIPS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepButton(text: String, description: String, enabled: Boolean, look: TimerLook, onClick: () -> Unit) {
+    PillButton(
+        onClick = onClick,
+        enabled = enabled,
+        containerColor = look.step,
+        contentColor = look.stepText,
+        disabledContainerColor = look.stepDisabled,
+        disabledContentColor = look.stepDisabledText,
+        contentPadding = PaddingValues(0.dp),
+        modifier = Modifier
+            .size(RespiroDimens.TimerButton)
+            .semantics { contentDescription = description },
+    ) {
+        Text(text, style = RespiroType.Chip, maxLines = 1)
+    }
+}
+
+@StringRes
 private fun statusLabel(state: TimerState): Int = when (state) {
     is TimerState.Idle -> R.string.timer_status_ready
     is TimerState.Running -> R.string.timer_status_running
@@ -185,11 +351,19 @@ private fun statusLabel(state: TimerState): Int = when (state) {
     is TimerState.Finished -> R.string.timer_status_finished
 }
 
+@StringRes
 private fun primaryLabel(state: TimerState): Int = when (state) {
     is TimerState.Idle -> R.string.timer_start
     is TimerState.Running -> R.string.timer_pause
     is TimerState.Paused -> R.string.timer_resume
     is TimerState.Finished -> R.string.timer_restart
+}
+
+@DrawableRes
+private fun primaryIcon(state: TimerState): Int = when (state) {
+    is TimerState.Idle, is TimerState.Paused -> R.drawable.ic_play
+    is TimerState.Running -> R.drawable.ic_pause
+    is TimerState.Finished -> R.drawable.ic_restart
 }
 
 @Composable

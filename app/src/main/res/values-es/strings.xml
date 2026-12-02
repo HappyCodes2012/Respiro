@@ -20,6 +20,7 @@
     <string name="timer_plus_15_cd">Añadir 15 segundos</string>
     <string name="timer_presets_title">Inicio rápido</string>
     <string name="timer_remaining_cd">Quedan %1$s</string>
+    <string name="timer_remaining_paused_cd">Quedan %1$s, en pausa</string>
 
     <!-- Notifications -->
     <string name="notif_channel_running">Temporizador de descanso activo</string>
@@ -38,7 +39,7 @@
     <string name="plates_below_bar">El objetivo pesa menos que la barra (%1$s).</string>
     <string name="plates_per_side">Por lado</string>
     <string name="plates_bar_only">Solo la barra. No hacen falta discos.</string>
-    <string name="plates_total">Cargado: %1$s</string>
+    <string name="plates_loaded">Cargado</string>
     <string name="plates_remainder">No se puede cargar exacto. Lo más cercano es %1$s (faltan %2$s).</string>
     <string name="plates_decrease_cd">Reducir %1$s</string>
     <string name="plates_increase_cd">Aumentar %1$s</string>
@@ -62,6 +63,7 @@
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>
     <string name="settings_units">Unidades</string>
+    <string name="settings_unit_label">Unidad de peso</string>
     <string name="settings_units_note">Cambiar de unidad restablece la barra y los discos.</string>
     <string name="settings_bar_weight">Peso de la barra</string>
     <string name="settings_timer">Temporizador</string>
@@ -102,6 +104,10 @@
     <string name="paywall_buy_no_price">Desbloquear Pro</string>
     <string name="paywall_one_time">Compra única. Sin suscripción.</string>
     <string name="paywall_active">Pro está activo. ¡Gracias por tu apoyo!</string>
+    <string name="paywall_free">Gratis</string>
+    <string name="paywall_included">Incluido</string>
+    <string name="paywall_not_included">No incluido</string>
+    <string name="paywall_compare_cd">Comparativa entre Gratis y Pro</string>
 
     <!-- Billing messages -->
     <string name="billing_pending">Tu pago está pendiente. Pro se activará cuando se complete.</string>

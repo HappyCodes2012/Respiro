@@ -14,6 +14,7 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_spanish" translatable="false">Español</string>
     <string name="pro_badge" translatable="false">PRO</string>
+    <string name="paywall_pro" translatable="false">Pro</string>
 
     <!-- Navigation -->
     <string name="tab_timer">Timer</string>
@@ -36,6 +37,7 @@
     <string name="timer_plus_15_cd">Add 15 seconds</string>
     <string name="timer_presets_title">Quick start</string>
     <string name="timer_remaining_cd">%1$s remaining</string>
+    <string name="timer_remaining_paused_cd">%1$s remaining, paused</string>
 
     <!-- Notifications -->
     <string name="notif_channel_running">Rest timer running</string>
@@ -54,7 +56,7 @@
     <string name="plates_below_bar">The target is lighter than the bar (%1$s).</string>
     <string name="plates_per_side">Per side</string>
     <string name="plates_bar_only">Just the bar. No plates needed.</string>
-    <string name="plates_total">Loaded: %1$s</string>
+    <string name="plates_loaded">Loaded</string>
     <string name="plates_remainder">Can\'t load exactly. Closest is %1$s (%2$s short).</string>
     <string name="plates_decrease_cd">Decrease by %1$s</string>
     <string name="plates_increase_cd">Increase by %1$s</string>
@@ -77,6 +79,7 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_units">Units</string>
+    <string name="settings_unit_label">Weight unit</string>
     <string name="settings_units_note">Changing units resets the bar and plates.</string>
     <string name="settings_bar_weight">Bar weight</string>
     <string name="settings_timer">Timer</string>
@@ -116,6 +119,10 @@
     <string name="paywall_buy_no_price">Unlock Pro</string>
     <string name="paywall_one_time">One-time purchase. No subscription.</string>
     <string name="paywall_active">Pro is active. Thank you for your support!</string>
+    <string name="paywall_free">Free</string>
+    <string name="paywall_included">Included</string>
+    <string name="paywall_not_included">Not included</string>
+    <string name="paywall_compare_cd">Free and Pro compared</string>
 
     <!-- Billing messages -->
     <string name="billing_pending">Your payment is pending. Pro unlocks once it completes.</string>

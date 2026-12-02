@@ -1,10 +1,13 @@
 package com.happy.codes.respiro
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.happy.codes.respiro.ui.RespiroAppUi
 import com.happy.codes.respiro.ui.theme.RespiroTheme
@@ -17,8 +20,14 @@ class MainActivity : AppCompatActivity() {
         get() = (application as RespiroApplication).container
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Must run before super.onCreate: shows the ring splash, then switches to Theme.Respiro.
+        installSplashScreen()
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Dark-only design: light system-bar icons regardless of the device theme.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         // Refresh channel names in case the app language changed.
         container.timerNotifications.createChannels()
         lifecycleScope.launch {
