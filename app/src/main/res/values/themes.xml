@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Respiro" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- AppCompat parent so AppCompatDelegate can apply the in-app language on Android 12 and below.
+         Dark-only: the window background matches the Compose ground so there is no flash on launch. -->
+    <style name="Theme.Respiro" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/respiro_ground</item>
+        <item name="colorAccent">@color/respiro_accent</item>
+    </style>
+
+    <!-- Launch theme: the brand ring on the app ground, drawn in on Android 12+ and static on 10–11
+         (core-splashscreen backport). Hands over to Theme.Respiro once MainActivity is ready. -->
+    <style name="Theme.Respiro.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/respiro_ground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="windowSplashScreenAnimationDuration">600</item>
+        <item name="postSplashScreenTheme">@style/Theme.Respiro</item>
+    </style>
 </resources>
