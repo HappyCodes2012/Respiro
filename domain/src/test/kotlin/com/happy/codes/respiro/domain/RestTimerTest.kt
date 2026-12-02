@@ -115,4 +115,13 @@ class RestTimerTest {
         assertFalse(RestTimer.shouldAlert(TimerState.Running(90_000, 1_090_000), null, 1_000_000, stale))
         assertFalse(RestTimer.shouldAlert(TimerState.Idle(90_000), null, 1_000_000, stale))
     }
+
+    @Test
+    fun `an old rest over goes back to ready, a fresh one stays`() {
+        val finished = TimerState.Finished(90_000, finishedAtMs = 1_000_000)
+        assertEquals(finished, RestTimer.settle(finished, now = 1_060_000, staleAfterMs = 120_000))
+        assertEquals(TimerState.Idle(90_000), RestTimer.settle(finished, now = 1_200_001, staleAfterMs = 120_000))
+        val running = TimerState.Running(90_000, 1_090_000)
+        assertEquals(running, RestTimer.settle(running, now = 9_000_000, staleAfterMs = 120_000))
+    }
 }

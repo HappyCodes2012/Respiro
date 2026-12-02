@@ -34,7 +34,7 @@ class TimerController(
 
     init {
         scope.launch {
-            val restored = settings.loadTimer()?.let { RestTimer.update(it, clock()) }
+            val restored = settings.loadTimer()?.let { RestTimer.settle(RestTimer.update(it, clock()), clock(), STALE_ALERT_MS) }
                 ?: TimerState.Idle(settings.current().defaultRestSec * 1000L)
             _state.value = restored
             syncSideEffects(restored)
@@ -56,10 +56,13 @@ class TimerController(
 
     fun reset() = transition { RestTimer.reset(it) }
 
-    /** Called by the UI ticker and on resume; moves Running -> Finished when time is up. */
+    /**
+     * Called by the UI ticker and on resume; moves Running -> Finished when time is up, and an
+     * old Finished back to Idle so reopening the app later shows the timer ready.
+     */
     fun tick() {
         val current = _state.value
-        val updated = RestTimer.update(current, clock())
+        val updated = RestTimer.settle(RestTimer.update(current, clock()), clock(), STALE_ALERT_MS)
         if (updated != current) {
             _state.value = updated
             // The alarm / service own the "rest over" alert; just drop the ongoing countdown.
@@ -104,7 +107,10 @@ class TimerController(
     }
 
     private companion object {
-        /** An alert later than this after the end of the rest is dropped (the user has moved on). */
+        /**
+         * After this long past the end of a rest the user has moved on: a late alert is dropped
+         * and the "rest over" screen goes back to ready.
+         */
         const val STALE_ALERT_MS = 2 * 60_000L
     }
 }

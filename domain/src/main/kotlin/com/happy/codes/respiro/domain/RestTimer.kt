@@ -66,6 +66,13 @@ object RestTimer {
         }
 
     /**
+     * A rest that ended more than [staleAfterMs] ago goes back to ready, so opening the app
+     * later doesn't greet the user with an old "rest over" screen.
+     */
+    fun settle(state: TimerState, now: Long, staleAfterMs: Long): TimerState =
+        if (state is TimerState.Finished && now - state.finishedAtMs > staleAfterMs) TimerState.Idle(state.durationMs) else state
+
+    /**
      * Should "rest over" ring now? Only for a rest that ran out (not one reset or adjusted away),
      * only once per rest ([alertedFor] is the end time already rung for), and not when the
      * system delivered the end so late ([staleAfterMs]) that ringing would only confuse.

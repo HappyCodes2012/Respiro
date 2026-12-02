@@ -66,6 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -407,6 +408,11 @@ fun NumberInput(
     color: Color = RespiroColors.Chalk,
     placeholder: String? = null,
 ) {
+    // With these tight line heights an empty text field measures taller than a filled one, so the
+    // card around it jumped on the first keystroke. Pin it to the height of one line of its text.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val lineHeight = remember(style, density) { with(density) { measurer.measure("0", style).size.height.toDp() } }
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -414,7 +420,7 @@ fun NumberInput(
         textStyle = style.copy(color = color),
         cursorBrush = SolidColor(RespiroColors.Accent),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        modifier = modifier,
+        modifier = modifier.height(lineHeight),
         decorationBox = { inner ->
             Box {
                 if (value.isEmpty() && placeholder != null) {

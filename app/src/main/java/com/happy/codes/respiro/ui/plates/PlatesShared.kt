@@ -1,5 +1,7 @@
 package com.happy.codes.respiro.ui.plates
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -157,9 +159,27 @@ fun WeightStepper(
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label.caps(), style = RespiroType.Overline, color = RespiroColors.Muted, maxLines = 1, modifier = Modifier.weight(1f))
-                action?.invoke()
+            // The label line keeps its own small height: an action chip hangs over it without
+            // pushing the big number down, and the label ends with "…" before the chip instead
+            // of running underneath it.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    label.caps(),
+                    style = RespiroType.Overline,
+                    color = RespiroColors.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (action != null) {
+                    Box(Modifier.wrapContentHeight(unbounded = true)) { action() }
+                }
             }
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumberInput(
@@ -191,7 +211,7 @@ fun MiniChip(text: String, onClick: () -> Unit) {
         containerColor = RespiroColors.Chip,
         contentColor = RespiroColors.Chalk,
         shape = RoundedCornerShape(16.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp),
+        contentPadding = PaddingValues(horizontal = 10.dp),
         modifier = Modifier.height(32.dp),
     ) {
         Text(text, style = RespiroType.CaptionSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
