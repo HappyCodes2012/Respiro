@@ -5,6 +5,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.happy.codes.respiro.ads.AdsManager
 import com.happy.codes.respiro.billing.BillingRepository
 import com.happy.codes.respiro.data.SettingsRepository
+import com.happy.codes.respiro.data.log.LogDatabase
+import com.happy.codes.respiro.data.log.LogRepository
 import com.happy.codes.respiro.data.settingsDataStore
 import com.happy.codes.respiro.timer.TimerAlarmScheduler
 import com.happy.codes.respiro.timer.TimerController
@@ -21,6 +23,7 @@ class AppContainer(app: Application) {
     val timerController = TimerController(settings, appScope, TimerAlarmScheduler(app), timerNotifications)
     val billing = BillingRepository(app, appScope, settings)
     val ads = AdsManager(app, appScope)
+    val log = LogRepository(LogDatabase.build(app).logDao())
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }
