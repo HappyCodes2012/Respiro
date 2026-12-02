@@ -10,7 +10,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.happy.codes.respiro.domain.PlateStock
+import com.happy.codes.respiro.domain.SessionSet
 import com.happy.codes.respiro.domain.TimerState
+import com.happy.codes.respiro.domain.WarmupScheme
 import com.happy.codes.respiro.domain.WeightUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -27,9 +29,29 @@ data class UserSettings(
     val defaultRestSec: Int = Defaults.DEFAULT_REST_SEC,
     val keepScreenOn: Boolean = true,
     val proCached: Boolean = false,
+    /** Competition collars on the bar (free). */
+    val collars: Boolean = false,
+    /** IPF competition palette for the barbell drawing (Pro). */
+    val competitionColors: Boolean = false,
+    /** Bars to switch between (Pro). [barWeight] stays the bar in use. */
+    val savedBars: List<SavedBar> = Defaults.bars(WeightUnit.KG),
+    /** The user's own warm-up scheme (Pro); null until they save one. */
+    val customWarmup: WarmupScheme? = null,
+    val useCustomWarmup: Boolean = false,
+    /** Session plan (Pro): the sets in order and the one being loaded now. */
+    val session: List<SessionSet> = emptyList(),
+    val sessionIndex: Int = 0,
 ) {
     fun presetsSec(isPro: Boolean): List<Int> = if (isPro) customPresetsSec else Defaults.FREE_PRESETS_SEC
     fun platesFor(isPro: Boolean): List<PlateStock> = if (isPro) plates else Defaults.plates(unit)
+
+    /** What the bar weighs before plates: the bar plus collars when they are on. */
+    val loadedBar: Long get() = barWeight + if (collars) Defaults.collarPair(unit) else 0L
+
+    fun competitionColorsFor(isPro: Boolean): Boolean = isPro && competitionColors
+
+    fun warmupFor(isPro: Boolean): WarmupScheme =
+        customWarmup?.takeIf { isPro && useCustomWarmup } ?: WarmupScheme.STANDARD
 }
 
 class SettingsRepository(private val store: DataStore<Preferences>) {
@@ -43,6 +65,13 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val PRO_CACHED = booleanPreferencesKey("pro_cached")
         val TIMER = stringPreferencesKey("timer")
+        val COLLARS = booleanPreferencesKey("collars")
+        val COMPETITION_COLORS = booleanPreferencesKey("competition_colors")
+        val BARS = stringPreferencesKey("saved_bars")
+        val WARMUP = stringPreferencesKey("warmup_scheme")
+        val USE_CUSTOM_WARMUP = booleanPreferencesKey("use_custom_warmup")
+        val SESSION = stringPreferencesKey("session_sets")
+        val SESSION_INDEX = intPreferencesKey("session_index")
     }
 
     val settings: Flow<UserSettings> = store.data.map { p ->
@@ -55,6 +84,13 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             defaultRestSec = p[Keys.DEFAULT_REST] ?: Defaults.DEFAULT_REST_SEC,
             keepScreenOn = p[Keys.KEEP_SCREEN_ON] ?: true,
             proCached = p[Keys.PRO_CACHED] ?: false,
+            collars = p[Keys.COLLARS] ?: false,
+            competitionColors = p[Keys.COMPETITION_COLORS] ?: false,
+            savedBars = SettingsCodec.decodeBars(p[Keys.BARS]) ?: Defaults.bars(unit),
+            customWarmup = SettingsCodec.decodeScheme(p[Keys.WARMUP]),
+            useCustomWarmup = p[Keys.USE_CUSTOM_WARMUP] ?: false,
+            session = SettingsCodec.decodeSession(p[Keys.SESSION]) ?: emptyList(),
+            sessionIndex = p[Keys.SESSION_INDEX] ?: 0,
         )
     }
 
@@ -67,6 +103,9 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             it[Keys.UNIT] = unit.name
             it[Keys.BAR] = Defaults.bar(unit)
             it[Keys.PLATES] = SettingsCodec.encodePlates(Defaults.plates(unit))
+            it[Keys.BARS] = SettingsCodec.encodeBars(Defaults.bars(unit))
+            it[Keys.SESSION] = ""
+            it[Keys.SESSION_INDEX] = 0
         }
     }
 
@@ -88,6 +127,28 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     suspend fun setKeepScreenOn(enabled: Boolean) = store.edit { it[Keys.KEEP_SCREEN_ON] = enabled }
 
     suspend fun setProCached(isPro: Boolean) = store.edit { it[Keys.PRO_CACHED] = isPro }
+
+    suspend fun setCollars(enabled: Boolean) = store.edit { it[Keys.COLLARS] = enabled }
+
+    suspend fun setCompetitionColors(enabled: Boolean) = store.edit { it[Keys.COMPETITION_COLORS] = enabled }
+
+    suspend fun setSavedBars(bars: List<SavedBar>) =
+        store.edit { it[Keys.BARS] = SettingsCodec.encodeBars(bars.take(Defaults.MAX_BARS)) }
+
+    suspend fun setCustomWarmup(scheme: WarmupScheme) = store.edit {
+        it[Keys.WARMUP] = SettingsCodec.encodeScheme(scheme)
+        it[Keys.USE_CUSTOM_WARMUP] = true
+    }
+
+    suspend fun setUseCustomWarmup(enabled: Boolean) = store.edit { it[Keys.USE_CUSTOM_WARMUP] = enabled }
+
+    suspend fun setSession(sets: List<SessionSet>, index: Int) = store.edit {
+        val kept = sets.take(Defaults.MAX_SESSION_SETS)
+        it[Keys.SESSION] = SettingsCodec.encodeSession(kept)
+        it[Keys.SESSION_INDEX] = index.coerceIn(0, (kept.size - 1).coerceAtLeast(0))
+    }
+
+    suspend fun setSessionIndex(index: Int) = store.edit { it[Keys.SESSION_INDEX] = index.coerceAtLeast(0) }
 
     suspend fun saveTimer(state: TimerState) = store.edit { it[Keys.TIMER] = SettingsCodec.encodeTimer(state) }
 

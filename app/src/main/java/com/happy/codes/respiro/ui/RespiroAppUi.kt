@@ -50,7 +50,9 @@ import com.happy.codes.respiro.ui.components.RespiroNavBar
 import com.happy.codes.respiro.ui.components.RespiroTopBar
 import com.happy.codes.respiro.ui.onerm.OneRmScreen
 import com.happy.codes.respiro.ui.paywall.PaywallScreen
+import com.happy.codes.respiro.ui.plates.BarsManagerScreen
 import com.happy.codes.respiro.ui.plates.PlatesScreen
+import com.happy.codes.respiro.ui.plates.WarmupSchemeScreen
 import com.happy.codes.respiro.ui.settings.SettingsScreen
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroMotion
@@ -62,7 +64,7 @@ enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     ONE_RM(R.string.tab_one_rm, R.drawable.ic_one_rm),
 }
 
-enum class Overlay { SETTINGS, PAYWALL }
+enum class Overlay { SETTINGS, PAYWALL, BARS, WARMUP_SCHEME }
 
 /** What the content area shows; [depth] is how many overlays are stacked over the tabs. */
 private data class Destination(val tab: Tab, val top: Overlay?, val depth: Int)
@@ -136,6 +138,7 @@ fun RespiroAppUi() {
     DarkStatusBarIcons(enabled = takeover)
 
     val openSettings = { overlays = listOf(Overlay.SETTINGS) }
+    val open = { o: Overlay -> overlays = overlays + o }
 
     Scaffold(
         containerColor = ground,
@@ -147,6 +150,8 @@ fun RespiroAppUi() {
                     null -> null
                     Overlay.SETTINGS -> stringResource(R.string.settings_title)
                     Overlay.PAYWALL -> stringResource(R.string.settings_pro)
+                    Overlay.BARS -> stringResource(R.string.bars_title)
+                    Overlay.WARMUP_SCHEME -> stringResource(R.string.scheme_title)
                 },
                 onBack = if (top != null) goBack else null,
                 onSettings = if (top == null) openSettings else null,
@@ -187,12 +192,24 @@ fun RespiroAppUi() {
                 null -> saveable.SaveableStateProvider(dest.tab) {
                     when (dest.tab) {
                         Tab.TIMER -> TimerScreen(modifier)
-                        Tab.PLATES -> PlatesScreen(onOpenSettings = openSettings, modifier = modifier)
+                        Tab.PLATES -> PlatesScreen(
+                            onOpenPaywall = { open(Overlay.PAYWALL) },
+                            onOpenBars = { open(Overlay.BARS) },
+                            onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
+                            modifier = modifier,
+                        )
                         Tab.ONE_RM -> OneRmScreen(modifier)
                     }
                 }
-                Overlay.SETTINGS -> SettingsScreen(onOpenPaywall = { overlays = overlays + Overlay.PAYWALL }, modifier = modifier)
+                Overlay.SETTINGS -> SettingsScreen(
+                    onOpenPaywall = { open(Overlay.PAYWALL) },
+                    onOpenBars = { open(Overlay.BARS) },
+                    onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
+                    modifier = modifier,
+                )
                 Overlay.PAYWALL -> PaywallScreen(modifier)
+                Overlay.BARS -> BarsManagerScreen(modifier)
+                Overlay.WARMUP_SCHEME -> WarmupSchemeScreen(onSaved = goBack, modifier = modifier)
             }
         }
     }

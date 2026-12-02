@@ -29,6 +29,7 @@ object RespiroColors {
 
     // State
     val Error = Color(0xFFFF8A7A)
+    val ErrorTrack = Color(0xFF3A2220) // behind "remove" plate chips
     val Disabled = Color(0xFF5B6366)
     val DisabledOnAccent = Color(0xFF6B8210)
 
@@ -39,6 +40,10 @@ object RespiroColors {
     val PlateGreen = Color(0xFF2EB872)
     val PlateWhite = Chalk
     val PlateOther = Muted
+    val PlateBlack = Color(0xFF111314) // 2.5 kg competition plate, always drawn with [PlateBlackEdge]
+    val PlateBlackEdge = Color(0xFF8F979A)
+    val PlateChrome = Color(0xFFC9CED1) // 1.25 kg and smaller competition plates
+    val Scrim = Color(0x9E050606) // 62% over the ground, under sheets
 
     // Barbell drawing
     val Sleeve = Color(0xFFA9B0B2)

@@ -67,6 +67,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.theme.RespiroColors
@@ -336,16 +337,24 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, pro: Boolean = fal
     }
 }
 
+/**
+ * PRO badge. [subtle] is the quieter lime-on-olive version that sits inside chips, rows and
+ * buttons next to a feature (the design's inline badge); the solid one heads sections.
+ */
 @Composable
-fun ProBadge(modifier: Modifier = Modifier) {
+fun ProBadge(modifier: Modifier = Modifier, subtle: Boolean = false) {
     Box(
         modifier
-            .height(22.dp)
-            .background(RespiroColors.Accent, RoundedCornerShape(11.dp))
-            .padding(horizontal = 9.dp),
+            .height(if (subtle) 20.dp else 22.dp)
+            .background(if (subtle) RespiroColors.OnAccentMuted else RespiroColors.Accent, RoundedCornerShape(11.dp))
+            .padding(horizontal = if (subtle) 7.dp else 9.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(stringResource(R.string.pro_badge), style = RespiroType.Badge, color = RespiroColors.Ground)
+        Text(
+            stringResource(R.string.pro_badge),
+            style = if (subtle) RespiroType.Badge.copy(fontSize = 12.sp) else RespiroType.Badge,
+            color = if (subtle) RespiroColors.Accent else RespiroColors.Ground,
+        )
     }
 }
 

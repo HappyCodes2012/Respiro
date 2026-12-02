@@ -1,9 +1,14 @@
 package com.happy.codes.respiro.data
 
 import com.happy.codes.respiro.domain.PlateStock
+import com.happy.codes.respiro.domain.SessionSet
 import com.happy.codes.respiro.domain.TimerState
+import com.happy.codes.respiro.domain.WarmupScheme
+import com.happy.codes.respiro.domain.WarmupStep
 import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.domain.Weights
+import java.net.URLDecoder
+import java.net.URLEncoder
 
 /** Factory defaults. Weights are centi-units of the given [WeightUnit]. */
 object Defaults {
@@ -20,6 +25,30 @@ object Defaults {
         WeightUnit.KG -> listOf(25.0 to 4, 20.0 to 2, 15.0 to 2, 10.0 to 2, 5.0 to 2, 2.5 to 2, 1.25 to 2)
         WeightUnit.LB -> listOf(45.0 to 4, 35.0 to 2, 25.0 to 2, 10.0 to 2, 5.0 to 2, 2.5 to 2)
     }.map { (w, pairs) -> PlateStock(Weights.fromUnits(w), pairs) }
+
+    /** Both competition collars together (2.5 kg each; 5.5 lb each in a lb gym). */
+    fun collarPair(unit: WeightUnit): Long = when (unit) {
+        WeightUnit.KG -> Weights.fromUnits(5.0)
+        WeightUnit.LB -> Weights.fromUnits(11.0)
+    }
+
+    /** Built-in bars. Names starting with [SavedBar.BUILT_IN] are translated in the UI. */
+    fun bars(unit: WeightUnit): List<SavedBar> = when (unit) {
+        WeightUnit.KG -> listOf("olympic" to 20.0, "womens" to 15.0, "ssb" to 25.0, "trap" to 25.0)
+        WeightUnit.LB -> listOf("olympic" to 45.0, "womens" to 35.0, "ssb" to 65.0, "trap" to 55.0)
+    }.map { (key, w) -> SavedBar(SavedBar.BUILT_IN + key, Weights.fromUnits(w)) }
+
+    const val MAX_BARS = 12
+    const val MAX_SESSION_SETS = 20
+}
+
+/** A bar the user owns. [name] is either free text or [BUILT_IN] + a key such as "olympic". */
+data class SavedBar(val name: String, val weight: Long) {
+    val builtInKey: String? get() = if (name.startsWith(BUILT_IN)) name.removePrefix(BUILT_IN) else null
+
+    companion object {
+        const val BUILT_IN = "@"
+    }
 }
 
 /** String encodings for values stored in DataStore preferences. Lenient on read: bad data -> null. */
@@ -47,6 +76,56 @@ object SettingsCodec {
         if (raw.isNullOrEmpty()) return null
         return raw.split(",").map { it.toIntOrNull()?.takeIf { s -> s > 0 } ?: return null }
     }
+
+    fun encodeBars(bars: List<SavedBar>): String =
+        bars.joinToString(",") { "${URLEncoder.encode(it.name, UTF8)}:${it.weight}" }
+
+    fun decodeBars(raw: String?): List<SavedBar>? {
+        if (raw == null) return null
+        if (raw.isEmpty()) return emptyList()
+        return raw.split(",").map { entry ->
+            val parts = entry.split(":")
+            if (parts.size != 2) return null
+            val name = runCatching { URLDecoder.decode(parts[0], UTF8) }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+            val w = parts[1].toLongOrNull()?.takeIf { it > 0 } ?: return null
+            SavedBar(name, w)
+        }
+    }
+
+    /** "name|B:10,40:5,…": B is the empty bar, otherwise percent:reps. */
+    fun encodeScheme(scheme: WarmupScheme): String =
+        URLEncoder.encode(scheme.name, UTF8) + "|" +
+            scheme.steps.joinToString(",") { "${it.percent ?: "B"}:${it.reps}" }
+
+    fun decodeScheme(raw: String?): WarmupScheme? {
+        val (name, body) = raw?.split("|")?.takeIf { it.size == 2 } ?: return null
+        if (body.isEmpty()) return null
+        val steps = body.split(",").map { entry ->
+            val parts = entry.split(":")
+            if (parts.size != 2) return null
+            val reps = parts[1].toIntOrNull()?.takeIf { it in 1..99 } ?: return null
+            val percent = if (parts[0] == "B") null else parts[0].toIntOrNull()?.takeIf { it in 1..100 } ?: return null
+            WarmupStep(percent, reps)
+        }
+        val decoded = runCatching { URLDecoder.decode(name, UTF8) }.getOrNull() ?: return null
+        return WarmupScheme(decoded, steps.take(WarmupScheme.MAX_STEPS))
+    }
+
+    fun encodeSession(sets: List<SessionSet>): String = sets.joinToString(",") { "${it.weight}:${it.reps}" }
+
+    fun decodeSession(raw: String?): List<SessionSet>? {
+        if (raw == null) return null
+        if (raw.isEmpty()) return emptyList()
+        return raw.split(",").map { entry ->
+            val parts = entry.split(":")
+            if (parts.size != 2) return null
+            val w = parts[0].toLongOrNull()?.takeIf { it > 0 } ?: return null
+            val r = parts[1].toIntOrNull()?.takeIf { it in 1..99 } ?: return null
+            SessionSet(w, r)
+        }
+    }
+
+    private const val UTF8 = "UTF-8"
 
     fun encodeTimer(state: TimerState): String = when (state) {
         is TimerState.Idle -> "I|${state.durationMs}|0"
