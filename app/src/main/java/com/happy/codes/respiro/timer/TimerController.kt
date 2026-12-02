@@ -22,8 +22,11 @@ class TimerController(
     private val scope: CoroutineScope,
     private val alarms: TimerAlarmScheduler,
     private val notifications: TimerNotifications,
+    private val running: TimerRunningIndicator,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    /** End time of the rest we already rang for: the alarm and the service may both report it. */
+    private var alertedFor: Long? = null
     private val _state = MutableStateFlow<TimerState>(TimerState.Idle(90_000))
     val state: StateFlow<TimerState> = _state.asStateFlow()
 
@@ -59,17 +62,26 @@ class TimerController(
         val updated = RestTimer.update(current, clock())
         if (updated != current) {
             _state.value = updated
-            // The alarm receiver owns the "done" alert; just drop the ongoing countdown.
-            notifications.cancelRunning()
+            // The alarm / service own the "rest over" alert; just drop the ongoing countdown.
+            running.hide()
             scope.launch { settings.saveTimer(updated) }
         }
     }
 
-    /** Called from [TimerAlarmReceiver] once the alarm fires (possibly in a fresh process). */
-    suspend fun onAlarmFired() {
+    /**
+     * The rest's end time has come: from the exact alarm ([TimerAlarmReceiver], possibly in a fresh
+     * process) or from [TimerService]'s own countdown. Rings once per rest, whichever comes first,
+     * and not at all if the system held the alarm back for so long that ringing would only confuse.
+     */
+    suspend fun onRestOver() {
         awaitLoaded()
         tick()
-        settings.saveTimer(_state.value)
+        val state = _state.value
+        if (RestTimer.shouldAlert(state, alertedFor, clock(), STALE_ALERT_MS)) {
+            alertedFor = (state as TimerState.Finished).finishedAtMs
+            notifications.showDone()
+        }
+        settings.saveTimer(state)
     }
 
     private inline fun transition(block: (TimerState) -> TimerState) {
@@ -84,10 +96,15 @@ class TimerController(
         if (state is TimerState.Running) {
             notifications.cancelDone()
             alarms.schedule(state.endAtMs)
-            notifications.showRunning(state.endAtMs)
+            running.show(state.endAtMs)
         } else {
             alarms.cancel()
-            notifications.cancelRunning()
+            running.hide()
         }
+    }
+
+    private companion object {
+        /** An alert later than this after the end of the rest is dropped (the user has moved on). */
+        const val STALE_ALERT_MS = 2 * 60_000L
     }
 }

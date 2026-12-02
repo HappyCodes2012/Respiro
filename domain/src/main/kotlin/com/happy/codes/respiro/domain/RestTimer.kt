@@ -65,6 +65,14 @@ object RestTimer {
             state
         }
 
+    /**
+     * Should "rest over" ring now? Only for a rest that ran out (not one reset or adjusted away),
+     * only once per rest ([alertedFor] is the end time already rung for), and not when the
+     * system delivered the end so late ([staleAfterMs]) that ringing would only confuse.
+     */
+    fun shouldAlert(state: TimerState, alertedFor: Long?, now: Long, staleAfterMs: Long): Boolean =
+        state is TimerState.Finished && state.finishedAtMs != alertedFor && now - state.finishedAtMs <= staleAfterMs
+
     fun remainingMs(state: TimerState, now: Long): Long = when (state) {
         is TimerState.Idle -> state.durationMs
         is TimerState.Running -> (state.endAtMs - now).coerceAtLeast(0)
