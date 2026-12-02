@@ -1,0 +1,112 @@
+<resources>
+    <!-- Navigation -->
+    <string name="tab_timer">Temporizador</string>
+    <string name="tab_plates">Discos</string>
+    <string name="tab_one_rm">1RM</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_back">Atrás</string>
+
+    <!-- Timer -->
+    <string name="timer_status_ready">Listo</string>
+    <string name="timer_status_running">Descansando</string>
+    <string name="timer_status_paused">En pausa</string>
+    <string name="timer_status_finished">¡Descanso terminado!</string>
+    <string name="timer_start">Iniciar</string>
+    <string name="timer_pause">Pausar</string>
+    <string name="timer_resume">Reanudar</string>
+    <string name="timer_restart">Reiniciar</string>
+    <string name="timer_reset">Restablecer</string>
+    <string name="timer_minus_15_cd">Quitar 15 segundos</string>
+    <string name="timer_plus_15_cd">Añadir 15 segundos</string>
+    <string name="timer_presets_title">Inicio rápido</string>
+    <string name="timer_remaining_cd">Quedan %1$s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_running">Temporizador de descanso activo</string>
+    <string name="notif_channel_running_desc">Muestra la cuenta atrás mientras descansas</string>
+    <string name="notif_channel_done">Descanso terminado</string>
+    <string name="notif_channel_done_desc">Te avisa cuando toca la siguiente serie</string>
+    <string name="notif_running_title">Descansando…</string>
+    <string name="notif_done_title">¡Descanso terminado!</string>
+    <string name="notif_done_text">Hora de la siguiente serie 💪</string>
+
+    <!-- Plate calculator -->
+    <string name="plates_target_label">Peso objetivo</string>
+    <string name="plates_invalid">Introduce un número válido</string>
+    <string name="plates_bar">Barra: %1$s</string>
+    <string name="plates_hint">Introduce el peso total que quieres en la barra.</string>
+    <string name="plates_below_bar">El objetivo pesa menos que la barra (%1$s).</string>
+    <string name="plates_per_side">Por lado</string>
+    <string name="plates_bar_only">Solo la barra. No hacen falta discos.</string>
+    <string name="plates_total">Cargado: %1$s</string>
+    <string name="plates_remainder">No se puede cargar exacto. Lo más cercano es %1$s (faltan %2$s).</string>
+    <string name="plates_decrease_cd">Reducir %1$s</string>
+    <string name="plates_increase_cd">Aumentar %1$s</string>
+    <string name="plates_drawing_cd">Barra cargada con %1$s por lado</string>
+    <plurals name="plates_count">
+        <item quantity="one">%d disco por lado</item>
+        <item quantity="many">%d discos por lado</item>
+        <item quantity="other">%d discos por lado</item>
+    </plurals>
+
+    <!-- 1RM -->
+    <string name="orm_weight_label">Peso levantado</string>
+    <string name="orm_reps_label">Repeticiones</string>
+    <string name="orm_reps_invalid">Entre 1 y %1$d</string>
+    <string name="orm_hint">Introduce un peso y las repeticiones que hiciste con él.</string>
+    <string name="orm_estimated">1RM estimado</string>
+    <string name="orm_unreliable">Las estimaciones con más de %1$d repeticiones son menos precisas.</string>
+    <string name="orm_formulas">Por fórmula</string>
+    <string name="orm_percent_table">Porcentajes de entrenamiento</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_units">Unidades</string>
+    <string name="settings_units_note">Cambiar de unidad restablece la barra y los discos.</string>
+    <string name="settings_bar_weight">Peso de la barra</string>
+    <string name="settings_timer">Temporizador</string>
+    <string name="settings_keep_screen_on">Mantener la pantalla encendida al descansar</string>
+    <string name="settings_alert_sound">Sonido y vibración del aviso</string>
+    <string name="settings_presets">Tiempos predefinidos</string>
+    <string name="settings_presets_add_label">Segundos</string>
+    <string name="settings_add">Añadir</string>
+    <string name="settings_remove_cd">Quitar %1$s</string>
+    <string name="settings_plates">Inventario de discos</string>
+    <string name="settings_plate_weight_label">Peso del disco</string>
+    <string name="settings_plates_reset">Restaurar predeterminados</string>
+    <string name="settings_fewer_pairs_cd">Menos pares</string>
+    <string name="settings_more_pairs_cd">Más pares</string>
+    <plurals name="settings_pairs">
+        <item quantity="one">%d par</item>
+        <item quantity="many">%d pares</item>
+        <item quantity="other">%d pares</item>
+    </plurals>
+    <string name="settings_pro_locked">Disponible con Respiro Pro</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Predeterminado del sistema</string>
+    <string name="settings_pro">Respiro Pro</string>
+    <string name="settings_pro_active">Pro está activo. ¡Gracias!</string>
+    <string name="settings_get_pro">Obtener Respiro Pro</string>
+    <string name="settings_restore">Restaurar compra</string>
+    <string name="settings_privacy">Opciones de privacidad de anuncios</string>
+    <string name="settings_debug_pro">Simular Pro (solo versiones de depuración)</string>
+    <string name="settings_version">Versión %1$s</string>
+
+    <!-- Paywall -->
+    <string name="paywall_subtitle">Un solo pago. Para siempre.</string>
+    <string name="paywall_benefit_no_ads">Sin anuncios</string>
+    <string name="paywall_benefit_plates">Tu propio inventario de discos</string>
+    <string name="paywall_benefit_presets">Tiempos de descanso personalizados</string>
+    <string name="paywall_benefit_support">Apoya a un desarrollador independiente</string>
+    <string name="paywall_buy">Desbloquear por %1$s</string>
+    <string name="paywall_buy_no_price">Desbloquear Pro</string>
+    <string name="paywall_one_time">Compra única. Sin suscripción.</string>
+    <string name="paywall_active">Pro está activo. ¡Gracias por tu apoyo!</string>
+
+    <!-- Billing messages -->
+    <string name="billing_pending">Tu pago está pendiente. Pro se activará cuando se complete.</string>
+    <string name="billing_error">No se pudo completar la compra. Inténtalo de nuevo.</string>
+    <string name="billing_unavailable">Google Play no está disponible ahora mismo.</string>
+    <string name="billing_restored_none">No se encontró ninguna compra anterior.</string>
+    <string name="billing_thanks">¡Pro activado!</string>
+</resources>

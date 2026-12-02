@@ -1,0 +1,60 @@
+package com.happy.codes.respiro.ads
+
+import android.app.Activity
+import android.content.Context
+import com.google.android.gms.ads.MobileAds
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Collects GDPR/US-state consent with Google's UMP SDK, then initializes AdMob.
+ * No ad request is made until [canRequestAds] is true.
+ */
+class AdsManager(private val context: Context, private val scope: CoroutineScope) {
+
+    private val initialized = AtomicBoolean(false)
+
+    private val _canRequestAds = MutableStateFlow(false)
+    val canRequestAds: StateFlow<Boolean> = _canRequestAds.asStateFlow()
+
+    private val _privacyOptionsRequired = MutableStateFlow(false)
+    val privacyOptionsRequired: StateFlow<Boolean> = _privacyOptionsRequired.asStateFlow()
+
+    fun gatherConsent(activity: Activity) {
+        val info = UserMessagingPlatform.getConsentInformation(activity)
+        info.requestConsentInfoUpdate(
+            activity,
+            ConsentRequestParameters.Builder().build(),
+            {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { onConsentResolved(info) }
+            },
+            { onConsentResolved(info) },
+        )
+        // Consent from a previous session lets ads start before the update round-trip finishes.
+        if (info.canRequestAds()) initialize()
+    }
+
+    fun showPrivacyOptions(activity: Activity) {
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) { }
+    }
+
+    private fun onConsentResolved(info: ConsentInformation) {
+        _privacyOptionsRequired.value =
+            info.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+        if (info.canRequestAds()) initialize()
+    }
+
+    private fun initialize() {
+        if (!initialized.compareAndSet(false, true)) return
+        scope.launch(Dispatchers.IO) { MobileAds.initialize(context) {} }
+        _canRequestAds.value = true
+    }
+}

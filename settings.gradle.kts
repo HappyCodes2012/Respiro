@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Respiro"
 include(":app")
+include(":domain")

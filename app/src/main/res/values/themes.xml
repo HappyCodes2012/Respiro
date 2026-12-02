@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Respiro" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- AppCompat parent so AppCompatDelegate can apply the in-app language on Android 12 and below. -->
+    <style name="Theme.Respiro" parent="Theme.AppCompat.DayNight.NoActionBar" />
 </resources>
