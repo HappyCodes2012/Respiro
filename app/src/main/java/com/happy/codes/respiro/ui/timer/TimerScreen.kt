@@ -1,5 +1,12 @@
 package com.happy.codes.respiro.ui.timer
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.AnimatedVisibility
+import com.happy.codes.respiro.ui.currentLocale
+import com.happy.codes.respiro.ui.log.liftLabel
+import com.happy.codes.respiro.domain.WeightUnit
+import com.happy.codes.respiro.domain.LogEntry
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -158,12 +165,13 @@ private fun lookFor(state: TimerState): TimerLook = when (state) {
 }
 
 @Composable
-fun TimerScreen(modifier: Modifier = Modifier) {
+fun TimerScreen(onLogAfterRest: (LogEntry?) -> Unit, modifier: Modifier = Modifier) {
     val container = LocalAppContainer.current
     val controller = container.timerController
     val state by controller.state.collectAsStateWithLifecycle()
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
     val isPro by container.billing.isPro.collectAsStateWithLifecycle()
+    val lastSet by container.log.latest.collectAsStateWithLifecycle(initialValue = null)
 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state) {
@@ -239,16 +247,16 @@ fun TimerScreen(modifier: Modifier = Modifier) {
                     .height(RespiroDimens.TimerButton),
             ) {
                 AnimatedContent(
-                    targetState = primaryIcon(state) to primaryLabel(state),
+                    targetState = PrimaryAction(primaryIcon(state), primaryLabel(state)),
                     transitionSpec = {
                         (fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM)) + scaleIn(RespiroMotion.gentle(), initialScale = 0.85f))
                             .togetherWith(fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)))
                     },
                     label = "primary",
-                ) { (icon, label) ->
+                ) { action ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(26.dp))
-                        Text(stringResource(label).caps(), style = RespiroType.Button, maxLines = 1)
+                        Icon(painterResource(action.icon), contentDescription = null, modifier = Modifier.size(26.dp))
+                        Text(stringResource(action.label).caps(), style = RespiroType.Button, maxLines = 1)
                     }
                 }
             }
@@ -261,6 +269,11 @@ fun TimerScreen(modifier: Modifier = Modifier) {
             )
         }
 
+        // Optional (Settings > Log): one tap logs the set you just rested after.
+        AnimatedVisibility(visible = finished && settings.offerLogAfterRest) {
+            LogAfterRestButton(lastSet, settings.unit, onClick = { onLogAfterRest(lastSet) })
+        }
+
         GhostButton(
             text = stringResource(R.string.timer_reset),
             onClick = controller::reset,
@@ -269,6 +282,33 @@ fun TimerScreen(modifier: Modifier = Modifier) {
             color = look.reset,
             style = if (finished) RespiroType.TextButton.copy(fontWeight = FontWeight.Bold) else RespiroType.TextButton,
         )
+    }
+}
+
+/** Dark pill on the lime takeover: "Log set" with the set it will repeat underneath. */
+@Composable
+private fun LogAfterRestButton(last: LogEntry?, unit: WeightUnit, onClick: () -> Unit) {
+    val locale = currentLocale()
+    PillButton(
+        onClick = onClick,
+        containerColor = RespiroColors.Ground,
+        contentColor = RespiroColors.Accent,
+        shape = RoundedCornerShape(28.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = RespiroDimens.PrimaryButton),
+    ) {
+        Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.log_set).caps(), style = RespiroType.ButtonSmall.copy(fontSize = 22.sp))
+            if (last != null) {
+                Text(
+                    stringResource(R.string.timer_log_detail, liftLabel(last.lift), Format.centi(last.weightIn(unit), locale), last.reps),
+                    style = RespiroType.CaptionSmall,
+                    color = RespiroColors.Chalk,
+                )
+            }
+        }
     }
 }
 
@@ -428,6 +468,9 @@ private fun statusLabel(state: TimerState): Int = when (state) {
     is TimerState.Paused -> R.string.timer_status_paused
     is TimerState.Finished -> R.string.timer_status_finished
 }
+
+/** Icon and label of the main button; typed so the two resource ids can't be swapped. */
+private data class PrimaryAction(@param:DrawableRes val icon: Int, @param:StringRes val label: Int)
 
 @StringRes
 private fun primaryLabel(state: TimerState): Int = when (state) {

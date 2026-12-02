@@ -139,6 +139,8 @@ fun WeightStepper(
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Small chip at the top right of the field, such as "% of max". */
+    action: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -155,7 +157,10 @@ fun WeightStepper(
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         ) {
-            Text(label.caps(), style = RespiroType.Overline, color = RespiroColors.Muted, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(label.caps(), style = RespiroType.Overline, color = RespiroColors.Muted, maxLines = 1, modifier = Modifier.weight(1f))
+                action?.invoke()
+            }
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumberInput(
                     value = value,
@@ -175,6 +180,21 @@ fun WeightStepper(
             }
         }
         StepTile(R.drawable.ic_plus, stringResource(R.string.plates_increase_cd, stepText), onIncrease)
+    }
+}
+
+/** Small rounded text chip used inside cards ("% of max", "Type weight"). */
+@Composable
+fun MiniChip(text: String, onClick: () -> Unit) {
+    PillButton(
+        onClick = onClick,
+        containerColor = RespiroColors.Chip,
+        contentColor = RespiroColors.Chalk,
+        shape = RoundedCornerShape(16.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+        modifier = Modifier.height(32.dp),
+    ) {
+        Text(text, style = RespiroType.CaptionSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
     }
 }
 

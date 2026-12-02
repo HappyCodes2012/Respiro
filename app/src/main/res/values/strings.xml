@@ -291,4 +291,20 @@
     </plurals>
     <string name="log_progress_empty">Log %1$s on two different days to see your trend.</string>
     <string name="log_chart_cd">%1$s estimated max went from %2$s to %3$s</string>
+    <!-- Cross-links -->
+    <string name="timer_log_detail">%1$s · %2$s × %3$d</string>
+    <string name="orm_log_this">Log this set</string>
+    <string name="plates_percent_button">% of max</string>
+    <string name="plates_percent_title">Max from Log</string>
+    <string name="plates_percent_type">Type weight</string>
+    <string name="plates_percent_line">%1$d%% of %2$s = %3$s → %4$s</string>
+    <string name="plates_percent_cd">Percent of max</string>
+    <string name="plates_percent_empty_squat">No squat max yet</string>
+    <string name="plates_percent_empty_bench">No bench max yet</string>
+    <string name="plates_percent_empty_deadlift">No deadlift max yet</string>
+    <string name="plates_percent_empty_body">Log a set or work out your 1RM and plates by percentage show up here.</string>
+    <string name="plates_percent_1rm">Calculate in 1RM</string>
+    <string name="settings_log_group">Log</string>
+    <string name="settings_offer_log">Offer to log a set after rest</string>
+    <string name="settings_offer_log_note">Adds a Log set button when the timer ends</string>
 </resources>

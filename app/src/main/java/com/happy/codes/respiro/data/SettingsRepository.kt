@@ -41,6 +41,8 @@ data class UserSettings(
     /** Session plan (Pro): the sets in order and the one being loaded now. */
     val session: List<SessionSet> = emptyList(),
     val sessionIndex: Int = 0,
+    /** Show a one-tap "Log set" button when rest is over (free, off by default). */
+    val offerLogAfterRest: Boolean = false,
 ) {
     fun presetsSec(isPro: Boolean): List<Int> = if (isPro) customPresetsSec else Defaults.FREE_PRESETS_SEC
     fun platesFor(isPro: Boolean): List<PlateStock> = if (isPro) plates else Defaults.plates(unit)
@@ -72,6 +74,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val USE_CUSTOM_WARMUP = booleanPreferencesKey("use_custom_warmup")
         val SESSION = stringPreferencesKey("session_sets")
         val SESSION_INDEX = intPreferencesKey("session_index")
+        val OFFER_LOG_AFTER_REST = booleanPreferencesKey("offer_log_after_rest")
     }
 
     val settings: Flow<UserSettings> = store.data.map { p ->
@@ -91,6 +94,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             useCustomWarmup = p[Keys.USE_CUSTOM_WARMUP] ?: false,
             session = SettingsCodec.decodeSession(p[Keys.SESSION]) ?: emptyList(),
             sessionIndex = p[Keys.SESSION_INDEX] ?: 0,
+            offerLogAfterRest = p[Keys.OFFER_LOG_AFTER_REST] ?: false,
         )
     }
 
@@ -149,6 +153,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     }
 
     suspend fun setSessionIndex(index: Int) = store.edit { it[Keys.SESSION_INDEX] = index.coerceAtLeast(0) }
+
+    suspend fun setOfferLogAfterRest(enabled: Boolean) = store.edit { it[Keys.OFFER_LOG_AFTER_REST] = enabled }
 
     suspend fun saveTimer(state: TimerState) = store.edit { it[Keys.TIMER] = SettingsCodec.encodeTimer(state) }
 

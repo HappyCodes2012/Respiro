@@ -280,4 +280,20 @@
     </plurals>
     <string name="log_progress_empty">Registra %1$s en dos días distintos para ver tu tendencia.</string>
     <string name="log_chart_cd">El máximo estimado de %1$s pasó de %2$s a %3$s</string>
+    <!-- Enlaces entre pestañas -->
+    <string name="timer_log_detail">%1$s · %2$s × %3$d</string>
+    <string name="orm_log_this">Registrar esta serie</string>
+    <string name="plates_percent_button">% del máx</string>
+    <string name="plates_percent_title">Máx. del Registro</string>
+    <string name="plates_percent_type">Escribir peso</string>
+    <string name="plates_percent_line">%1$d %% de %2$s = %3$s → %4$s</string>
+    <string name="plates_percent_cd">Porcentaje del máximo</string>
+    <string name="plates_percent_empty_squat">Aún no hay máximo de sentadilla</string>
+    <string name="plates_percent_empty_bench">Aún no hay máximo de banca</string>
+    <string name="plates_percent_empty_deadlift">Aún no hay máximo de peso muerto</string>
+    <string name="plates_percent_empty_body">Registra una serie o calcula tu 1RM y los discos por porcentaje aparecerán aquí.</string>
+    <string name="plates_percent_1rm">Calcular en 1RM</string>
+    <string name="settings_log_group">Registro</string>
+    <string name="settings_offer_log">Ofrecer registrar una serie tras el descanso</string>
+    <string name="settings_offer_log_note">Añade un botón Registrar serie al terminar el descanso</string>
 </resources>

@@ -1,5 +1,10 @@
 package com.happy.codes.respiro.ui.onerm
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.happy.codes.respiro.ui.components.PillButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.expandVertically
@@ -62,8 +67,9 @@ import java.util.Locale
 
 private const val GRID_COLUMNS = 4
 
+/** [onLogSet] receives the weight (centi-units of the current unit) and reps typed here. */
 @Composable
-fun OneRmScreen(modifier: Modifier = Modifier) {
+fun OneRmScreen(onLogSet: (Long, Int) -> Unit, modifier: Modifier = Modifier) {
     val container = LocalAppContainer.current
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
     val unit = settings.unit
@@ -122,20 +128,38 @@ fun OneRmScreen(modifier: Modifier = Modifier) {
             enter = fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM)) + expandVertically(RespiroMotion.size, expandFrom = Alignment.Top),
             exit = fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)) + shrinkVertically(RespiroMotion.size, shrinkTowards = Alignment.Top),
         ) {
-            lastEstimate?.let { Results(it, unit, locale) }
+            val logThis = {
+                val w = Weights.parse(weightInput)
+                if (w != null && reps != null) onLogSet(w, reps)
+            }
+            lastEstimate?.let { Results(it, unit, locale, onLogThis = logThis) }
         }
     }
 }
 
 /** Hero, per-formula cards and the percent grid; each block drifts up a beat after the one above. */
 @Composable
-private fun AnimatedVisibilityScope.Results(estimate: OneRmEstimate, unit: WeightUnit, locale: Locale) {
+private fun AnimatedVisibilityScope.Results(estimate: OneRmEstimate, unit: WeightUnit, locale: Locale, onLogThis: () -> Unit) {
     fun Modifier.stagger(step: Int): Modifier = animateEnterExit(
         enter = fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM, delay = STAGGER_MS * step)) +
             slideInVertically(RespiroMotion.eased(RespiroMotion.LONG, delay = STAGGER_MS * step)) { it / 4 },
     )
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         HeroCard(estimate.average, unit, estimate.reliable, locale, Modifier.stagger(0))
+        // Cross-link: the set just typed goes straight into the Log's quick-entry sheet.
+        PillButton(
+            onClick = onLogThis,
+            containerColor = RespiroColors.Chip,
+            contentColor = RespiroColors.Accent,
+            shape = RoundedCornerShape(26.dp),
+            modifier = Modifier
+                .stagger(0)
+                .fillMaxWidth()
+                .height(52.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
+            Text(stringResource(R.string.orm_log_this), style = RespiroType.Body.copy(fontWeight = FontWeight.Bold))
+        }
 
         Column(Modifier.stagger(1), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.orm_formulas))

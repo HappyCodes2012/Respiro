@@ -1,6 +1,6 @@
 package com.happy.codes.respiro.ui.log
 
-import android.content.Context
+import android.content.res.Resources
 import android.text.format.DateFormat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -95,10 +95,10 @@ fun formatE1rm(value: Double, locale: Locale): String =
     Format.number((value * 2).roundToLong() / 2.0, locale, maxFractionDigits = 1)
 
 /** Same as the composable [e1rmText], for messages built outside composition (snackbars). */
-fun e1rmText(context: Context, value: Double, unit: WeightUnit): String {
-    val locale = context.resources.configuration.locales[0]
-    val unitText = context.getString(if (unit == WeightUnit.KG) R.string.unit_kg else R.string.unit_lb)
-    return context.getString(R.string.weight_with_unit, formatE1rm(value, locale), unitText)
+fun e1rmText(resources: Resources, value: Double, unit: WeightUnit): String {
+    val locale = resources.configuration.locales[0]
+    val unitText = resources.getString(if (unit == WeightUnit.KG) R.string.unit_kg else R.string.unit_lb)
+    return resources.getString(R.string.weight_with_unit, formatE1rm(value, locale), unitText)
 }
 
 @Composable

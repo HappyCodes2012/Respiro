@@ -46,6 +46,9 @@ interface LogDao {
     @Query("SELECT * FROM logged_set ORDER BY day DESC, createdAt DESC, id DESC")
     fun observeAll(): Flow<List<LoggedSet>>
 
+    @Query("SELECT * FROM logged_set ORDER BY day DESC, createdAt DESC, id DESC LIMIT 1")
+    fun observeLatest(): Flow<LoggedSet?>
+
     @Query("SELECT * FROM logged_set WHERE lift = :lift ORDER BY day DESC, createdAt DESC, id DESC LIMIT 1")
     suspend fun last(lift: String): LoggedSet?
 

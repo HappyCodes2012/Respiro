@@ -39,7 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -158,7 +158,7 @@ fun RespiroAppUi() {
 
     // Log: the quick-entry sheet lives here so any tab can open it.
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
     val isPro by container.billing.isPro.collectAsStateWithLifecycle()
     var logLift by rememberSaveable { mutableStateOf(Lift.SQUAT) }
@@ -170,7 +170,7 @@ fun RespiroAppUi() {
     val deleteSet = { entry: LogEntry ->
         scope.launch {
             container.log.delete(entry.id)
-            val undo = snackbar.showSnackbar(context.getString(R.string.log_deleted), context.getString(R.string.tray_undo), withDismissAction = false)
+            val undo = snackbar.showSnackbar(resources.getString(R.string.log_deleted), resources.getString(R.string.tray_undo), withDismissAction = false)
             if (undo == SnackbarResult.ActionPerformed) container.log.restore(entry)
         }
         Unit
@@ -227,16 +227,34 @@ fun RespiroAppUi() {
             when (dest.top) {
                 null -> saveable.SaveableStateProvider(dest.tab) {
                     when (dest.tab) {
-                        Tab.TIMER -> TimerScreen(modifier)
+                        Tab.TIMER -> TimerScreen(
+                            onLogAfterRest = { last ->
+                                if (last == null) {
+                                    openLog(logLift)
+                                } else {
+                                    scope.launch {
+                                        container.log.repeat(last)
+                                        logLift = last.lift
+                                        snackbar.showSnackbar(resources.getQuantityString(R.plurals.log_saved, 1, 1))
+                                    }
+                                }
+                            },
+                            modifier = modifier,
+                        )
                         Tab.PLATES -> PlatesScreen(
                             loadRequest = platesLoad,
                             onLoadHandled = { platesLoad = null },
                             onOpenPaywall = { open(Overlay.PAYWALL) },
                             onOpenBars = { open(Overlay.BARS) },
                             onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
+                            onLogSet = openLog,
+                            onOpenOneRm = { tab = Tab.ONE_RM },
                             modifier = modifier,
                         )
-                        Tab.ONE_RM -> OneRmScreen(modifier)
+                        Tab.ONE_RM -> OneRmScreen(
+                            onLogSet = { weight, reps -> logDraft = LogDraft(logLift, weight, settings.unit, reps) },
+                            modifier = modifier,
+                        )
                         Tab.LOG -> LogScreen(
                             lift = logLift,
                             onLift = { logLift = it },
@@ -286,9 +304,9 @@ fun RespiroAppUi() {
                     if (isPr) prFlash = PrFlash(new.lift, ids.take(1).toSet(), previousBest)
                     if (tab != Tab.LOG || top != null) {
                         val text = if (isPr) {
-                            context.getString(R.string.log_saved_pr, e1rmText(context, candidate.e1rm(unit) ?: 0.0, unit))
+                            resources.getString(R.string.log_saved_pr, e1rmText(resources, candidate.e1rm(unit) ?: 0.0, unit))
                         } else {
-                            context.resources.getQuantityString(R.plurals.log_saved, new.sets, new.sets)
+                            resources.getQuantityString(R.plurals.log_saved, new.sets, new.sets)
                         }
                         snackbar.showSnackbar(text)
                     }

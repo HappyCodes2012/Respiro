@@ -27,6 +27,9 @@ class LogRepository(private val dao: LogDao, private val clock: Clock = Clock.sy
 
     val all: Flow<List<LogEntry>> = dao.observeAll().map { rows -> rows.mapNotNull { it.toEntry() } }
 
+    /** The most recently logged set of any lift: what "Log set" repeats when rest is over. */
+    val latest: Flow<LogEntry?> = dao.observeLatest().map { it?.toEntry() }
+
     fun lift(lift: Lift): Flow<List<LogEntry>> = dao.observeLift(lift.name).map { rows -> rows.mapNotNull { it.toEntry() } }
 
     fun today(): Long = LocalDate.now(clock).toEpochDay()
@@ -52,6 +55,10 @@ class LogRepository(private val dao: LogDao, private val clock: Clock = Clock.sy
         }
         return dao.insertAll(rows)
     }
+
+    /** Logs one more set exactly like [entry], today. */
+    suspend fun repeat(entry: LogEntry): List<Long> =
+        add(NewSets(entry.lift, entry.weight, entry.unit, entry.reps, 1, entry.rpeHalves, null))
 
     suspend fun update(entry: LogEntry) = dao.update(entry.toRow())
 

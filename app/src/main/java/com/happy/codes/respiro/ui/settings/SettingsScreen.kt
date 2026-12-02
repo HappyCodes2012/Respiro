@@ -215,6 +215,16 @@ fun SettingsScreen(
             }
         }
 
+        Group(stringResource(R.string.settings_log_group)) {
+            RespiroCard(Modifier.fillMaxWidth()) {
+                DetailSwitchRow(
+                    label = stringResource(R.string.settings_offer_log),
+                    note = stringResource(R.string.settings_offer_log_note),
+                    checked = settings.offerLogAfterRest,
+                ) { scope.launch { container.settings.setOfferLogAfterRest(it) } }
+            }
+        }
+
         Group(stringResource(R.string.settings_language)) {
             LanguagePicker()
         }

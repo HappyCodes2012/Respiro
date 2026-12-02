@@ -1,5 +1,8 @@
 package com.happy.codes.respiro.ui.plates
 
+import androidx.compose.runtime.mutableIntStateOf
+import com.happy.codes.respiro.domain.LogStats
+import com.happy.codes.respiro.domain.Lift
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -91,6 +94,8 @@ fun PlatesScreen(
     onOpenPaywall: () -> Unit,
     onOpenBars: () -> Unit,
     onOpenScheme: () -> Unit,
+    onLogSet: (Lift) -> Unit,
+    onOpenOneRm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val container = LocalAppContainer.current
@@ -142,6 +147,8 @@ fun PlatesScreen(
                     onIncomingHandled = onLoadHandled,
                     onBar = { barSheet = true },
                     onCollars = { on -> scope.launch { container.settings.setCollars(on) } },
+                    onLogSet = onLogSet,
+                    onOpenOneRm = onOpenOneRm,
                     modifier = page,
                 )
                 PlatesMode.WARMUP -> WarmupMode(ctx, onBar = { barSheet = true }, onEditScheme = if (isPro) onOpenScheme else onOpenPaywall, modifier = page)
@@ -181,18 +188,31 @@ private fun CalculatorMode(
     onIncomingHandled: () -> Unit,
     onBar: () -> Unit,
     onCollars: (Boolean) -> Unit,
+    onLogSet: (Lift) -> Unit,
+    onOpenOneRm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
+    val container = LocalAppContainer.current
     var input by rememberSaveable { mutableStateOf("") }
+    // Load by % of max: reads the best e1RM per lift from the Log.
+    var percentMode by rememberSaveable { mutableStateOf(false) }
+    var percentLift by rememberSaveable { mutableStateOf(Lift.SQUAT) }
+    var percent by rememberSaveable { mutableIntStateOf(85) }
+    val logged by container.log.all.collectAsStateWithLifecycle(initialValue = emptyList())
+    val maxes = remember(logged, ctx.unit) { LogStats.bestByLift(logged, ctx.unit) }
+    val max = maxes[percentLift]
     LaunchedEffect(incoming) {
         if (incoming != null) {
+            percentMode = false
             input = Format.centi(incoming, locale)
             onIncomingHandled()
         }
     }
-    val target = Weights.parse(input)
-    val invalid = input.isNotBlank() && target == null
+    val typed = Weights.parse(input)
+    val percentTarget = max?.let { roundToLoad(Weights.fromUnits(it * percent / 100.0), ctx.bar, ctx.step) }
+    val target = if (percentMode) percentTarget else typed
+    val invalid = !percentMode && input.isNotBlank() && typed == null
     val result = remember(target, ctx.bar, ctx.inventory) {
         target?.let { PlateCalculator.calculate(it, ctx.bar, ctx.inventory) }
     }
@@ -210,20 +230,41 @@ private fun CalculatorMode(
                 .padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            WeightStepper(
-                label = stringResource(R.string.plates_target_label),
-                value = input,
-                onValueChange = { input = it },
-                unit = ctx.unit,
-                placeholder = Format.centi(ctx.bar, locale),
-                invalid = invalid,
-                stepText = stepText,
-                onDecrease = { input = Format.centi(((target ?: ctx.bar) - ctx.step).coerceAtLeast(ctx.bar), locale) },
-                onIncrease = { input = Format.centi(((target ?: ctx.bar) + ctx.step).coerceAtMost(Weights.MAX_INPUT_UNITS * Weights.SCALE), locale) },
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                BarChip(stringResource(R.string.plates_bar, weightText(ctx.settings.barWeight, ctx.unit)), onBar, Modifier.weight(1f))
-                CollarsChip(ctx.settings.collars, onCollars)
+            if (percentMode) {
+                PercentCard(
+                    lift = percentLift,
+                    onLift = { percentLift = it },
+                    percent = percent,
+                    onPercent = { percent = it },
+                    max = max,
+                    target = percentTarget,
+                    unit = ctx.unit,
+                    onTypeWeight = {
+                        percentTarget?.let { input = Format.centi(it, locale) }
+                        percentMode = false
+                    },
+                )
+                if (max == null) {
+                    NoMaxCard(percentLift, onLogSet = { onLogSet(percentLift) }, onOpenOneRm = onOpenOneRm)
+                    return@Column
+                }
+            } else {
+                WeightStepper(
+                    label = stringResource(R.string.plates_target_label),
+                    value = input,
+                    onValueChange = { input = it },
+                    unit = ctx.unit,
+                    placeholder = Format.centi(ctx.bar, locale),
+                    invalid = invalid,
+                    stepText = stepText,
+                    onDecrease = { input = Format.centi(((typed ?: ctx.bar) - ctx.step).coerceAtLeast(ctx.bar), locale) },
+                    onIncrease = { input = Format.centi(((typed ?: ctx.bar) + ctx.step).coerceAtMost(Weights.MAX_INPUT_UNITS * Weights.SCALE), locale) },
+                    action = { MiniChip(stringResource(R.string.plates_percent_button)) { percentMode = true } },
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BarChip(stringResource(R.string.plates_bar, weightText(ctx.settings.barWeight, ctx.unit)), onBar, Modifier.weight(1f))
+                    CollarsChip(ctx.settings.collars, onCollars)
+                }
             }
             val resultCd = stringResource(R.string.plates_result_cd)
             RespiroCard(
