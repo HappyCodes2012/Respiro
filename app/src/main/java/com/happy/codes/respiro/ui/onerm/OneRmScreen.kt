@@ -1,5 +1,12 @@
 package com.happy.codes.respiro.ui.onerm
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,16 +42,19 @@ import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.data.UserSettings
 import com.happy.codes.respiro.domain.OneRepMax
+import com.happy.codes.respiro.domain.OneRmEstimate
 import com.happy.codes.respiro.domain.OneRmFormula
 import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.domain.Weights
 import com.happy.codes.respiro.ui.Format
 import com.happy.codes.respiro.ui.components.NumberInput
 import com.happy.codes.respiro.ui.components.RespiroCard
+import com.happy.codes.respiro.ui.components.RollingText
 import com.happy.codes.respiro.ui.components.SectionLabel
 import com.happy.codes.respiro.ui.components.caps
 import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.theme.RespiroColors
+import com.happy.codes.respiro.ui.theme.RespiroMotion
 import com.happy.codes.respiro.ui.theme.RespiroShapes
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.unitLabel
@@ -95,18 +106,38 @@ fun OneRmScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f),
                 )
             }
-            if (weightError) ErrorText(stringResource(R.string.plates_invalid))
-            if (repsError) ErrorText(stringResource(R.string.orm_reps_invalid, OneRepMax.MAX_REPS))
+            Reveal(weightError) { ErrorText(stringResource(R.string.plates_invalid)) }
+            Reveal(repsError) { ErrorText(stringResource(R.string.orm_reps_invalid, OneRepMax.MAX_REPS)) }
         }
 
-        if (estimate == null) {
+        // Keep the last estimate so the results can fold away smoothly after the inputs are cleared.
+        var lastEstimate by remember { mutableStateOf(estimate) }
+        if (estimate != null) lastEstimate = estimate
+
+        Reveal(estimate == null) {
             Text(stringResource(R.string.orm_hint), style = RespiroType.Caption, color = RespiroColors.Muted)
-            return@Column
         }
+        AnimatedVisibility(
+            visible = estimate != null,
+            enter = fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM)) + expandVertically(RespiroMotion.size, expandFrom = Alignment.Top),
+            exit = fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)) + shrinkVertically(RespiroMotion.size, shrinkTowards = Alignment.Top),
+        ) {
+            lastEstimate?.let { Results(it, unit, locale) }
+        }
+    }
+}
 
-        HeroCard(estimate.average, unit, estimate.reliable, locale)
+/** Hero, per-formula cards and the percent grid; each block drifts up a beat after the one above. */
+@Composable
+private fun AnimatedVisibilityScope.Results(estimate: OneRmEstimate, unit: WeightUnit, locale: Locale) {
+    fun Modifier.stagger(step: Int): Modifier = animateEnterExit(
+        enter = fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM, delay = STAGGER_MS * step)) +
+            slideInVertically(RespiroMotion.eased(RespiroMotion.LONG, delay = STAGGER_MS * step)) { it / 4 },
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        HeroCard(estimate.average, unit, estimate.reliable, locale, Modifier.stagger(0))
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.stagger(1), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.orm_formulas))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OneRmFormula.entries.forEach { formula ->
@@ -133,10 +164,10 @@ fun OneRmScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.stagger(2), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.orm_percent_table))
-            OneRepMax.percentTable(estimate.average).chunked(GRID_COLUMNS).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OneRepMax.percentTable(estimate.average).chunked(GRID_COLUMNS).forEachIndexed { r, row ->
+                Row(Modifier.stagger(3 + r), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { item ->
                         val percent = stringResource(R.string.percent_value, item.percent)
                         val value = oneDecimal(item.weight, locale)
@@ -164,6 +195,17 @@ fun OneRmScreen(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+private const val STAGGER_MS = 45
+
+@Composable
+private fun Reveal(visible: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(RespiroMotion.eased()) + expandVertically(RespiroMotion.size),
+        exit = fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)) + shrinkVertically(RespiroMotion.size),
+    ) { content() }
 }
 
 @Composable
@@ -205,12 +247,12 @@ private fun InputCard(
 }
 
 @Composable
-private fun HeroCard(value: Double, unit: WeightUnit, reliable: Boolean, locale: Locale) {
+private fun HeroCard(value: Double, unit: WeightUnit, reliable: Boolean, locale: Locale, modifier: Modifier = Modifier) {
     val title = stringResource(R.string.orm_estimated)
     val valueText = oneDecimal(value, locale)
     val unitText = unitLabel(unit)
     RespiroCard(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { contentDescription = "$title: $valueText $unitText" },
         color = RespiroColors.Accent,
@@ -219,7 +261,7 @@ private fun HeroCard(value: Double, unit: WeightUnit, reliable: Boolean, locale:
     ) {
         Text(title.caps(), style = RespiroType.Overline.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold), color = RespiroColors.Ground)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(valueText, style = RespiroType.Hero, color = RespiroColors.Ground, maxLines = 1)
+            RollingText(valueText, style = RespiroType.Hero, color = RespiroColors.Ground)
             Text(
                 unitText,
                 style = RespiroType.Unit.copy(fontSize = 30.sp, fontWeight = FontWeight.Bold),

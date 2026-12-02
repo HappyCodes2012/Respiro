@@ -7,7 +7,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -57,16 +70,24 @@ import com.happy.codes.respiro.domain.TimerState
 import com.happy.codes.respiro.ui.Format
 import com.happy.codes.respiro.ui.components.GhostButton
 import com.happy.codes.respiro.ui.components.PillButton
+import com.happy.codes.respiro.ui.components.RollingText
 import com.happy.codes.respiro.ui.components.TimerRing
 import com.happy.codes.respiro.ui.components.caps
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroDimens
+import com.happy.codes.respiro.ui.theme.RespiroMotion
 import com.happy.codes.respiro.ui.theme.RespiroShapes
 import com.happy.codes.respiro.ui.theme.RespiroType
+import com.happy.codes.respiro.ui.theme.rememberReduceMotion
+import kotlin.math.abs
 import kotlinx.coroutines.delay
 
 private const val STEP_MS = 15_000L
 private const val CHIPS_PER_ROW = 4
+private const val TICK_MS = 200L
+
+/** Below this jump the ring follows the clock linearly; above it (start, ±15 s, reset) it glides. */
+private const val GLIDE_THRESHOLD = 0.02f
 
 /** Every colour the timer needs for one state; see the four "Timer" boards. */
 private data class TimerLook(
@@ -148,7 +169,7 @@ fun TimerScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(state) {
         now = System.currentTimeMillis()
         while (state is TimerState.Running) {
-            delay(200)
+            delay(TICK_MS)
             now = System.currentTimeMillis()
             controller.tick()
         }
@@ -161,7 +182,7 @@ fun TimerScreen(modifier: Modifier = Modifier) {
     val finished = state is TimerState.Finished
     val remaining = RestTimer.remainingMs(state, now)
     // "Rest over" shows a closed ring, as on the takeover board.
-    val progress by animateFloatAsState(if (finished) 1f else RestTimer.progress(state, now), label = "timerProgress")
+    val progress = rememberRingProgress(if (finished) 1f else RestTimer.progress(state, now))
 
     Column(
         modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 12.dp),
@@ -217,8 +238,19 @@ fun TimerScreen(modifier: Modifier = Modifier) {
                     .weight(1f)
                     .height(RespiroDimens.TimerButton),
             ) {
-                Icon(painterResource(primaryIcon(state)), contentDescription = null, modifier = Modifier.size(26.dp))
-                Text(stringResource(primaryLabel(state)).caps(), style = RespiroType.Button, maxLines = 1)
+                AnimatedContent(
+                    targetState = primaryIcon(state) to primaryLabel(state),
+                    transitionSpec = {
+                        (fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM)) + scaleIn(RespiroMotion.gentle(), initialScale = 0.85f))
+                            .togetherWith(fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)))
+                    },
+                    label = "primary",
+                ) { (icon, label) ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(26.dp))
+                        Text(stringResource(label).caps(), style = RespiroType.Button, maxLines = 1)
+                    }
+                }
             }
             StepButton(
                 text = stringResource(R.string.timer_plus_15),
@@ -256,7 +288,9 @@ private fun TimerDial(remainingMs: Long, progress: Float, state: TimerState, loo
         val density = LocalDensity.current
         // Sized in dp, not sp: the numeral already fills the ring, so it must not grow with font scale.
         val numberSize = with(density) { (132.dp * scale).toSp() }
-        Box(Modifier.size(ring), contentAlignment = Alignment.Center) {
+        val number by animateColorAsState(look.number, RespiroMotion.eased(RespiroMotion.LONG), label = "number")
+        val statusColor by animateColorAsState(look.status, RespiroMotion.eased(RespiroMotion.LONG), label = "status")
+        Box(Modifier.size(ring).scale(rememberBreath(state is TimerState.Finished)), contentAlignment = Alignment.Center) {
             TimerRing(progress, look.ringTrack, look.ringArc, Modifier.size(ring), stroke = RespiroDimens.TimerStroke * scale.coerceAtLeast(0.7f))
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -265,22 +299,30 @@ private fun TimerDial(remainingMs: Long, progress: Float, state: TimerState, loo
                     .padding(top = 6.dp)
                     .semantics(mergeDescendants = true) { contentDescription = description },
             ) {
-                Text(
+                RollingText(
                     remainingText,
                     style = RespiroType.Timer.copy(fontSize = numberSize, lineHeight = numberSize),
-                    color = look.number,
-                    maxLines = 1,
+                    color = number,
                 )
                 // Keep the label inside the ring; long translations ("¡Descanso terminado!") wrap to two lines.
                 val statusStyle = if (state is TimerState.Finished) RespiroType.Takeover else RespiroType.Status
-                Text(
-                    status.caps(),
-                    style = statusStyle.copy(fontSize = statusStyle.fontSize * scale, lineHeight = statusStyle.fontSize * scale * 1.05f),
-                    color = look.status,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    modifier = Modifier.widthIn(max = ring * 0.8f),
-                )
+                AnimatedContent(
+                    targetState = status to statusStyle,
+                    transitionSpec = {
+                        fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM, delay = 60)).togetherWith(fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)))
+                    },
+                    contentAlignment = Alignment.Center,
+                    label = "status",
+                ) { (text, style) ->
+                    Text(
+                        text.caps(),
+                        style = style.copy(fontSize = style.fontSize * scale, lineHeight = style.fontSize * scale * 1.05f),
+                        color = statusColor,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        modifier = Modifier.widthIn(max = ring * 0.8f),
+                    )
+                }
             }
         }
     }
@@ -299,12 +341,17 @@ private fun QuickStart(presetsSec: List<Int>, selectedMs: Long, look: TimerLook,
                 row.forEach { sec ->
                     val ms = sec * 1000L
                     val selected = selectedMs == ms
+                    val border by animateColorAsState(
+                        if (selected) look.chipSelectedBorder else Color.Transparent,
+                        RespiroMotion.eased(),
+                        label = "chipBorder",
+                    )
                     PillButton(
                         onClick = { onPick(ms) },
                         containerColor = if (selected) look.chipSelected else look.chip,
                         contentColor = if (selected) look.chipSelectedText else look.chipText,
                         shape = RespiroShapes.Chip,
-                        border = BorderStroke(2.dp, if (selected) look.chipSelectedBorder else Color.Transparent),
+                        border = BorderStroke(2.dp, border),
                         contentPadding = PaddingValues(0.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -341,6 +388,37 @@ private fun StepButton(text: String, description: String, enabled: Boolean, look
     ) {
         Text(text, style = RespiroType.Chip, maxLines = 1)
     }
+}
+
+/**
+ * Ring progress that tracks the 200 ms clock linearly (no stutter from a spring restarting every
+ * tick) but glides softly over big jumps such as start, ±15 s and reset.
+ */
+@Composable
+private fun rememberRingProgress(target: Float): Float {
+    val anim = remember { Animatable(target) }
+    LaunchedEffect(target) {
+        val glide = abs(target - anim.value) > GLIDE_THRESHOLD
+        anim.animateTo(
+            target,
+            if (glide) tween(RespiroMotion.LONG, easing = RespiroMotion.Emphasized) else tween(TICK_MS.toInt() + 20, easing = LinearEasing),
+        )
+    }
+    return anim.value
+}
+
+/** A slow breathing swell on "Rest over" (1.0 ↔ 1.03), off when animations are reduced. */
+@Composable
+private fun rememberBreath(active: Boolean): Float {
+    if (!active || rememberReduceMotion()) return 1f
+    val breath = rememberInfiniteTransition(label = "breath")
+    val scale by breath.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.03f,
+        animationSpec = infiniteRepeatable(tween(1400, easing = RespiroMotion.Emphasized), RepeatMode.Reverse),
+        label = "breathScale",
+    )
+    return scale
 }
 
 @StringRes

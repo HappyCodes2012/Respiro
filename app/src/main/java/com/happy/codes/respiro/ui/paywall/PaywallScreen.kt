@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +49,8 @@ import com.happy.codes.respiro.ui.components.caps
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroDimens
 import com.happy.codes.respiro.ui.theme.RespiroType
+import com.happy.codes.respiro.ui.theme.popIn
+import com.happy.codes.respiro.ui.theme.riseIn
 import kotlinx.coroutines.launch
 
 private val FREE_COL = 56.dp
@@ -88,7 +90,7 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    ProMark()
+                    ProMark(Modifier.popIn(from = 0.7f))
                     Text(
                         stringResource(R.string.paywall_subtitle).caps(),
                         style = RespiroType.Headline,
@@ -96,16 +98,18 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .widthIn(max = 300.dp)
+                            .riseIn(delayMs = 80)
                             .semantics { heading() },
                     )
                 }
-                Comparison()
+                Comparison(Modifier.riseIn(delayMs = 160))
             }
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 20.dp),
+                    .padding(top = 20.dp)
+                    .riseIn(delayMs = 260),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -152,20 +156,20 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ProMark() {
-    Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
+private fun ProMark(modifier: Modifier = Modifier) {
+    Box(modifier.size(96.dp), contentAlignment = Alignment.Center) {
         RingLogo(size = 96.dp, strokeRatio = 10f / 96f)
         Text(stringResource(R.string.pro_badge), style = RespiroType.Numeral.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.08.em), color = RespiroColors.Chalk)
     }
 }
 
 @Composable
-private fun Comparison() {
+private fun Comparison(modifier: Modifier = Modifier) {
     val included = stringResource(R.string.paywall_included)
     val notIncluded = stringResource(R.string.paywall_not_included)
     val description = stringResource(R.string.paywall_compare_cd)
     RespiroCard(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .semantics { contentDescription = description },
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -191,7 +195,7 @@ private fun Comparison() {
                 }
             }
         }
-        BENEFITS.forEach { benefit ->
+        BENEFITS.forEachIndexed { i, benefit ->
             Hairline()
             val label = stringResource(benefit)
             Row(
@@ -207,6 +211,7 @@ private fun Comparison() {
                 Box(Modifier.width(PRO_COL), contentAlignment = Alignment.Center) {
                     Box(
                         Modifier
+                            .popIn(delayMs = 320 + 70 * i)
                             .size(26.dp)
                             .background(RespiroColors.Accent, CircleShape)
                             .semantics { contentDescription = included },

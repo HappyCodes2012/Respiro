@@ -1,10 +1,25 @@
 package com.happy.codes.respiro.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +30,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -28,9 +44,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -51,8 +71,11 @@ import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroDimens
+import com.happy.codes.respiro.ui.theme.RespiroMotion
 import com.happy.codes.respiro.ui.theme.RespiroShapes
 import com.happy.codes.respiro.ui.theme.RespiroType
+import com.happy.codes.respiro.ui.theme.pressScale
+import com.happy.codes.respiro.ui.theme.rememberReduceMotion
 
 /** Upper-cases for the "caps" text styles, using the UI locale. */
 @Composable
@@ -93,14 +116,16 @@ fun TimerRing(
     modifier: Modifier = Modifier,
     stroke: Dp = RespiroDimens.TimerStroke,
 ) {
+    val track by animateColorAsState(trackColor, RespiroMotion.eased(RespiroMotion.LONG), label = "ringTrack")
+    val arc by animateColorAsState(arcColor, RespiroMotion.eased(RespiroMotion.LONG), label = "ringArc")
     Canvas(modifier) {
         val w = stroke.toPx()
         val arcSize = Size(size.minDimension - w, size.minDimension - w)
         val topLeft = Offset((size.width - arcSize.width) / 2, (size.height - arcSize.height) / 2)
-        drawArc(trackColor, 0f, 360f, false, topLeft, arcSize, style = Stroke(w))
+        drawArc(track, 0f, 360f, false, topLeft, arcSize, style = Stroke(w))
         val sweep = 360f * progress.coerceIn(0f, 1f)
         if (sweep > 0f) {
-            drawArc(arcColor, -90f, sweep, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round))
+            drawArc(arc, -90f, sweep, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round))
         }
     }
 }
@@ -118,36 +143,56 @@ fun RespiroTopBar(
     contentColor: Color = RespiroColors.Chalk,
     logoColor: Color = RespiroColors.Accent,
 ) {
+    val start by animateDpAsState(if (title != null) 8.dp else 20.dp, RespiroMotion.eased(), label = "barStart")
     Row(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
             .height(56.dp)
-            .padding(start = if (onBack != null) 8.dp else 20.dp, end = 8.dp),
+            .padding(start = start, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (onBack != null) 4.dp else 10.dp),
     ) {
-        if (onBack != null) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painterResource(R.drawable.ic_back),
-                    stringResource(R.string.action_back),
-                    tint = contentColor,
-                    modifier = Modifier.size(26.dp),
+        AnimatedContent(
+            targetState = title,
+            transitionSpec = {
+                fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM, delay = 60))
+                    .togetherWith(fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)))
+            },
+            contentAlignment = Alignment.CenterStart,
+            label = "topBar",
+            modifier = Modifier.weight(1f),
+        ) { shown ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (shown != null) 4.dp else 10.dp),
+            ) {
+                // Keyed on the shown title, not onBack, so a fading-out titled bar keeps its arrow.
+                if (shown != null) {
+                    IconButton(onClick = { onBack?.invoke() }) {
+                        Icon(
+                            painterResource(R.drawable.ic_back),
+                            stringResource(R.string.action_back),
+                            tint = contentColor,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
+                } else {
+                    RingLogo(color = logoColor)
+                }
+                Text(
+                    (shown ?: stringResource(R.string.app_name)).caps(),
+                    style = RespiroType.AppBar,
+                    color = contentColor,
+                    maxLines = 1,
                 )
             }
-        } else {
-            RingLogo(color = logoColor)
         }
-        Text(
-            (title ?: stringResource(R.string.app_name)).caps(),
-            style = RespiroType.AppBar,
-            color = contentColor,
-            maxLines = 1,
-            modifier = Modifier.weight(1f),
-        )
-        if (onSettings != null) {
-            IconButton(onClick = onSettings) {
+        AnimatedVisibility(
+            visible = onSettings != null,
+            enter = fadeIn(RespiroMotion.eased()) + scaleIn(RespiroMotion.gentle(), initialScale = 0.8f),
+            exit = fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)) + scaleOut(RespiroMotion.eased(RespiroMotion.SHORT), targetScale = 0.8f),
+        ) {
+            IconButton(onClick = { onSettings?.invoke() }) {
                 Icon(
                     painterResource(R.drawable.ic_settings),
                     stringResource(R.string.action_settings),
@@ -177,36 +222,44 @@ fun RespiroNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, 
         ) {
             items.forEachIndexed { index, item ->
                 val isSelected = index == selected
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) }),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Box(
-                        Modifier
-                            .size(width = 60.dp, height = 32.dp)
-                            .background(if (isSelected) RespiroColors.Accent else Color.Transparent, RoundedCornerShape(16.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painterResource(item.icon),
-                            contentDescription = null,
-                            tint = if (isSelected) RespiroColors.Ground else RespiroColors.Muted,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                    Text(
-                        item.label,
-                        style = if (isSelected) RespiroType.Nav.copy(fontWeight = FontWeight.Bold) else RespiroType.Nav,
-                        color = if (isSelected) RespiroColors.Chalk else RespiroColors.Muted,
-                        maxLines = 1,
-                    )
-                }
+                NavBarItem(item, isSelected, onClick = { onSelect(index) }, modifier = Modifier.weight(1f))
             }
         }
+    }
+}
+
+/** One tab: the lime pill grows out from the icon, colours ease across, the icon gives a small hop. */
+@Composable
+private fun NavBarItem(item: NavItem, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val pillWidth by animateDpAsState(if (isSelected) 60.dp else 32.dp, RespiroMotion.gentle(), label = "pillWidth")
+    val pill by animateColorAsState(if (isSelected) RespiroColors.Accent else Color.Transparent, RespiroMotion.eased(), label = "pill")
+    val tint by animateColorAsState(if (isSelected) RespiroColors.Ground else RespiroColors.Muted, RespiroMotion.eased(), label = "tint")
+    val label by animateColorAsState(if (isSelected) RespiroColors.Chalk else RespiroColors.Muted, RespiroMotion.eased(), label = "label")
+    val iconScale by animateFloatAsState(if (isSelected) 1.08f else 1f, RespiroMotion.gentle(), label = "iconScale")
+    val interaction = remember { MutableInteractionSource() }
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .selectable(selected = isSelected, role = Role.Tab, interactionSource = interaction, indication = null, onClick = onClick)
+            .pressScale(interaction, pressed = 0.92f),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(Modifier.size(width = 60.dp, height = 32.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(width = pillWidth, height = 32.dp).background(pill, RoundedCornerShape(16.dp)))
+            Icon(
+                painterResource(item.icon),
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(24.dp).scale(iconScale),
+            )
+        }
+        Text(
+            item.label,
+            style = if (isSelected) RespiroType.Nav.copy(fontWeight = FontWeight.Bold) else RespiroType.Nav,
+            color = label,
+            maxLines = 1,
+        )
     }
 }
 
@@ -225,14 +278,18 @@ fun PillButton(
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val container by animateColorAsState(if (enabled) containerColor else disabledContainerColor, RespiroMotion.eased(), label = "container")
+    val onContainer by animateColorAsState(if (enabled) contentColor else disabledContentColor, RespiroMotion.eased(), label = "content")
     Surface(
         onClick = onClick,
         enabled = enabled,
         shape = shape,
-        color = if (enabled) containerColor else disabledContainerColor,
-        contentColor = if (enabled) contentColor else disabledContentColor,
+        color = container,
+        contentColor = onContainer,
         border = border,
-        modifier = modifier,
+        interactionSource = interaction,
+        modifier = modifier.pressScale(interaction),
     ) {
         Row(
             Modifier.padding(contentPadding),
@@ -305,6 +362,8 @@ fun RespiroCard(
 ) {
     Column(
         modifier = modifier
+            // Cards grow and shrink softly when their content changes (editors, results, messages).
+            .animateContentSize(RespiroMotion.size)
             .clip(shape)
             .background(color)
             .then(if (border != null) Modifier.border(border, shape) else Modifier)
@@ -353,17 +412,21 @@ fun NumberInput(
 /** Visual switch from the design (56 × 32). Put `toggleable` on the row that holds it. */
 @Composable
 fun RespiroSwitch(checked: Boolean, modifier: Modifier = Modifier) {
+    val offset by animateDpAsState(if (checked) 24.dp else 0.dp, RespiroMotion.snappy(), label = "thumb")
+    val track by animateColorAsState(if (checked) RespiroColors.Accent else RespiroColors.Raised, RespiroMotion.eased(), label = "track")
+    val thumb by animateColorAsState(if (checked) RespiroColors.Ground else RespiroColors.Muted, RespiroMotion.eased(), label = "thumbColour")
     Box(
         modifier
             .size(width = 56.dp, height = 32.dp)
-            .background(if (checked) RespiroColors.Accent else RespiroColors.Raised, RoundedCornerShape(16.dp))
+            .background(track, RoundedCornerShape(16.dp))
             .padding(4.dp),
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+        contentAlignment = Alignment.CenterStart,
     ) {
         Box(
             Modifier
+                .offset(x = offset)
                 .size(24.dp)
-                .background(if (checked) RespiroColors.Ground else RespiroColors.Muted, RoundedCornerShape(12.dp)),
+                .background(thumb, RoundedCornerShape(12.dp)),
         )
     }
 }
@@ -376,27 +439,70 @@ fun <T> SegmentedToggle(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    val index = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+    val thumbX by animateDpAsState(SegmentWidth * index, RespiroMotion.gentle(), label = "segment")
+    Box(
         modifier
             .background(RespiroColors.Inset, RoundedCornerShape(24.dp))
-            .padding(4.dp)
-            .selectableGroup(),
+            .padding(4.dp),
     ) {
-        options.forEach { (value, label) ->
-            val isSelected = value == selected
-            Box(
-                Modifier
-                    .size(width = 64.dp, height = 40.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(if (isSelected) RespiroColors.Accent else Color.Transparent)
-                    .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(value) }),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    label,
-                    style = RespiroType.Body.copy(fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold),
-                    color = if (isSelected) RespiroColors.Ground else RespiroColors.Muted,
-                )
+        Box(
+            Modifier
+                .offset(x = thumbX)
+                .size(width = SegmentWidth, height = 40.dp)
+                .background(RespiroColors.Accent, RoundedCornerShape(20.dp)),
+        )
+        Row(Modifier.selectableGroup()) {
+            options.forEach { (value, label) ->
+                val isSelected = value == selected
+                val text by animateColorAsState(if (isSelected) RespiroColors.Ground else RespiroColors.Muted, RespiroMotion.eased(), label = "segmentText")
+                Box(
+                    Modifier
+                        .size(width = SegmentWidth, height = 40.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(value) }),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label,
+                        style = RespiroType.Body.copy(fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold),
+                        color = text,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val SegmentWidth = 64.dp
+
+/**
+ * Text whose characters roll like an odometer when they change: digits going up rise in from
+ * below, digits going down drop in from above. Characters are matched from the right so
+ * "10:00" → "9:59" keeps the seconds aligned. Falls back to plain text when motion is reduced.
+ */
+@Composable
+fun RollingText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    if (rememberReduceMotion()) {
+        Text(text, style = style, color = color, maxLines = 1, modifier = modifier)
+        return
+    }
+    Row(modifier) {
+        text.forEachIndexed { i, ch ->
+            key(text.length - i) {
+                AnimatedContent(
+                    targetState = ch,
+                    transitionSpec = {
+                        val up = targetState > initialState
+                        val sign = if (up) 1 else -1
+                        (slideInVertically(RespiroMotion.slide) { sign * it / 2 } + fadeIn(RespiroMotion.eased(RespiroMotion.SHORT)))
+                            .togetherWith(slideOutVertically(RespiroMotion.slide) { -sign * it / 2 } + fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)))
+                            .using(SizeTransform(clip = true))
+                    },
+                    label = "roll",
+                ) { c ->
+                    Text(c.toString(), style = style, color = color, maxLines = 1)
+                }
             }
         }
     }

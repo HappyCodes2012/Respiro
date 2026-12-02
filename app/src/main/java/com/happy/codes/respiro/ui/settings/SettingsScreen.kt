@@ -4,6 +4,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -83,6 +84,7 @@ import com.happy.codes.respiro.ui.components.caps
 import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroDimens
+import com.happy.codes.respiro.ui.theme.RespiroMotion
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.unitLabel
 import com.happy.codes.respiro.ui.weightText
@@ -146,26 +148,30 @@ fun SettingsScreen(onOpenPaywall: () -> Unit, modifier: Modifier = Modifier) {
         }
 
         Group(stringResource(R.string.settings_presets), pro = !isPro) {
-            if (isPro) {
-                RespiroCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    PresetsEditor(settings.customPresetsSec) { scope.launch { container.settings.setPresets(it) } }
+            Crossfade(isPro, animationSpec = RespiroMotion.eased(), label = "presets") { pro ->
+                if (pro) {
+                    RespiroCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        PresetsEditor(settings.customPresetsSec) { scope.launch { container.settings.setPresets(it) } }
+                    }
+                } else {
+                    LockedCard(onOpenPaywall) { PresetsPreview() }
                 }
-            } else {
-                LockedCard(onOpenPaywall) { PresetsPreview() }
             }
         }
 
         Group(stringResource(R.string.settings_plates), pro = !isPro) {
-            if (isPro) {
-                RespiroCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
-                    PlatesEditor(
-                        settings = settings,
-                        onChange = { scope.launch { container.settings.setPlates(it) } },
-                        onReset = { scope.launch { container.settings.resetPlates() } },
-                    )
+            Crossfade(isPro, animationSpec = RespiroMotion.eased(), label = "plates") { pro ->
+                if (pro) {
+                    RespiroCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
+                        PlatesEditor(
+                            settings = settings,
+                            onChange = { scope.launch { container.settings.setPlates(it) } },
+                            onReset = { scope.launch { container.settings.resetPlates() } },
+                        )
+                    }
+                } else {
+                    LockedCard(onOpenPaywall) { PlatesPreview() }
                 }
-            } else {
-                LockedCard(onOpenPaywall) { PlatesPreview() }
             }
         }
 
@@ -174,21 +180,23 @@ fun SettingsScreen(onOpenPaywall: () -> Unit, modifier: Modifier = Modifier) {
         }
 
         Group(stringResource(R.string.settings_pro)) {
-            if (isPro) {
-                RespiroCard(Modifier.fillMaxWidth(), color = RespiroColors.Accent, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp)) {
-                    Text(stringResource(R.string.settings_pro_active), style = RespiroType.Body, color = RespiroColors.Ground)
-                }
-            } else {
-                PillButton(
-                    onClick = onOpenPaywall,
-                    containerColor = RespiroColors.Accent,
-                    contentColor = RespiroColors.Ground,
-                    shape = RoundedCornerShape(28.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(RespiroDimens.PrimaryButton),
-                ) {
-                    Text(stringResource(R.string.settings_get_pro).caps(), style = RespiroType.ButtonSmall)
+            Crossfade(isPro, animationSpec = RespiroMotion.eased(), label = "pro") { pro ->
+                if (pro) {
+                    RespiroCard(Modifier.fillMaxWidth(), color = RespiroColors.Accent, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp)) {
+                        Text(stringResource(R.string.settings_pro_active), style = RespiroType.Body, color = RespiroColors.Ground)
+                    }
+                } else {
+                    PillButton(
+                        onClick = onOpenPaywall,
+                        containerColor = RespiroColors.Accent,
+                        contentColor = RespiroColors.Ground,
+                        shape = RoundedCornerShape(28.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(RespiroDimens.PrimaryButton),
+                    ) {
+                        Text(stringResource(R.string.settings_get_pro).caps(), style = RespiroType.ButtonSmall)
+                    }
                 }
             }
             RespiroCard(Modifier.fillMaxWidth()) {

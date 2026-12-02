@@ -1,5 +1,11 @@
 package com.happy.codes.respiro.ui.plates
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -25,7 +31,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,11 +67,13 @@ import com.happy.codes.respiro.ui.components.Hairline
 import com.happy.codes.respiro.ui.components.NumberInput
 import com.happy.codes.respiro.ui.components.PillButton
 import com.happy.codes.respiro.ui.components.RespiroCard
+import com.happy.codes.respiro.ui.components.RollingText
 import com.happy.codes.respiro.ui.components.SectionLabel
 import com.happy.codes.respiro.ui.components.caps
 import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroDimens
+import com.happy.codes.respiro.ui.theme.RespiroMotion
 import com.happy.codes.respiro.ui.theme.RespiroShapes
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.unitLabel
@@ -259,7 +269,17 @@ private fun PlatesSummary(result: PlateResult.Loaded, unit: WeightUnit, maxPlate
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.plates_per_side))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                result.perSide.forEach { PlateChip(it, unit) }
+                result.perSide.forEachIndexed { i, plate ->
+                    // Keyed by slot and weight: unchanged chips stay put, new ones pop in one after another.
+                    key(i, plate) {
+                        val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+                        AnimatedVisibility(
+                            visibleState = shown,
+                            enter = fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM, delay = 40 * i)) +
+                                scaleIn(RespiroMotion.gentle(), initialScale = 0.8f),
+                        ) { PlateChip(plate, unit) }
+                    }
+                }
             }
         }
         Text(
@@ -278,7 +298,7 @@ private fun LoadedTotal(result: PlateResult.Loaded, unit: WeightUnit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SectionLabel(stringResource(R.string.plates_loaded))
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(Format.centi(result.total, locale), style = RespiroType.Total, color = RespiroColors.Accent)
+            RollingText(Format.centi(result.total, locale), style = RespiroType.Total, color = RespiroColors.Accent)
             Text(
                 unitLabel(unit),
                 style = RespiroType.Unit.copy(fontSize = 26.sp),
@@ -318,7 +338,25 @@ private fun PlateChip(centi: Long, unit: WeightUnit) {
 @Composable
 private fun BarbellDrawing(perSide: List<Long>, maxPlate: Long, unit: WeightUnit, modifier: Modifier = Modifier) {
     val colors = perSide.map { plateColor(it, unit) }
+    // Plates that were already on the bar stay; only the newly added ones slide on from the sleeve end.
+    // Worked out during composition so new plates start hidden on their very first frame.
+    val history = remember { PlateHistory() }
+    val firstNew = remember(perSide) { history.firstNewIndex(perSide) }
+    val reveal = remember(perSide) { Animatable(if (perSide.size > firstNew) 0f else 1f) }
+    LaunchedEffect(reveal) {
+        val added = perSide.size - firstNew
+        if (added > 0) reveal.animateTo(1f, tween(PLATE_SLIDE_MS + PLATE_STAGGER_MS * (added - 1), easing = RespiroMotion.Emphasized))
+    }
     Canvas(modifier) {
+        val added = (perSide.size - firstNew).coerceAtLeast(1)
+        // Each new plate gets its own window of the shared 0..1 reveal, staggered outward.
+        fun arrival(i: Int): Float {
+            if (i < firstNew) return 1f
+            val slot = PLATE_STAGGER_MS.toFloat() / (PLATE_SLIDE_MS + PLATE_STAGGER_MS * (added - 1))
+            val start = (i - firstNew) * slot
+            val span = 1f - slot * (added - 1)
+            return ((reveal.value - start) / span).coerceIn(0f, 1f)
+        }
         val s = minOf(size.width / 310f, size.height / 140f)
         val ox = (size.width - 310f * s) / 2
         val oy = (size.height - 140f * s) / 2
@@ -349,19 +387,37 @@ private fun BarbellDrawing(perSide: List<Long>, maxPlate: Long, unit: WeightUnit
         shapes.forEachIndexed { i, (w0, h) ->
             val w = w0 * squeeze
             val y = 70f - h / 2
-            drawPlate(this, colors[i], left - w, y, w, h, ox, oy, s)
-            drawPlate(this, colors[i], right, y, w, h, ox, oy, s)
+            val a = arrival(i)
+            if (a > 0f) {
+                // Slide in from 26 units further out along the sleeve while fading up.
+                val travel = (1f - a) * 26f
+                drawPlate(this, colors[i].copy(alpha = a), left - w - travel, y, w, h, ox, oy, s, a)
+                drawPlate(this, colors[i].copy(alpha = a), right + travel, y, w, h, ox, oy, s, a)
+            }
             left -= w + gap * squeeze
             right += w + gap * squeeze
         }
     }
 }
 
-private fun drawPlate(scope: DrawScope, color: Color, x: Float, y: Float, w: Float, h: Float, ox: Float, oy: Float, s: Float) {
+/** Remembers the last plate list so a change can tell which plates are new. */
+private class PlateHistory {
+    private var last = emptyList<Long>()
+
+    fun firstNewIndex(now: List<Long>): Int =
+        last.zip(now).takeWhile { (a, b) -> a == b }.size.also { last = now }
+}
+
+private const val PLATE_SLIDE_MS = 360
+private const val PLATE_STAGGER_MS = 70
+
+private fun drawPlate(
+    scope: DrawScope, color: Color, x: Float, y: Float, w: Float, h: Float, ox: Float, oy: Float, s: Float, alpha: Float = 1f,
+) {
     val tl = Offset(ox + x * s, oy + y * s)
     val sz = Size(w * s, h * s)
     scope.drawRoundRect(color, tl, sz, CornerRadius(3f * s))
-    scope.drawRoundRect(RespiroColors.Card, tl, sz, CornerRadius(3f * s), style = Stroke(1.5f * s))
+    scope.drawRoundRect(RespiroColors.Card.copy(alpha = alpha), tl, sz, CornerRadius(3f * s), style = Stroke(1.5f * s))
 }
 
 /** Competition colours (IWF for kg). Other sizes take chalk, as on the token board. */
