@@ -5,10 +5,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.happy.codes.respiro.ads.AdsManager
 import com.happy.codes.respiro.billing.BillingRepository
 import com.happy.codes.respiro.data.SettingsRepository
+import com.happy.codes.respiro.data.log.LogDatabase
+import com.happy.codes.respiro.data.log.LogRepository
 import com.happy.codes.respiro.data.settingsDataStore
 import com.happy.codes.respiro.timer.TimerAlarmScheduler
 import com.happy.codes.respiro.timer.TimerController
 import com.happy.codes.respiro.timer.TimerNotifications
+import com.happy.codes.respiro.timer.TimerRunningIndicator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,9 +21,10 @@ class AppContainer(app: Application) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val settings = SettingsRepository(app.settingsDataStore)
     val timerNotifications = TimerNotifications(app)
-    val timerController = TimerController(settings, appScope, TimerAlarmScheduler(app), timerNotifications)
+    val timerController = TimerController(settings, appScope, TimerAlarmScheduler(app), timerNotifications, TimerRunningIndicator(app, timerNotifications))
     val billing = BillingRepository(app, appScope, settings)
     val ads = AdsManager(app, appScope)
+    val log = LogRepository(LogDatabase.build(app).logDao())
 }
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }

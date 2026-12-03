@@ -22,8 +22,11 @@ class TimerController(
     private val scope: CoroutineScope,
     private val alarms: TimerAlarmScheduler,
     private val notifications: TimerNotifications,
+    private val running: TimerRunningIndicator,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    /** End time of the rest we already rang for: the alarm and the service may both report it. */
+    private var alertedFor: Long? = null
     private val _state = MutableStateFlow<TimerState>(TimerState.Idle(90_000))
     val state: StateFlow<TimerState> = _state.asStateFlow()
 
@@ -31,7 +34,7 @@ class TimerController(
 
     init {
         scope.launch {
-            val restored = settings.loadTimer()?.let { RestTimer.update(it, clock()) }
+            val restored = settings.loadTimer()?.let { RestTimer.settle(RestTimer.update(it, clock()), clock(), STALE_ALERT_MS) }
                 ?: TimerState.Idle(settings.current().defaultRestSec * 1000L)
             _state.value = restored
             syncSideEffects(restored)
@@ -53,23 +56,35 @@ class TimerController(
 
     fun reset() = transition { RestTimer.reset(it) }
 
-    /** Called by the UI ticker and on resume; moves Running -> Finished when time is up. */
+    /**
+     * Called by the UI ticker and on resume; moves Running -> Finished when time is up, and an
+     * old Finished back to Idle so reopening the app later shows the timer ready.
+     */
     fun tick() {
         val current = _state.value
-        val updated = RestTimer.update(current, clock())
+        val updated = RestTimer.settle(RestTimer.update(current, clock()), clock(), STALE_ALERT_MS)
         if (updated != current) {
             _state.value = updated
-            // The alarm receiver owns the "done" alert; just drop the ongoing countdown.
-            notifications.cancelRunning()
+            // The alarm / service own the "rest over" alert; just drop the ongoing countdown.
+            running.hide()
             scope.launch { settings.saveTimer(updated) }
         }
     }
 
-    /** Called from [TimerAlarmReceiver] once the alarm fires (possibly in a fresh process). */
-    suspend fun onAlarmFired() {
+    /**
+     * The rest's end time has come: from the exact alarm ([TimerAlarmReceiver], possibly in a fresh
+     * process) or from [TimerService]'s own countdown. Rings once per rest, whichever comes first,
+     * and not at all if the system held the alarm back for so long that ringing would only confuse.
+     */
+    suspend fun onRestOver() {
         awaitLoaded()
         tick()
-        settings.saveTimer(_state.value)
+        val state = _state.value
+        if (RestTimer.shouldAlert(state, alertedFor, clock(), STALE_ALERT_MS)) {
+            alertedFor = (state as TimerState.Finished).finishedAtMs
+            notifications.showDone()
+        }
+        settings.saveTimer(state)
     }
 
     private inline fun transition(block: (TimerState) -> TimerState) {
@@ -84,10 +99,18 @@ class TimerController(
         if (state is TimerState.Running) {
             notifications.cancelDone()
             alarms.schedule(state.endAtMs)
-            notifications.showRunning(state.endAtMs)
+            running.show(state.endAtMs)
         } else {
             alarms.cancel()
-            notifications.cancelRunning()
+            running.hide()
         }
+    }
+
+    private companion object {
+        /**
+         * After this long past the end of a rest the user has moved on: a late alert is dropped
+         * and the "rest over" screen goes back to ready.
+         */
+        const val STALE_ALERT_MS = 2 * 60_000L
     }
 }

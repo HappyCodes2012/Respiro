@@ -65,8 +65,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.theme.RespiroColors
@@ -204,6 +208,8 @@ fun RespiroTopBar(
     }
 }
 
+private const val MAX_NAV_FONT_SCALE = 1.3f
+
 data class NavItem(val label: String, @DrawableRes val icon: Int)
 
 /** Bottom navigation: the selected item gets a lime pill behind its icon. */
@@ -254,11 +260,15 @@ private fun NavBarItem(item: NavItem, isSelected: Boolean, onClick: () -> Unit, 
                 modifier = Modifier.size(24.dp).scale(iconScale),
             )
         }
+        // Labels stop growing at 130% font scale so four tabs still fit; the rest of the app keeps scaling.
+        val fontScale = LocalDensity.current.fontScale
+        val navStyle = if (fontScale > MAX_NAV_FONT_SCALE) RespiroType.Nav.copy(fontSize = RespiroType.Nav.fontSize * (MAX_NAV_FONT_SCALE / fontScale)) else RespiroType.Nav
         Text(
             item.label,
-            style = if (isSelected) RespiroType.Nav.copy(fontWeight = FontWeight.Bold) else RespiroType.Nav,
+            style = if (isSelected) navStyle.copy(fontWeight = FontWeight.Bold) else navStyle,
             color = label,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -336,16 +346,24 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, pro: Boolean = fal
     }
 }
 
+/**
+ * PRO badge. [subtle] is the quieter lime-on-olive version that sits inside chips, rows and
+ * buttons next to a feature (the design's inline badge); the solid one heads sections.
+ */
 @Composable
-fun ProBadge(modifier: Modifier = Modifier) {
+fun ProBadge(modifier: Modifier = Modifier, subtle: Boolean = false) {
     Box(
         modifier
-            .height(22.dp)
-            .background(RespiroColors.Accent, RoundedCornerShape(11.dp))
-            .padding(horizontal = 9.dp),
+            .height(if (subtle) 20.dp else 22.dp)
+            .background(if (subtle) RespiroColors.OnAccentMuted else RespiroColors.Accent, RoundedCornerShape(11.dp))
+            .padding(horizontal = if (subtle) 7.dp else 9.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(stringResource(R.string.pro_badge), style = RespiroType.Badge, color = RespiroColors.Ground)
+        Text(
+            stringResource(R.string.pro_badge),
+            style = if (subtle) RespiroType.Badge.copy(fontSize = 12.sp) else RespiroType.Badge,
+            color = if (subtle) RespiroColors.Accent else RespiroColors.Ground,
+        )
     }
 }
 
@@ -390,6 +408,11 @@ fun NumberInput(
     color: Color = RespiroColors.Chalk,
     placeholder: String? = null,
 ) {
+    // With these tight line heights an empty text field measures taller than a filled one, so the
+    // card around it jumped on the first keystroke. Pin it to the height of one line of its text.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val lineHeight = remember(style, density) { with(density) { measurer.measure("0", style).size.height.toDp() } }
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -397,7 +420,7 @@ fun NumberInput(
         textStyle = style.copy(color = color),
         cursorBrush = SolidColor(RespiroColors.Accent),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        modifier = modifier,
+        modifier = modifier.height(lineHeight),
         decorationBox = { inner ->
             Box {
                 if (value.isEmpty() && placeholder != null) {

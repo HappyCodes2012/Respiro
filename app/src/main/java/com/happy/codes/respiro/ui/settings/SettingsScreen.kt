@@ -76,6 +76,7 @@ import com.happy.codes.respiro.ui.components.GhostButton
 import com.happy.codes.respiro.ui.components.Hairline
 import com.happy.codes.respiro.ui.components.NumberInput
 import com.happy.codes.respiro.ui.components.PillButton
+import com.happy.codes.respiro.ui.components.ProBadge
 import com.happy.codes.respiro.ui.components.RespiroCard
 import com.happy.codes.respiro.ui.components.RespiroSwitch
 import com.happy.codes.respiro.ui.components.SectionLabel
@@ -93,7 +94,12 @@ import kotlinx.coroutines.launch
 private const val MAX_PAIRS = 20
 
 @Composable
-fun SettingsScreen(onOpenPaywall: () -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    onOpenPaywall: () -> Unit,
+    onOpenBars: () -> Unit,
+    onOpenScheme: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val container = LocalAppContainer.current
     val scope = rememberCoroutineScope()
     val loaded by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
@@ -175,6 +181,50 @@ fun SettingsScreen(onOpenPaywall: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
 
+        Group(stringResource(R.string.settings_plates_tools)) {
+            RespiroCard(Modifier.fillMaxWidth()) {
+                DetailSwitchRow(
+                    label = stringResource(R.string.settings_collars),
+                    note = stringResource(R.string.settings_collars_note, weightText(Defaults.collarPair(settings.unit) / 2, settings.unit)),
+                    checked = settings.collars,
+                ) { scope.launch { container.settings.setCollars(it) } }
+                Hairline()
+                if (isPro) {
+                    DetailSwitchRow(
+                        label = stringResource(R.string.settings_comp_colors),
+                        note = stringResource(R.string.settings_comp_colors_note),
+                        checked = settings.competitionColors,
+                    ) { scope.launch { container.settings.setCompetitionColors(it) } }
+                } else {
+                    DetailLinkRow(stringResource(R.string.settings_comp_colors), stringResource(R.string.settings_comp_colors_note), pro = true, onClick = onOpenPaywall)
+                }
+                Hairline()
+                DetailLinkRow(
+                    stringResource(R.string.settings_saved_bars),
+                    stringResource(R.string.settings_saved_bars_note),
+                    pro = !isPro,
+                    onClick = if (isPro) onOpenBars else onOpenPaywall,
+                )
+                Hairline()
+                DetailLinkRow(
+                    stringResource(R.string.settings_warmup),
+                    stringResource(R.string.settings_warmup_note),
+                    pro = !isPro,
+                    onClick = if (isPro) onOpenScheme else onOpenPaywall,
+                )
+            }
+        }
+
+        Group(stringResource(R.string.settings_log_group)) {
+            RespiroCard(Modifier.fillMaxWidth()) {
+                DetailSwitchRow(
+                    label = stringResource(R.string.settings_offer_log),
+                    note = stringResource(R.string.settings_offer_log_note),
+                    checked = settings.offerLogAfterRest,
+                ) { scope.launch { container.settings.setOfferLogAfterRest(it) } }
+            }
+        }
+
         Group(stringResource(R.string.settings_language)) {
             LanguagePicker()
         }
@@ -247,6 +297,47 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
     ) {
         Text(label, style = RespiroType.Body, modifier = Modifier.weight(1f))
         RespiroSwitch(checked)
+    }
+}
+
+/** Switch row with a second, quieter line under the label. */
+@Composable
+private fun DetailSwitchRow(label: String, note: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = RespiroType.Body)
+            Text(note, style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)
+        }
+        RespiroSwitch(checked)
+    }
+}
+
+/** Row that opens a screen (or the paywall), with a note and an optional PRO badge. */
+@Composable
+private fun DetailLinkRow(label: String, note: String, pro: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = RespiroType.Body)
+            Text(note, style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)
+        }
+        if (pro) ProBadge(subtle = true)
+        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
     }
 }
 

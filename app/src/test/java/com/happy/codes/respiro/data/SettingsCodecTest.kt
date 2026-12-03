@@ -1,6 +1,9 @@
 package com.happy.codes.respiro.data
 
 import com.happy.codes.respiro.domain.PlateStock
+import com.happy.codes.respiro.domain.SessionSet
+import com.happy.codes.respiro.domain.WarmupScheme
+import com.happy.codes.respiro.domain.WarmupStep
 import com.happy.codes.respiro.domain.TimerState
 import com.happy.codes.respiro.domain.WeightUnit
 import org.junit.Assert.assertEquals
@@ -61,5 +64,40 @@ class SettingsCodecTest {
         assertEquals(listOf(30), s.presetsSec(isPro = true))
         assertEquals(Defaults.plates(WeightUnit.KG), s.platesFor(isPro = false))
         assertEquals(listOf(PlateStock(100, 1)), s.platesFor(isPro = true))
+    }
+
+    @Test
+    fun `bars round trip, including names with separators`() {
+        val bars = Defaults.bars(WeightUnit.KG) + SavedBar("Deadlift bar, 27: stiff|x", 2700)
+        assertEquals(bars, SettingsCodec.decodeBars(SettingsCodec.encodeBars(bars)))
+    }
+
+    @Test
+    fun `corrupt bars decode to null`() {
+        assertNull(SettingsCodec.decodeBars("Olympic:0"))
+        assertNull(SettingsCodec.decodeBars("Olympic"))
+        assertNull(SettingsCodec.decodeBars(":2000"))
+    }
+
+    @Test
+    fun `warm-up scheme round trip`() {
+        val scheme = WarmupScheme("Squat ramp", listOf(WarmupStep.bar(10), WarmupStep.of(50, 5), WarmupStep.of(85, 1)))
+        assertEquals(scheme, SettingsCodec.decodeScheme(SettingsCodec.encodeScheme(scheme)))
+    }
+
+    @Test
+    fun `corrupt warm-up scheme decodes to null`() {
+        assertNull(SettingsCodec.decodeScheme("name|"))
+        assertNull(SettingsCodec.decodeScheme("name|140:5"))
+        assertNull(SettingsCodec.decodeScheme("name|B:0"))
+        assertNull(SettingsCodec.decodeScheme(null))
+    }
+
+    @Test
+    fun `session round trip`() {
+        val sets = listOf(SessionSet(6000, 5), SessionSet(10000, 3))
+        assertEquals(sets, SettingsCodec.decodeSession(SettingsCodec.encodeSession(sets)))
+        assertEquals(emptyList<SessionSet>(), SettingsCodec.decodeSession(""))
+        assertNull(SettingsCodec.decodeSession("6000:x"))
     }
 }

@@ -2,6 +2,7 @@ package com.happy.codes.respiro.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class RestTimerTest {
@@ -99,5 +100,28 @@ class RestTimerTest {
     fun `start clamps duration to bounds`() {
         val s = RestTimer.start(TimerState.Idle(60_000), t0, durationMs = 1_000)
         assertEquals(RestTimer.MIN_DURATION_MS, s.durationMs)
+    }
+
+    @Test
+    fun `rest over rings once, for a rest that ran out, unless very late`() {
+        val finished = TimerState.Finished(90_000, finishedAtMs = 1_000_000)
+        val stale = 120_000L
+        assertTrue(RestTimer.shouldAlert(finished, alertedFor = null, now = 1_000_500, staleAfterMs = stale))
+        // The alarm and the service both report the same end: only the first rings.
+        assertFalse(RestTimer.shouldAlert(finished, alertedFor = 1_000_000, now = 1_000_600, staleAfterMs = stale))
+        // Held back by the system for ten minutes: drop it.
+        assertFalse(RestTimer.shouldAlert(finished, alertedFor = null, now = 1_600_000, staleAfterMs = stale))
+        // Not finished: nothing to ring for.
+        assertFalse(RestTimer.shouldAlert(TimerState.Running(90_000, 1_090_000), null, 1_000_000, stale))
+        assertFalse(RestTimer.shouldAlert(TimerState.Idle(90_000), null, 1_000_000, stale))
+    }
+
+    @Test
+    fun `an old rest over goes back to ready, a fresh one stays`() {
+        val finished = TimerState.Finished(90_000, finishedAtMs = 1_000_000)
+        assertEquals(finished, RestTimer.settle(finished, now = 1_060_000, staleAfterMs = 120_000))
+        assertEquals(TimerState.Idle(90_000), RestTimer.settle(finished, now = 1_200_001, staleAfterMs = 120_000))
+        val running = TimerState.Running(90_000, 1_090_000)
+        assertEquals(running, RestTimer.settle(running, now = 9_000_000, staleAfterMs = 120_000))
     }
 }

@@ -53,8 +53,14 @@ class TimerNotifications(private val context: Context) {
         )
     }
 
-    fun showRunning(endAtEpochMs: Long) {
-        val n = NotificationCompat.Builder(context, CHANNEL_RUNNING)
+    fun showRunning(endAtEpochMs: Long) = notifySafely(ID_RUNNING, buildRunning(endAtEpochMs))
+
+    /**
+     * Ongoing countdown. It removes itself at the end time, so even if the "rest over" alert is
+     * held back by the system the chronometer never counts on into negative numbers.
+     */
+    fun buildRunning(endAtEpochMs: Long): android.app.Notification =
+        NotificationCompat.Builder(context, CHANNEL_RUNNING)
             .setSmallIcon(R.drawable.ic_timer)
             .setContentTitle(context.getString(R.string.notif_running_title))
             .setUsesChronometer(true)
@@ -65,10 +71,10 @@ class TimerNotifications(private val context: Context) {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setTimeoutAfter((endAtEpochMs - System.currentTimeMillis()).coerceAtLeast(1L))
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openAppIntent())
             .build()
-        notifySafely(ID_RUNNING, n)
-    }
 
     fun showDone() {
         manager.cancel(ID_RUNNING)
@@ -113,7 +119,7 @@ class TimerNotifications(private val context: Context) {
     companion object {
         const val CHANNEL_RUNNING = "timer_running"
         const val CHANNEL_DONE = "timer_done"
-        private const val ID_RUNNING = 1
+        const val ID_RUNNING = 1
         private const val ID_DONE = 2
         private const val DONE_TIMEOUT_MS = 2 * 60_000L
     }

@@ -10,11 +10,10 @@ import kotlinx.coroutines.launch
 class TimerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val container = (context.applicationContext as RespiroApplication).container
-        container.timerNotifications.showDone()
         val pending = goAsync()
         container.appScope.launch {
             try {
-                container.timerController.onAlarmFired()
+                container.timerController.onRestOver()
             } finally {
                 pending.finish()
             }

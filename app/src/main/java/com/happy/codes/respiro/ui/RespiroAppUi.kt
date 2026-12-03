@@ -26,17 +26,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,25 +47,40 @@ import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ads.GatedBanner
 import com.happy.codes.respiro.billing.BillingMessage
+import com.happy.codes.respiro.data.UserSettings
+import com.happy.codes.respiro.domain.Lift
+import com.happy.codes.respiro.domain.LogEntry
+import com.happy.codes.respiro.domain.LogStats
 import com.happy.codes.respiro.domain.TimerState
+import com.happy.codes.respiro.domain.Weights
 import com.happy.codes.respiro.ui.components.NavItem
 import com.happy.codes.respiro.ui.components.RespiroNavBar
 import com.happy.codes.respiro.ui.components.RespiroTopBar
+import com.happy.codes.respiro.ui.log.LogDraft
+import com.happy.codes.respiro.ui.log.LogEntrySheet
+import com.happy.codes.respiro.ui.log.LogScreen
+import com.happy.codes.respiro.ui.log.PrFlash
+import com.happy.codes.respiro.ui.log.e1rmText
 import com.happy.codes.respiro.ui.onerm.OneRmScreen
 import com.happy.codes.respiro.ui.paywall.PaywallScreen
+import com.happy.codes.respiro.ui.plates.BarsManagerScreen
 import com.happy.codes.respiro.ui.plates.PlatesScreen
+import com.happy.codes.respiro.ui.plates.WarmupSchemeScreen
 import com.happy.codes.respiro.ui.settings.SettingsScreen
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroMotion
 import com.happy.codes.respiro.ui.timer.TimerScreen
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     TIMER(R.string.tab_timer, R.drawable.ic_timer),
     PLATES(R.string.tab_plates, R.drawable.ic_plates),
     ONE_RM(R.string.tab_one_rm, R.drawable.ic_one_rm),
+    LOG(R.string.tab_log, R.drawable.ic_log),
 }
 
-enum class Overlay { SETTINGS, PAYWALL }
+enum class Overlay { SETTINGS, PAYWALL, BARS, WARMUP_SCHEME }
 
 /** What the content area shows; [depth] is how many overlays are stacked over the tabs. */
 private data class Destination(val tab: Tab, val top: Overlay?, val depth: Int)
@@ -136,6 +154,27 @@ fun RespiroAppUi() {
     DarkStatusBarIcons(enabled = takeover)
 
     val openSettings = { overlays = listOf(Overlay.SETTINGS) }
+    val open = { o: Overlay -> overlays = overlays + o }
+
+    // Log: the quick-entry sheet lives here so any tab can open it.
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
+    val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
+    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
+    var logLift by rememberSaveable { mutableStateOf(Lift.SQUAT) }
+    var logDraft by remember { mutableStateOf<LogDraft?>(null) }
+    var prFlash by remember { mutableStateOf<PrFlash?>(null) }
+    var platesLoad by rememberSaveable { mutableStateOf<Long?>(null) }
+    val openLog = { lift: Lift -> logDraft = LogDraft(lift, unit = settings.unit) }
+    val logStep = (settings.platesFor(isPro).filter { it.pairs > 0 }.minOfOrNull { it.weight } ?: Weights.fromUnits(1.25)) * 2
+    val deleteSet = { entry: LogEntry ->
+        scope.launch {
+            container.log.delete(entry.id)
+            val undo = snackbar.showSnackbar(resources.getString(R.string.log_deleted), resources.getString(R.string.tray_undo), withDismissAction = false)
+            if (undo == SnackbarResult.ActionPerformed) container.log.restore(entry)
+        }
+        Unit
+    }
 
     Scaffold(
         containerColor = ground,
@@ -147,6 +186,8 @@ fun RespiroAppUi() {
                     null -> null
                     Overlay.SETTINGS -> stringResource(R.string.settings_title)
                     Overlay.PAYWALL -> stringResource(R.string.settings_pro)
+                    Overlay.BARS -> stringResource(R.string.bars_title)
+                    Overlay.WARMUP_SCHEME -> stringResource(R.string.scheme_title)
                 },
                 onBack = if (top != null) goBack else null,
                 onSettings = if (top == null) openSettings else null,
@@ -186,15 +227,97 @@ fun RespiroAppUi() {
             when (dest.top) {
                 null -> saveable.SaveableStateProvider(dest.tab) {
                     when (dest.tab) {
-                        Tab.TIMER -> TimerScreen(modifier)
-                        Tab.PLATES -> PlatesScreen(onOpenSettings = openSettings, modifier = modifier)
-                        Tab.ONE_RM -> OneRmScreen(modifier)
+                        Tab.TIMER -> TimerScreen(
+                            onLogAfterRest = { last ->
+                                if (last == null) {
+                                    openLog(logLift)
+                                } else {
+                                    scope.launch {
+                                        container.log.repeat(last)
+                                        logLift = last.lift
+                                        snackbar.showSnackbar(resources.getQuantityString(R.plurals.log_saved, 1, 1))
+                                    }
+                                }
+                            },
+                            modifier = modifier,
+                        )
+                        Tab.PLATES -> PlatesScreen(
+                            loadRequest = platesLoad,
+                            onLoadHandled = { platesLoad = null },
+                            onOpenPaywall = { open(Overlay.PAYWALL) },
+                            onOpenBars = { open(Overlay.BARS) },
+                            onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
+                            onLogSet = openLog,
+                            onOpenOneRm = { tab = Tab.ONE_RM },
+                            modifier = modifier,
+                        )
+                        Tab.ONE_RM -> OneRmScreen(
+                            onLogSet = { weight, reps -> logDraft = LogDraft(logLift, weight, settings.unit, reps) },
+                            modifier = modifier,
+                        )
+                        Tab.LOG -> LogScreen(
+                            lift = logLift,
+                            onLift = { logLift = it },
+                            pr = prFlash,
+                            onPrShown = { prFlash = null },
+                            onLogSet = openLog,
+                            onEdit = { logDraft = LogDraft.edit(it) },
+                            onDelete = deleteSet,
+                            onLoadInPlates = { entry ->
+                                platesLoad = entry.weightIn(settings.unit)
+                                tab = Tab.PLATES
+                            },
+                            onOpenOneRm = { tab = Tab.ONE_RM },
+                            modifier = modifier,
+                        )
                     }
                 }
-                Overlay.SETTINGS -> SettingsScreen(onOpenPaywall = { overlays = overlays + Overlay.PAYWALL }, modifier = modifier)
+                Overlay.SETTINGS -> SettingsScreen(
+                    onOpenPaywall = { open(Overlay.PAYWALL) },
+                    onOpenBars = { open(Overlay.BARS) },
+                    onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
+                    modifier = modifier,
+                )
                 Overlay.PAYWALL -> PaywallScreen(modifier)
+                Overlay.BARS -> BarsManagerScreen(modifier)
+                Overlay.WARMUP_SCHEME -> WarmupSchemeScreen(onSaved = goBack, modifier = modifier)
             }
         }
+    }
+
+    logDraft?.let { draft ->
+        LogEntrySheet(
+            draft = draft,
+            step = logStep,
+            log = container.log,
+            onSave = { new ->
+                logDraft = null
+                scope.launch {
+                    val unit = settings.unit
+                    val history = container.log.lift(new.lift).first()
+                    val candidate = LogEntry(0, new.lift, new.weight, new.unit, new.reps, new.rpeHalves, null, container.log.today(), 0)
+                    val isPr = LogStats.isE1rmPr(history, candidate, unit)
+                    val previousBest = LogStats.bestByLift(history, unit)[new.lift]
+                    val ids = container.log.add(new)
+                    logLift = new.lift
+                    // Only the first of several identical sets beats the old best.
+                    if (isPr) prFlash = PrFlash(new.lift, ids.take(1).toSet(), previousBest)
+                    if (tab != Tab.LOG || top != null) {
+                        val text = if (isPr) {
+                            resources.getString(R.string.log_saved_pr, e1rmText(resources, candidate.e1rm(unit) ?: 0.0, unit))
+                        } else {
+                            resources.getQuantityString(R.plurals.log_saved, new.sets, new.sets)
+                        }
+                        snackbar.showSnackbar(text)
+                    }
+                }
+            },
+            onUpdate = { entry ->
+                logDraft = null
+                scope.launch { container.log.update(entry) }
+            },
+            onDismiss = { logDraft = null },
+        )
     }
 }
 
