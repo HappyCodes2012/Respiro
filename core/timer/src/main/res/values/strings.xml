@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_done">Rest finished</string>
+    <string name="notif_channel_done_desc">Alerts you when it is time for the next set</string>
+    <!-- Notifications -->
+    <string name="notif_channel_running">Rest timer running</string>
+    <string name="notif_channel_running_desc">Shows the countdown while you rest</string>
+    <string name="notif_done_text">Time for your next set 💪</string>
+    <string name="notif_done_title">Rest over!</string>
+    <string name="notif_running_title">Resting…</string>
+</resources>

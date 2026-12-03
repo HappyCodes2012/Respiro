@@ -6,6 +6,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.ui.components.PillButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -44,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.R
 import com.happy.codes.respiro.domain.OneRepMax
 import com.happy.codes.respiro.domain.OneRmEstimate
 import com.happy.codes.respiro.domain.OneRmFormula
@@ -154,7 +155,7 @@ private fun AnimatedVisibilityScope.Results(estimate: OneRmEstimate, unit: Weigh
                 .fillMaxWidth()
                 .height(52.dp),
         ) {
-            Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
+            Icon(painterResource(DesignR.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
             Text(stringResource(R.string.orm_log_this), style = RespiroType.Body.copy(fontWeight = FontWeight.Bold))
         }
 

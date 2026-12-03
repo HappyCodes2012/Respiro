@@ -53,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.domain.NewSets
 import com.happy.codes.respiro.domain.repository.LogRepository
 import com.happy.codes.respiro.domain.Lift
@@ -166,7 +167,7 @@ fun LogEntrySheet(
                         .semantics { heading() },
                 )
                 IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.log_close_cd), tint = RespiroColors.Muted)
+                    Icon(painterResource(DesignR.drawable.ic_close), stringResource(R.string.log_close_cd), tint = RespiroColors.Muted)
                 }
             }
             LiftChips(lift, onSelect = {
@@ -261,7 +262,7 @@ fun LogEntrySheet(
                         shape = RoundedCornerShape(28.dp),
                         modifier = Modifier.height(56.dp),
                     ) {
-                        Icon(painterResource(R.drawable.ic_restart), contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(painterResource(DesignR.drawable.ic_restart), contentDescription = null, modifier = Modifier.size(20.dp))
                         Text(stringResource(R.string.log_repeat_last), style = RespiroType.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold))
                     }
                 }
@@ -332,12 +333,12 @@ private fun CountStepper(label: String, value: Int, range: IntRange, onChange: (
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        SmallStep(R.drawable.ic_minus, stringResource(R.string.log_less_cd, label), enabled = value > range.first) { onChange(value - 1) }
+        SmallStep(DesignR.drawable.ic_minus, stringResource(R.string.log_less_cd, label), enabled = value > range.first) { onChange(value - 1) }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("$value", style = RespiroType.Numeral, color = RespiroColors.Chalk)
             Text(label, style = RespiroType.Label, color = RespiroColors.Muted, maxLines = 1)
         }
-        SmallStep(R.drawable.ic_plus, stringResource(R.string.log_more_cd, label), enabled = value < range.last) { onChange(value + 1) }
+        SmallStep(DesignR.drawable.ic_plus, stringResource(R.string.log_more_cd, label), enabled = value < range.last) { onChange(value + 1) }
     }
 }
 

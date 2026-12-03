@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pro: grupos y filas nuevas -->
+    <string name="paywall_group_general">General</string>
+    <string name="paywall_group_timer_plates">Descanso y Discos</string>
+    <string name="paywall_group_log">Registro</string>
+    <string name="paywall_benefit_no_ads">Sin anuncios</string>
+    <string name="paywall_benefit_support">Apoya a un desarrollador independiente</string>
+    <string name="paywall_benefit_presets">Tiempos de descanso personalizados</string>
+    <string name="paywall_benefit_plates">Tu propio inventario de discos</string>
+    <string name="paywall_benefit_session_bars">Barras guardadas y plan de sesión</string>
+    <string name="paywall_benefit_comp_colors">Colores de competición</string>
+    <string name="paywall_benefit_warmup">Esquemas de calentamiento propios</string>
+    <string name="paywall_part_warmup">El esquema estándar es gratis</string>
+    <string name="paywall_benefit_scores">Puntuaciones (DOTS / IPF GL / Wilks)</string>
+    <string name="paywall_benefit_meet">Planificador de intentos</string>
+    <string name="paywall_benefit_rpe">1RM estimado según RPE</string>
+    <string name="paywall_benefit_lifts_csv">Ejercicios propios y exportar CSV</string>
+    <string name="paywall_part_lifts">Sentadilla, banca y peso muerto son gratis</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_done">Descanso terminado</string>
+    <string name="notif_channel_done_desc">Te avisa cuando toca la siguiente serie</string>
+    <!-- Notifications -->
+    <string name="notif_channel_running">Temporizador de descanso activo</string>
+    <string name="notif_channel_running_desc">Muestra la cuenta atrás mientras descansas</string>
+    <string name="notif_done_text">Hora de la siguiente serie 💪</string>
+    <string name="notif_done_title">¡Descanso terminado!</string>
+    <string name="notif_running_title">Descansando…</string>
+</resources>

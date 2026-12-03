@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.ui.R as UiR
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.ui.Format
@@ -97,13 +98,13 @@ fun formatE1rm(value: Double, locale: Locale): String =
 /** Same as the composable [e1rmText], for messages built outside composition (snackbars). */
 fun e1rmText(resources: Resources, value: Double, unit: WeightUnit): String {
     val locale = resources.configuration.locales[0]
-    val unitText = resources.getString(if (unit == WeightUnit.KG) R.string.unit_kg else R.string.unit_lb)
-    return resources.getString(R.string.weight_with_unit, formatE1rm(value, locale), unitText)
+    val unitText = resources.getString(if (unit == WeightUnit.KG) UiR.string.unit_kg else UiR.string.unit_lb)
+    return resources.getString(UiR.string.weight_with_unit, formatE1rm(value, locale), unitText)
 }
 
 @Composable
 fun e1rmText(value: Double, unit: WeightUnit): String =
-    stringResource(R.string.weight_with_unit, formatE1rm(value, currentLocale()), unitLabel(unit))
+    stringResource(UiR.string.weight_with_unit, formatE1rm(value, currentLocale()), unitLabel(unit))
 
 /** "8" or "7.5". */
 fun formatRpe(halves: Int, locale: Locale): String = Format.number(halves / 2.0, locale, maxFractionDigits = 1)

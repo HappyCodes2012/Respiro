@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.domain.WarmupGenerator
 import com.happy.codes.respiro.domain.WarmupScheme
 import com.happy.codes.respiro.domain.WarmupStep
@@ -150,7 +151,7 @@ fun WarmupSchemeScreen(onSaved: () -> Unit, modifier: Modifier = Modifier, viewM
                     .fillMaxWidth()
                     .height(48.dp),
             ) {
-                Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(painterResource(DesignR.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.scheme_add_step), style = RespiroType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
         }
@@ -262,7 +263,7 @@ private fun StepRow(number: Int, step: EditStep, canRemove: Boolean, onRemove: (
         }
         if (canRemove) {
             IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) {
-                Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.scheme_remove_step_cd, number), tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
+                Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(R.string.scheme_remove_step_cd, number), tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
             }
         } else {
             Spacer(Modifier.width(40.dp))

@@ -25,4 +25,13 @@ dependencyResolutionManagement {
 
 rootProject.name = "Respiro"
 include(":app")
-include(":domain")
+include(":core:domain")
+include(":core:common")
+include(":core:designsystem")
+include(":core:ui")
+include(":core:datastore")
+include(":core:database")
+include(":core:billing")
+include(":core:ads")
+include(":core:timer")
+include(":core:testing")

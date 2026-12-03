@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.ui.Format
 import com.happy.codes.respiro.ui.components.Hairline
 import com.happy.codes.respiro.ui.components.PillButton
@@ -159,7 +160,7 @@ fun TrayMode(ctx: PlatesContext, modifier: Modifier = Modifier) {
                     .weight(1f)
                     .height(48.dp),
             ) {
-                Icon(painterResource(R.drawable.ic_undo), contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(painterResource(DesignR.drawable.ic_undo), contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.tray_undo), style = RespiroType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
             PillButton(
@@ -172,7 +173,7 @@ fun TrayMode(ctx: PlatesContext, modifier: Modifier = Modifier) {
                     .weight(1f)
                     .height(48.dp),
             ) {
-                Icon(painterResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(painterResource(DesignR.drawable.ic_close), contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.tray_clear), style = RespiroType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
         }

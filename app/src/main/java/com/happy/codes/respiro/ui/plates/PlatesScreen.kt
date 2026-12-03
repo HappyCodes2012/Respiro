@@ -2,6 +2,7 @@ package com.happy.codes.respiro.ui.plates
 
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.happy.codes.respiro.R
 import com.happy.codes.respiro.domain.Lift
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -45,7 +46,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.domain.Defaults
 import com.happy.codes.respiro.domain.UserSettings

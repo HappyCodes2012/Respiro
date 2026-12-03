@@ -45,7 +45,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.happy.codes.respiro.BuildConfig
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.ads.GatedBanner
 import com.happy.codes.respiro.domain.BillingMessage
@@ -74,10 +76,10 @@ import com.happy.codes.respiro.ui.timer.TimerScreen
 import kotlinx.coroutines.launch
 
 enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
-    TIMER(R.string.tab_timer, R.drawable.ic_timer),
-    PLATES(R.string.tab_plates, R.drawable.ic_plates),
-    ONE_RM(R.string.tab_one_rm, R.drawable.ic_one_rm),
-    LOG(R.string.tab_log, R.drawable.ic_log),
+    TIMER(R.string.tab_timer, DesignR.drawable.ic_timer),
+    PLATES(R.string.tab_plates, DesignR.drawable.ic_plates),
+    ONE_RM(R.string.tab_one_rm, DesignR.drawable.ic_one_rm),
+    LOG(R.string.tab_log, DesignR.drawable.ic_log),
 }
 
 enum class Overlay { SETTINGS, PAYWALL, BARS, WARMUP_SCHEME, LIFTS }
@@ -239,7 +241,7 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
                     .then(if (top != null) Modifier.navigationBarsPadding() else Modifier),
             ) {
                 // Banners never cover content: they sit above the nav bar, below every screen's controls.
-                if (top != Overlay.PAYWALL && ui.showBanner) GatedBanner()
+                if (top != Overlay.PAYWALL && ui.showBanner) GatedBanner(BuildConfig.BANNER_AD_UNIT_ID)
                 if (top == null) {
                     val items = Tab.entries.map { NavItem(stringResource(it.label), it.icon) }
                     RespiroNavBar(items, selected = tab.ordinal, onSelect = { tab = Tab.entries[it] })

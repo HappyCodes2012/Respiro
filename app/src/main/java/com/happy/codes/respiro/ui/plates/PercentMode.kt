@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.ui.Format
@@ -160,7 +161,7 @@ fun NoMaxCard(lift: Lift, onLogSet: () -> Unit, onOpenOneRm: () -> Unit) {
                     .fillMaxWidth()
                     .height(56.dp),
             ) {
-                Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
+                Icon(painterResource(DesignR.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
                 Text(stringResource(R.string.log_set).caps(), style = RespiroType.ButtonSmall.copy(fontSize = 22.sp))
             }
             PillButton(

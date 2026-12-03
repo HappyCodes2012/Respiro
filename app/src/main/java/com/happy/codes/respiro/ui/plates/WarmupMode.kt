@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.domain.WarmupGenerator
 import com.happy.codes.respiro.domain.WarmupSet
 import com.happy.codes.respiro.domain.Weights
@@ -119,7 +120,7 @@ fun WarmupMode(
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     modifier = Modifier.heightIn(min = 36.dp),
                 ) {
-                    Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(painterResource(DesignR.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(16.dp))
                     Text(stringResource(R.string.warmup_edit), style = RespiroType.CaptionSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
                     if (!ctx.isPro) ProBadge(subtle = true)
                 }
@@ -163,7 +164,7 @@ private fun SchemePicker(
                 .height(48.dp),
         ) {
             Text(currentName, style = RespiroType.Body.copy(fontSize = 16.sp), maxLines = 1, modifier = Modifier.weight(1f))
-            Icon(painterResource(R.drawable.ic_chevron_down), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(18.dp))
+            Icon(painterResource(DesignR.drawable.ic_chevron_down), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = RespiroColors.Raised) {
             DropdownMenuItem(

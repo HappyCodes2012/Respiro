@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.domain.Defaults
 import com.happy.codes.respiro.domain.SavedBar
 import com.happy.codes.respiro.domain.Weights
@@ -107,7 +108,7 @@ fun BarsManagerScreen(modifier: Modifier = Modifier, viewModel: BarsViewModel = 
                         modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
-                            painterResource(R.drawable.ic_close),
+                            painterResource(DesignR.drawable.ic_close),
                             contentDescription = stringResource(R.string.bars_delete_cd, label),
                             tint = if (bars.size > 1) RespiroColors.Muted else RespiroColors.Disabled,
                             modifier = Modifier.size(20.dp),

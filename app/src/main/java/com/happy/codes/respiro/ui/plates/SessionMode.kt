@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.domain.Defaults
 import com.happy.codes.respiro.domain.LoadPlanner
 import com.happy.codes.respiro.domain.PlannedSet
@@ -133,14 +134,14 @@ fun SessionMode(
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (sets.isNotEmpty() && !adding) {
-                ActionButton(R.drawable.ic_plus, stringResource(R.string.session_add), enabled = sets.size < Defaults.MAX_SESSION_SETS, modifier = Modifier.weight(1f)) {
+                ActionButton(DesignR.drawable.ic_plus, stringResource(R.string.session_add), enabled = sets.size < Defaults.MAX_SESSION_SETS, modifier = Modifier.weight(1f)) {
                     adding = true
                     editing = false
                 }
             }
             if (sets.isNotEmpty()) {
                 ActionButton(
-                    if (editing) R.drawable.ic_check else R.drawable.ic_edit,
+                    if (editing) DesignR.drawable.ic_check else DesignR.drawable.ic_edit,
                     stringResource(if (editing) R.string.session_done else R.string.session_edit),
                     modifier = Modifier.weight(1f),
                 ) { editing = !editing }
@@ -234,7 +235,7 @@ private fun SetRow(
         if (editing) {
             IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) {
                 Icon(
-                    painterResource(R.drawable.ic_close),
+                    painterResource(DesignR.drawable.ic_close),
                     contentDescription = stringResource(R.string.session_remove_cd, number),
                     tint = RespiroColors.Muted,
                     modifier = Modifier.size(20.dp),
@@ -259,7 +260,7 @@ private fun SetRow(
 private fun StepMarker(number: Int, state: RowState) {
     when (state) {
         RowState.DONE -> Box(Modifier.size(28.dp).background(RespiroColors.Accent, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(18.dp))
+            Icon(painterResource(DesignR.drawable.ic_check), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(18.dp))
         }
         RowState.CURRENT, RowState.NEXT -> {
             val accent = state == RowState.CURRENT
@@ -302,7 +303,7 @@ private fun AddSetCard(ctx: PlatesContext, suggested: SessionSet?, onAdd: (Sessi
                 .fillMaxWidth()
                 .height(52.dp),
         ) {
-            Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(painterResource(DesignR.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(20.dp))
             Text(stringResource(R.string.session_add).caps(), style = RespiroType.ButtonSmall.copy(fontSize = 22.sp))
         }
     }

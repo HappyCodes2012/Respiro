@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.domain.MAX_VARIATION_NAME
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.ui.components.RespiroCard
@@ -108,7 +109,7 @@ private fun LiftCard(
                 val n = counts[lift to name] ?: 0
                 Text(pluralStringResource(R.plurals.log_sets_count, n, n), style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)
                 IconButton(onClick = { onRemove(name) }, modifier = Modifier.size(44.dp)) {
-                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.bars_delete_cd, name), tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
+                    Icon(painterResource(DesignR.drawable.ic_close), stringResource(R.string.bars_delete_cd, name), tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -168,7 +169,7 @@ private fun AddVariationRow(lift: Lift, onAdd: (String) -> Unit) {
         }
         IconButton(onClick = submit, enabled = name.isNotBlank(), modifier = Modifier.size(44.dp)) {
             Icon(
-                painterResource(R.drawable.ic_plus),
+                painterResource(DesignR.drawable.ic_plus),
                 contentDescription = stringResource(R.string.settings_add),
                 tint = if (name.isNotBlank()) RespiroColors.Accent else RespiroColors.Disabled,
                 modifier = Modifier.size(22.dp),

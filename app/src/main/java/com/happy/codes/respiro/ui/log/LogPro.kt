@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.AttemptPlanner
@@ -211,7 +212,7 @@ fun LockedProCards(maxes: Map<Lift, Double>, onOpenPaywall: (ProFeature?) -> Uni
                 Text(stringResource(R.string.meet_locked_note), style = RespiroType.CaptionSmall, color = RespiroColors.Muted)
             }
             ProBadge(subtle = true)
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
+            Icon(painterResource(DesignR.drawable.ic_chevron_right), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -314,7 +315,7 @@ private fun FederationChip(federation: Federation, onPick: (Federation) -> Unit)
                 style = RespiroType.Body.copy(fontSize = 15.sp),
                 maxLines = 1,
             )
-            Icon(painterResource(R.drawable.ic_chevron_down), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(18.dp))
+            Icon(painterResource(DesignR.drawable.ic_chevron_down), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = RespiroColors.Raised) {
             Federation.entries.forEach { f ->
@@ -347,12 +348,12 @@ private fun AttemptCard(number: Int, name: String, weight: Long, percent: Int, s
                 Text(name, style = RespiroType.Body.copy(fontWeight = FontWeight.Bold))
                 Text(stringResource(R.string.percent_value, percent), style = RespiroType.CaptionSmall, color = RespiroColors.Muted)
             }
-            StepButton(R.drawable.ic_minus, stringResource(R.string.plates_decrease_cd, stepText)) { onChange(weight - step) }
+            StepButton(DesignR.drawable.ic_minus, stringResource(R.string.plates_decrease_cd, stepText)) { onChange(weight - step) }
             Row(Modifier.width(96.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
                 Text(Format.centi(weight, locale), style = RespiroType.Numeral.copy(fontSize = 30.sp))
                 Text(" " + unitLabel(WeightUnit.KG), style = RespiroType.CaptionSmall, color = RespiroColors.Muted, modifier = Modifier.padding(bottom = 3.dp))
             }
-            StepButton(R.drawable.ic_plus, stringResource(R.string.plates_increase_cd, stepText)) { onChange(weight + step) }
+            StepButton(DesignR.drawable.ic_plus, stringResource(R.string.plates_increase_cd, stepText)) { onChange(weight + step) }
         }
         Text(
             stringResource(R.string.meet_plates, plates.joinToString(" + ") { Format.centi(it, locale) }.ifEmpty { "—" }),

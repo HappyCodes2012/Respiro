@@ -1,11 +1,6 @@
 <resources>
-    <string name="app_name" translatable="false">Respiro</string>
 
-    <!-- Units and generic formats (not translated) -->
-    <string name="unit_kg" translatable="false">kg</string>
-    <string name="unit_lb" translatable="false">lb</string>
     <string name="log_pr_short" translatable="false">PR</string>
-    <string name="weight_with_unit" translatable="false">%1$s %2$s</string>
     <string name="percent_value" translatable="false">%1$d%%</string>
     <string name="timer_minus_15" translatable="false">−15s</string>
     <string name="timer_plus_15" translatable="false">+15s</string>
@@ -14,7 +9,6 @@
     <string name="orm_lombardi" translatable="false">Lombardi</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_spanish" translatable="false">Español</string>
-    <string name="pro_badge" translatable="false">PRO</string>
     <string name="paywall_pro" translatable="false">Pro</string>
 
     <!-- Navigation -->
@@ -22,8 +16,6 @@
     <string name="tab_plates">Plates</string>
     <string name="tab_one_rm">1RM</string>
     <string name="tab_log">Log</string>
-    <string name="action_settings">Settings</string>
-    <string name="action_back">Back</string>
 
     <!-- Timer -->
     <string name="timer_status_ready">Ready</string>
@@ -41,14 +33,6 @@
     <string name="timer_remaining_cd">%1$s remaining</string>
     <string name="timer_remaining_paused_cd">%1$s remaining, paused</string>
 
-    <!-- Notifications -->
-    <string name="notif_channel_running">Rest timer running</string>
-    <string name="notif_channel_running_desc">Shows the countdown while you rest</string>
-    <string name="notif_channel_done">Rest finished</string>
-    <string name="notif_channel_done_desc">Alerts you when it is time for the next set</string>
-    <string name="notif_running_title">Resting…</string>
-    <string name="notif_done_title">Rest over!</string>
-    <string name="notif_done_text">Time for your next set 💪</string>
 
     <!-- Plate calculator -->
     <string name="plates_target_label">Target weight</string>
@@ -108,10 +92,6 @@
 
     <!-- Paywall -->
     <string name="paywall_subtitle">One payment. Yours forever.</string>
-    <string name="paywall_benefit_no_ads">No ads</string>
-    <string name="paywall_benefit_plates">Your own plate inventory</string>
-    <string name="paywall_benefit_presets">Custom timer presets</string>
-    <string name="paywall_benefit_support">Support an independent developer</string>
     <string name="paywall_buy">Unlock for %1$s</string>
     <string name="paywall_buy_no_price">Unlock Pro</string>
     <string name="paywall_one_time">One-time purchase. No subscription.</string>
@@ -331,8 +311,6 @@
     <string name="log_rpe_e1rm">By RPE: %1$s</string>
     <string name="settings_export">Export log as CSV</string>
     <string name="settings_export_note">Share your full history</string>
-    <string name="export_subject">Respiro training log</string>
-    <string name="export_chooser">Share your log</string>
     <!-- Custom lifts -->
     <string name="lifts_title">Lifts</string>
     <string name="lifts_built_in">Built in</string>
@@ -343,19 +321,6 @@
     <string name="settings_custom_lifts">Custom lifts</string>
     <string name="settings_custom_lifts_note">Variations such as pause bench</string>
     <string name="log_variations_cd">Variation</string>
-    <!-- Paywall: groups and new rows -->
-    <string name="paywall_group_general">General</string>
-    <string name="paywall_group_timer_plates">Timer and Plates</string>
-    <string name="paywall_group_log">Log</string>
-    <string name="paywall_benefit_session_bars">Saved bars and session plan</string>
-    <string name="paywall_benefit_comp_colors">Competition plate colours</string>
-    <string name="paywall_benefit_warmup">Custom warm-up schemes</string>
-    <string name="paywall_part_warmup">Built-in scheme is free</string>
-    <string name="paywall_benefit_scores">Scores (DOTS / IPF GL / Wilks)</string>
-    <string name="paywall_benefit_meet">Meet attempt planner</string>
-    <string name="paywall_benefit_rpe">e1RM from RPE</string>
-    <string name="paywall_benefit_lifts_csv">Custom lifts and CSV export</string>
-    <string name="paywall_part_lifts">Squat, bench, deadlift are free</string>
     <string name="paywall_partly">Partly free</string>
     <string name="paywall_in_pro">In Pro</string>
     <string name="paywall_you_tapped">You tapped this</string>

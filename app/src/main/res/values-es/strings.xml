@@ -5,8 +5,6 @@
     <string name="tab_plates">Discos</string>
     <string name="tab_one_rm">1RM</string>
     <string name="tab_log">Registro</string>
-    <string name="action_settings">Ajustes</string>
-    <string name="action_back">Atrás</string>
 
     <!-- Timer -->
     <string name="timer_status_ready">Listo</string>
@@ -24,14 +22,6 @@
     <string name="timer_remaining_cd">Quedan %1$s</string>
     <string name="timer_remaining_paused_cd">Quedan %1$s, en pausa</string>
 
-    <!-- Notifications -->
-    <string name="notif_channel_running">Temporizador de descanso activo</string>
-    <string name="notif_channel_running_desc">Muestra la cuenta atrás mientras descansas</string>
-    <string name="notif_channel_done">Descanso terminado</string>
-    <string name="notif_channel_done_desc">Te avisa cuando toca la siguiente serie</string>
-    <string name="notif_running_title">Descansando…</string>
-    <string name="notif_done_title">¡Descanso terminado!</string>
-    <string name="notif_done_text">Hora de la siguiente serie 💪</string>
 
     <!-- Plate calculator -->
     <string name="plates_target_label">Peso objetivo</string>
@@ -92,10 +82,6 @@
 
     <!-- Paywall -->
     <string name="paywall_subtitle">Un solo pago. Para siempre.</string>
-    <string name="paywall_benefit_no_ads">Sin anuncios</string>
-    <string name="paywall_benefit_plates">Tu propio inventario de discos</string>
-    <string name="paywall_benefit_presets">Tiempos de descanso personalizados</string>
-    <string name="paywall_benefit_support">Apoya a un desarrollador independiente</string>
     <string name="paywall_buy">Desbloquear por %1$s</string>
     <string name="paywall_buy_no_price">Desbloquear Pro</string>
     <string name="paywall_one_time">Compra única. Sin suscripción.</string>
@@ -320,8 +306,6 @@
     <string name="log_rpe_e1rm">Según RPE: %1$s</string>
     <string name="settings_export">Exportar registro en CSV</string>
     <string name="settings_export_note">Comparte todo tu historial</string>
-    <string name="export_subject">Registro de entrenamiento de Respiro</string>
-    <string name="export_chooser">Compartir tu registro</string>
     <!-- Ejercicios personalizados -->
     <string name="lifts_title">Ejercicios</string>
     <string name="lifts_built_in">Incluido</string>
@@ -332,19 +316,6 @@
     <string name="settings_custom_lifts">Ejercicios personalizados</string>
     <string name="settings_custom_lifts_note">Variantes como banca con pausa</string>
     <string name="log_variations_cd">Variante</string>
-    <!-- Pro: grupos y filas nuevas -->
-    <string name="paywall_group_general">General</string>
-    <string name="paywall_group_timer_plates">Descanso y Discos</string>
-    <string name="paywall_group_log">Registro</string>
-    <string name="paywall_benefit_session_bars">Barras guardadas y plan de sesión</string>
-    <string name="paywall_benefit_comp_colors">Colores de competición</string>
-    <string name="paywall_benefit_warmup">Esquemas de calentamiento propios</string>
-    <string name="paywall_part_warmup">El esquema estándar es gratis</string>
-    <string name="paywall_benefit_scores">Puntuaciones (DOTS / IPF GL / Wilks)</string>
-    <string name="paywall_benefit_meet">Planificador de intentos</string>
-    <string name="paywall_benefit_rpe">1RM estimado según RPE</string>
-    <string name="paywall_benefit_lifts_csv">Ejercicios propios y exportar CSV</string>
-    <string name="paywall_part_lifts">Sentadilla, banca y peso muerto son gratis</string>
     <string name="paywall_partly">Parcialmente gratis</string>
     <string name="paywall_in_pro">En Pro</string>
     <string name="paywall_you_tapped">Lo que tocaste</string>

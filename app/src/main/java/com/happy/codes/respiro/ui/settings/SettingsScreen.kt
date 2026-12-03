@@ -63,6 +63,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.BuildConfig
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.domain.Defaults
 import com.happy.codes.respiro.domain.UserSettings
@@ -143,7 +144,7 @@ fun SettingsScreen(
                     viewModel.setKeepScreenOn(it)
                 }
                 Hairline()
-                LinkRow(stringResource(R.string.settings_alert_sound), R.drawable.ic_open_external) {
+                LinkRow(stringResource(R.string.settings_alert_sound), DesignR.drawable.ic_open_external) {
                     context.startActivity(
                         Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
                             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -355,7 +356,7 @@ private fun DetailLinkRow(label: String, note: String, pro: Boolean, onClick: ()
             Text(note, style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)
         }
         if (pro) ProBadge(subtle = true)
-        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
+        Icon(painterResource(DesignR.drawable.ic_chevron_right), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -441,10 +442,10 @@ private fun LockedCard(onClick: () -> Unit, preview: @Composable () -> Unit) {
                     .background(RespiroColors.Accent, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_lock), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(22.dp))
+                Icon(painterResource(DesignR.drawable.ic_lock), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(22.dp))
             }
             Text(label, style = RespiroType.Body.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(22.dp))
+            Icon(painterResource(DesignR.drawable.ic_chevron_right), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(22.dp))
         }
         Box(Modifier.alpha(0.5f).clearAndSetSemantics { }) { preview() }
     }
@@ -502,7 +503,7 @@ private fun PresetsEditor(presets: List<Int>, onChange: (List<Int>) -> Unit) {
                     .semantics { contentDescription = removeCd },
             ) {
                 Text(label, style = RespiroType.Numeral.copy(fontSize = 20.sp))
-                Icon(painterResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(painterResource(DesignR.drawable.ic_close), contentDescription = null, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -538,7 +539,7 @@ private fun PlatesEditor(settings: UserSettings, onChange: (List<PlateStock>) ->
             )
             val fewerCd = stringResource(R.string.settings_fewer_pairs_cd)
             val moreCd = stringResource(R.string.settings_more_pairs_cd)
-            SmallIconButton(R.drawable.ic_minus, fewerCd, enabled = plate.pairs > 0) {
+            SmallIconButton(DesignR.drawable.ic_minus, fewerCd, enabled = plate.pairs > 0) {
                 onChange(plates.map { if (it == plate) it.copy(pairs = it.pairs - 1) else it })
             }
             Text(
@@ -548,11 +549,11 @@ private fun PlatesEditor(settings: UserSettings, onChange: (List<PlateStock>) ->
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(64.dp),
             )
-            SmallIconButton(R.drawable.ic_plus, moreCd, enabled = plate.pairs < MAX_PAIRS) {
+            SmallIconButton(DesignR.drawable.ic_plus, moreCd, enabled = plate.pairs < MAX_PAIRS) {
                 onChange(plates.map { if (it == plate) it.copy(pairs = it.pairs + 1) else it })
             }
             SmallIconButton(
-                R.drawable.ic_close,
+                DesignR.drawable.ic_close,
                 stringResource(R.string.settings_remove_cd, weightText(plate.weight, settings.unit)),
                 tint = RespiroColors.Muted,
             ) { onChange(plates - plate) }
@@ -574,7 +575,7 @@ private fun PlatesEditor(settings: UserSettings, onChange: (List<PlateStock>) ->
             },
         )
     }
-    GhostButton(stringResource(R.string.settings_plates_reset), onReset, icon = R.drawable.ic_restart, color = RespiroColors.Muted)
+    GhostButton(stringResource(R.string.settings_plates_reset), onReset, icon = DesignR.drawable.ic_restart, color = RespiroColors.Muted)
 }
 
 @Composable

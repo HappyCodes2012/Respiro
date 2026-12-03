@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LiftSummary
@@ -152,7 +153,7 @@ fun LogScreen(
                     .padding(end = 24.dp, bottom = 16.dp)
                     .height(56.dp),
             ) {
-                Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
+                Icon(painterResource(DesignR.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
                 Text(stringResource(R.string.log_set).caps(), style = RespiroType.ButtonSmall.copy(fontSize = 22.sp))
             }
         }
@@ -250,7 +251,7 @@ private fun EmptyLog(lift: Lift, onLogSet: () -> Unit, onOpenOneRm: () -> Unit) 
                     .padding(top = 6.dp)
                     .height(60.dp),
             ) {
-                Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(26.dp))
+                Icon(painterResource(DesignR.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(26.dp))
                 Text(stringResource(R.string.log_first_set).caps(), style = RespiroType.ButtonSmall)
             }
             PillButton(
@@ -361,7 +362,7 @@ private fun SummaryCard(summary: LiftSummary, unit: WeightUnit, pr: PrFlash?) {
                 if (flashing) NewPrChip(reduceMotion)
                 summary.change?.takeIf { it > 0.05 }?.let { change ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(painterResource(R.drawable.ic_trend_up), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(16.dp))
+                        Icon(painterResource(DesignR.drawable.ic_trend_up), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(16.dp))
                         Text("+" + e1rmText(change, unit), style = RespiroType.NumeralSmall.copy(fontSize = 20.sp), color = RespiroColors.Accent)
                     }
                 }
@@ -407,7 +408,7 @@ private fun PrChip(text: String, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(painterResource(R.drawable.ic_trend_up), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(12.dp))
+        Icon(painterResource(DesignR.drawable.ic_trend_up), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(12.dp))
         Text(text.caps(), style = RespiroType.Badge, color = RespiroColors.Accent)
     }
 }
@@ -508,17 +509,17 @@ private fun SetRow(
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = RespiroColors.Raised) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.log_menu_load, weightShown), style = RespiroType.Body) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_plates), contentDescription = null) },
+                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_plates), contentDescription = null) },
                 onClick = { menu = false; onLoadInPlates(set) },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.log_menu_edit), style = RespiroType.Body) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
+                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_edit), contentDescription = null) },
                 onClick = { menu = false; onEdit(set) },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.log_menu_delete), style = RespiroType.Body, color = RespiroColors.Error) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_close), contentDescription = null, tint = RespiroColors.Error) },
+                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_close), contentDescription = null, tint = RespiroColors.Error) },
                 onClick = { menu = false; onDelete(set) },
             )
         }

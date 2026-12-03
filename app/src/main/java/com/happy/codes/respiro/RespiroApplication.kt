@@ -1,20 +1,17 @@
 package com.happy.codes.respiro
 
 import android.app.Application
-import com.happy.codes.respiro.billing.PlayBillingRepository
-import com.happy.codes.respiro.timer.TimerNotifications
+import com.happy.codes.respiro.di.AppInitializer
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
 class RespiroApplication : Application() {
-    @Inject lateinit var timerNotifications: TimerNotifications
-
-    @Inject lateinit var billing: PlayBillingRepository
+    /** Each core module's start-up work (billing connection, notification channels). */
+    @Inject lateinit var initializers: Set<@JvmSuppressWildcards AppInitializer>
 
     override fun onCreate() {
         super.onCreate()
-        timerNotifications.createChannels()
-        billing.connect()
+        initializers.forEach(AppInitializer::initialize)
     }
 }

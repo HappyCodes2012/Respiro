@@ -4,6 +4,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.log.liftLabel
 import com.happy.codes.respiro.domain.WeightUnit
@@ -70,7 +72,6 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.R
 import com.happy.codes.respiro.domain.RestTimer
 import com.happy.codes.respiro.domain.TimerState
 import com.happy.codes.respiro.ui.Format
@@ -274,7 +275,7 @@ fun TimerScreen(onLogAfterRest: (LogEntry?) -> Unit, modifier: Modifier = Modifi
         GhostButton(
             text = stringResource(R.string.timer_reset),
             onClick = viewModel::reset,
-            icon = R.drawable.ic_restart,
+            icon = DesignR.drawable.ic_restart,
             enabled = state !is TimerState.Idle,
             color = look.reset,
             style = if (finished) RespiroType.TextButton.copy(fontWeight = FontWeight.Bold) else RespiroType.TextButton,
@@ -295,7 +296,7 @@ private fun LogAfterRestButton(last: LogEntry?, unit: WeightUnit, onClick: () ->
             .fillMaxWidth()
             .heightIn(min = RespiroDimens.PrimaryButton),
     ) {
-        Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
+        Icon(painterResource(DesignR.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(22.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.log_set).caps(), style = RespiroType.ButtonSmall.copy(fontSize = 22.sp))
             if (last != null) {
@@ -479,9 +480,9 @@ private fun primaryLabel(state: TimerState): Int = when (state) {
 
 @DrawableRes
 private fun primaryIcon(state: TimerState): Int = when (state) {
-    is TimerState.Idle, is TimerState.Paused -> R.drawable.ic_play
-    is TimerState.Running -> R.drawable.ic_pause
-    is TimerState.Finished -> R.drawable.ic_restart
+    is TimerState.Idle, is TimerState.Paused -> DesignR.drawable.ic_play
+    is TimerState.Running -> DesignR.drawable.ic_pause
+    is TimerState.Finished -> DesignR.drawable.ic_restart
 }
 
 @Composable

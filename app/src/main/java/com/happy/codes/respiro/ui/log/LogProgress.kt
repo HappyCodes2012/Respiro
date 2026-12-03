@@ -55,6 +55,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.domain.ChartPoint
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LogEntry
@@ -107,7 +108,7 @@ fun ProgressPage(lift: Lift, entries: List<LogEntry>, unit: WeightUnit, today: L
                     val span = (points.last().day - points.first().day).toInt()
                     val sign = if (change >= 0) "+" else "−"
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (change > 0) Icon(painterResource(R.drawable.ic_trend_up), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(16.dp))
+                        if (change > 0) Icon(painterResource(DesignR.drawable.ic_trend_up), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(16.dp))
                         Text(
                             pluralStringResource(R.plurals.log_change_days, span, sign + e1rmText(kotlin.math.abs(change), unit), span),
                             style = RespiroType.NumeralSmall.copy(fontSize = 18.sp),

@@ -1,4 +1,6 @@
 import com.android.build.api.dsl.LibraryExtension
+import com.android.build.api.variant.DeviceTestBuilder
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.happy.codes.respiro.buildlogic.configureAndroidCommon
 import com.happy.codes.respiro.buildlogic.lib
 import com.happy.codes.respiro.buildlogic.libs
@@ -15,10 +17,21 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             configureAndroidCommon()
             defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }
+        // No device tests, no test APK: a bare test app can't host the module's manifest
+        // entries (Hilt receivers, the AdMob init provider) and would only crash.
+        if (!file("src/androidTest").exists()) {
+            extensions.configure<LibraryAndroidComponentsExtension> {
+                beforeVariants { variant ->
+                    variant.deviceTests[DeviceTestBuilder.ANDROID_TEST_TYPE]?.enable = false
+                }
+            }
+        }
         dependencies {
             add("testImplementation", libs.lib("junit"))
             add("testImplementation", libs.lib("kotlinx-coroutines-test"))
             add("testImplementation", libs.lib("turbine"))
+            add("androidTestImplementation", libs.lib("androidx-test-runner"))
+            add("androidTestImplementation", libs.lib("androidx-junit"))
         }
     }
 }

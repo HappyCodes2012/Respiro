@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.domain.SavedBar
 import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.ui.Format
@@ -150,7 +151,7 @@ fun WeightStepper(
             .height(RespiroDimens.PlatesField),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        StepTile(R.drawable.ic_minus, stringResource(R.string.plates_decrease_cd, stepText), onDecrease)
+        StepTile(DesignR.drawable.ic_minus, stringResource(R.string.plates_decrease_cd, stepText), onDecrease)
         RespiroCard(
             modifier = Modifier
                 .weight(1f)
@@ -199,7 +200,7 @@ fun WeightStepper(
                 )
             }
         }
-        StepTile(R.drawable.ic_plus, stringResource(R.string.plates_increase_cd, stepText), onIncrease)
+        StepTile(DesignR.drawable.ic_plus, stringResource(R.string.plates_increase_cd, stepText), onIncrease)
     }
 }
 
@@ -229,9 +230,9 @@ fun BarChip(barText: String, onClick: () -> Unit, modifier: Modifier = Modifier)
         contentPadding = PaddingValues(start = 14.dp, end = 14.dp),
         modifier = modifier.height(RespiroDimens.TouchTarget),
     ) {
-        Icon(painterResource(R.drawable.ic_plates), contentDescription = null, modifier = Modifier.size(22.dp))
+        Icon(painterResource(DesignR.drawable.ic_plates), contentDescription = null, modifier = Modifier.size(22.dp))
         Text(barText, style = RespiroType.Body.copy(fontSize = 16.sp), maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-        Icon(painterResource(R.drawable.ic_chevron_down), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(18.dp))
+        Icon(painterResource(DesignR.drawable.ic_chevron_down), contentDescription = null, tint = RespiroColors.Muted, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -373,7 +374,7 @@ fun BarSheet(
                     .fillMaxWidth()
                     .height(52.dp),
             ) {
-                Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(painterResource(DesignR.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.bars_manage), style = RespiroType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
             Spacer(Modifier.height(4.dp))
@@ -386,7 +387,7 @@ fun BarSheet(
 fun RadioDot(selected: Boolean) {
     if (selected) {
         Box(Modifier.size(28.dp).background(RespiroColors.Accent, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(18.dp))
+            Icon(painterResource(DesignR.drawable.ic_check), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(18.dp))
         }
     } else {
         Box(Modifier.size(28.dp).border(2.dp, RespiroColors.Dashed, CircleShape))

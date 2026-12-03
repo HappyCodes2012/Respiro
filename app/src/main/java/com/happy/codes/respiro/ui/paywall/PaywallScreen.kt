@@ -3,6 +3,8 @@ package com.happy.codes.respiro.ui.paywall
 import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.layout
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
 import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -51,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.components.GhostButton
 import com.happy.codes.respiro.ui.components.Hairline
 import com.happy.codes.respiro.ui.components.PillButton
@@ -163,7 +164,7 @@ fun PaywallScreen(feature: ProFeature? = null, modifier: Modifier = Modifier, vi
 private fun ProMark(modifier: Modifier = Modifier) {
     Box(modifier.size(96.dp), contentAlignment = Alignment.Center) {
         RingLogo(size = 96.dp, strokeRatio = 10f / 96f)
-        Text(stringResource(R.string.pro_badge), style = RespiroType.Numeral.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.08.em), color = RespiroColors.Chalk)
+        Text(stringResource(DesignR.string.pro_badge), style = RespiroType.Numeral.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.08.em), color = RespiroColors.Chalk)
     }
 }
 
@@ -179,7 +180,7 @@ private fun FeatureBanner(feature: ProFeature, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(40.dp).background(RespiroColors.OnAccentMuted, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_lock), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(22.dp))
+            Icon(painterResource(DesignR.drawable.ic_lock), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(22.dp))
         }
         Column {
             Text(stringResource(R.string.paywall_feature_banner, stringResource(feature.label)), style = RespiroType.Body.copy(fontSize = 16.sp))
@@ -293,7 +294,7 @@ private fun Comparison(highlight: ProFeature?, modifier: Modifier = Modifier) {
                         if (f.partNote != null) {
                             PartlyMark(Modifier.semantics { contentDescription = partly })
                         } else {
-                            Icon(painterResource(R.drawable.ic_dash), notIncluded, tint = RespiroColors.Dim, modifier = Modifier.size(22.dp))
+                            Icon(painterResource(DesignR.drawable.ic_dash), notIncluded, tint = RespiroColors.Dim, modifier = Modifier.size(22.dp))
                         }
                     }
                     Box(Modifier.width(PRO_COL), contentAlignment = Alignment.Center) {
@@ -309,7 +310,7 @@ private fun Comparison(highlight: ProFeature?, modifier: Modifier = Modifier) {
 @Composable
 private fun IncludedMark(modifier: Modifier = Modifier, size: Dp = 26.dp) {
     Box(modifier.size(size).background(RespiroColors.Accent, CircleShape), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(size * 0.77f))
+        Icon(painterResource(DesignR.drawable.ic_check), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(size * 0.77f))
     }
 }
 
@@ -328,7 +329,7 @@ private fun PartlyMark(modifier: Modifier = Modifier, size: Dp = 24.dp) {
 @Composable
 private fun Legend() {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-        LegendItem(stringResource(R.string.paywall_not_included)) { Icon(painterResource(R.drawable.ic_dash), null, tint = RespiroColors.Dim, modifier = Modifier.size(22.dp)) }
+        LegendItem(stringResource(R.string.paywall_not_included)) { Icon(painterResource(DesignR.drawable.ic_dash), null, tint = RespiroColors.Dim, modifier = Modifier.size(22.dp)) }
         LegendItem(stringResource(R.string.paywall_partly)) { PartlyMark() }
         LegendItem(stringResource(R.string.paywall_in_pro)) { IncludedMark(size = 18.dp) }
     }
