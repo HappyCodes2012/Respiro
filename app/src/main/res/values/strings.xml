@@ -333,4 +333,14 @@
     <string name="settings_export_note">Share your full history</string>
     <string name="export_subject">Respiro training log</string>
     <string name="export_chooser">Share your log</string>
+    <!-- Custom lifts -->
+    <string name="lifts_title">Lifts</string>
+    <string name="lifts_built_in">Built in</string>
+    <string name="lifts_add_squat">Add squat variation</string>
+    <string name="lifts_add_bench">Add bench variation</string>
+    <string name="lifts_add_deadlift">Add deadlift variation</string>
+    <string name="lifts_note">Variations get their own PRs. Only the competition lift counts for your max, chart, scores and meet.</string>
+    <string name="settings_custom_lifts">Custom lifts</string>
+    <string name="settings_custom_lifts_note">Variations such as pause bench</string>
+    <string name="log_variations_cd">Variation</string>
 </resources>

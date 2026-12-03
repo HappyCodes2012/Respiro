@@ -58,6 +58,7 @@ import com.happy.codes.respiro.ui.components.RespiroNavBar
 import com.happy.codes.respiro.ui.components.RespiroTopBar
 import com.happy.codes.respiro.ui.log.LogDraft
 import com.happy.codes.respiro.ui.log.LogEntrySheet
+import com.happy.codes.respiro.ui.log.LiftsManagerScreen
 import com.happy.codes.respiro.ui.log.LogScreen
 import com.happy.codes.respiro.ui.log.PrFlash
 import com.happy.codes.respiro.ui.log.e1rmText
@@ -80,7 +81,7 @@ enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     LOG(R.string.tab_log, R.drawable.ic_log),
 }
 
-enum class Overlay { SETTINGS, PAYWALL, BARS, WARMUP_SCHEME }
+enum class Overlay { SETTINGS, PAYWALL, BARS, WARMUP_SCHEME, LIFTS }
 
 /** What the content area shows; [depth] is how many overlays are stacked over the tabs. */
 private data class Destination(val tab: Tab, val top: Overlay?, val depth: Int)
@@ -188,6 +189,7 @@ fun RespiroAppUi() {
                     Overlay.PAYWALL -> stringResource(R.string.settings_pro)
                     Overlay.BARS -> stringResource(R.string.bars_title)
                     Overlay.WARMUP_SCHEME -> stringResource(R.string.scheme_title)
+                    Overlay.LIFTS -> stringResource(R.string.lifts_title)
                 },
                 onBack = if (top != null) goBack else null,
                 onSettings = if (top == null) openSettings else null,
@@ -277,11 +279,13 @@ fun RespiroAppUi() {
                     onOpenPaywall = { open(Overlay.PAYWALL) },
                     onOpenBars = { open(Overlay.BARS) },
                     onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
+                    onOpenLifts = { open(Overlay.LIFTS) },
                     modifier = modifier,
                 )
                 Overlay.PAYWALL -> PaywallScreen(modifier)
                 Overlay.BARS -> BarsManagerScreen(modifier)
                 Overlay.WARMUP_SCHEME -> WarmupSchemeScreen(onSaved = goBack, modifier = modifier)
+                Overlay.LIFTS -> LiftsManagerScreen(modifier)
             }
         }
     }
@@ -291,19 +295,20 @@ fun RespiroAppUi() {
             draft = draft,
             step = logStep,
             isPro = isPro,
+            variations = { lift -> settings.variationsFor(isPro, lift) },
             log = container.log,
             onSave = { new ->
                 logDraft = null
                 scope.launch {
                     val unit = settings.unit
                     val history = container.log.lift(new.lift).first()
-                    val candidate = LogEntry(0, new.lift, new.weight, new.unit, new.reps, new.rpeHalves, null, container.log.today(), 0)
+                    val candidate = LogEntry(0, new.lift, new.weight, new.unit, new.reps, new.rpeHalves, null, container.log.today(), 0, new.variation)
                     val isPr = LogStats.isE1rmPr(history, candidate, unit)
-                    val previousBest = LogStats.bestByLift(history, unit)[new.lift]
+                    val previousBest = if (candidate.isMain) LogStats.bestByLift(history, unit)[new.lift] else null
                     val ids = container.log.add(new)
                     logLift = new.lift
                     // Only the first of several identical sets beats the old best.
-                    if (isPr) prFlash = PrFlash(new.lift, ids.take(1).toSet(), previousBest)
+                    if (isPr) prFlash = PrFlash(new.lift, ids.take(1).toSet(), previousBest, main = candidate.isMain)
                     if (tab != Tab.LOG || top != null) {
                         val text = if (isPr) {
                             resources.getString(R.string.log_saved_pr, e1rmText(resources, candidate.e1rm(unit) ?: 0.0, unit))

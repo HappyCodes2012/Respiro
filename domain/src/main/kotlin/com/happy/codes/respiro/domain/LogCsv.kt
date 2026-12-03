@@ -5,7 +5,7 @@ import java.util.Locale
 
 /** The whole log as CSV (Pro export): one row per set, oldest first, plain dots for decimals. */
 object LogCsv {
-    const val HEADER = "date,lift,weight,unit,reps,rpe,e1rm,note"
+    const val HEADER = "date,lift,variation,weight,unit,reps,rpe,e1rm,note"
 
     fun build(entries: List<LogEntry>): String = buildString {
         appendLine(HEADER)
@@ -13,6 +13,7 @@ object LogCsv {
             val cells = listOf(
                 LocalDate.ofEpochDay(e.day).toString(),
                 e.lift.name.lowercase(Locale.ROOT),
+                quote(e.variation ?: ""),
                 number(Weights.toUnits(e.weight)),
                 e.unit.name.lowercase(Locale.ROOT),
                 e.reps.toString(),

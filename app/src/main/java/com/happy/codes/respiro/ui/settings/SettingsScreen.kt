@@ -99,6 +99,7 @@ fun SettingsScreen(
     onOpenPaywall: () -> Unit,
     onOpenBars: () -> Unit,
     onOpenScheme: () -> Unit,
+    onOpenLifts: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val container = LocalAppContainer.current
@@ -223,6 +224,13 @@ fun SettingsScreen(
                     note = stringResource(R.string.settings_offer_log_note),
                     checked = settings.offerLogAfterRest,
                 ) { scope.launch { container.settings.setOfferLogAfterRest(it) } }
+                Hairline()
+                DetailLinkRow(
+                    stringResource(R.string.settings_custom_lifts),
+                    stringResource(R.string.settings_custom_lifts_note),
+                    pro = !isPro,
+                    onClick = if (isPro) onOpenLifts else onOpenPaywall,
+                )
                 Hairline()
                 DetailLinkRow(
                     stringResource(R.string.settings_export),

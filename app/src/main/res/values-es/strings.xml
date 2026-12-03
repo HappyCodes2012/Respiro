@@ -322,4 +322,14 @@
     <string name="settings_export_note">Comparte todo tu historial</string>
     <string name="export_subject">Registro de entrenamiento de Respiro</string>
     <string name="export_chooser">Compartir tu registro</string>
+    <!-- Ejercicios personalizados -->
+    <string name="lifts_title">Ejercicios</string>
+    <string name="lifts_built_in">Incluido</string>
+    <string name="lifts_add_squat">Añadir variante de sentadilla</string>
+    <string name="lifts_add_bench">Añadir variante de banca</string>
+    <string name="lifts_add_deadlift">Añadir variante de peso muerto</string>
+    <string name="lifts_note">Las variantes tienen sus propios PR. Solo el ejercicio de competición cuenta para tu máximo, gráfica, puntuaciones y competición.</string>
+    <string name="settings_custom_lifts">Ejercicios personalizados</string>
+    <string name="settings_custom_lifts_note">Variantes como banca con pausa</string>
+    <string name="log_variations_cd">Variante</string>
 </resources>

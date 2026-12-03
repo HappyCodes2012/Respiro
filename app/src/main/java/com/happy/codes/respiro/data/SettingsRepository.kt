@@ -52,7 +52,12 @@ data class UserSettings(
     /** Meet planner (Pro): federation and the attempts the user adjusted (centi-kg, per lift). */
     val federation: Federation = Federation.IPF,
     val meetAttempts: Map<Lift, List<Long>> = emptyMap(),
+    /** Pro custom lifts: variations under each competition lift, in the user's order. */
+    val customLifts: Map<Lift, List<String>> = emptyMap(),
 ) {
+    /** Variations offered when logging; Free keeps their logged sets but can't pick new ones. */
+    fun variationsFor(isPro: Boolean, lift: Lift): List<String> = if (isPro) customLifts[lift].orEmpty() else emptyList()
+
     fun presetsSec(isPro: Boolean): List<Int> = if (isPro) customPresetsSec else Defaults.FREE_PRESETS_SEC
     fun platesFor(isPro: Boolean): List<PlateStock> = if (isPro) plates else Defaults.plates(unit)
 
@@ -64,6 +69,9 @@ data class UserSettings(
     fun warmupFor(isPro: Boolean): WarmupScheme =
         customWarmup?.takeIf { isPro && useCustomWarmup } ?: WarmupScheme.STANDARD
 }
+
+const val MAX_VARIATIONS = 12
+const val MAX_VARIATION_NAME = 32
 
 class SettingsRepository(private val store: DataStore<Preferences>) {
 
@@ -88,6 +96,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val SEX = stringPreferencesKey("sex")
         val FEDERATION = stringPreferencesKey("federation")
         val MEET_ATTEMPTS = stringPreferencesKey("meet_attempts")
+        val CUSTOM_LIFTS = stringPreferencesKey("custom_lifts")
     }
 
     val settings: Flow<UserSettings> = store.data.map { p ->
@@ -112,6 +121,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             sex = p[Keys.SEX]?.let { runCatching { Sex.valueOf(it) }.getOrNull() },
             federation = p[Keys.FEDERATION]?.let { runCatching { Federation.valueOf(it) }.getOrNull() } ?: Federation.IPF,
             meetAttempts = SettingsCodec.decodeAttempts(p[Keys.MEET_ATTEMPTS]),
+            customLifts = SettingsCodec.decodeLifts(p[Keys.CUSTOM_LIFTS]),
         )
     }
 
@@ -187,6 +197,24 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val all = SettingsCodec.decodeAttempts(it[Keys.MEET_ATTEMPTS]).toMutableMap()
         if (attempts == null) all.remove(lift) else all[lift] = attempts
         it[Keys.MEET_ATTEMPTS] = SettingsCodec.encodeAttempts(all)
+    }
+
+    /** Adds [name] under [lift] unless that lift already has it (any case). */
+    suspend fun addVariation(lift: Lift, name: String) = store.edit {
+        val clean = name.trim().take(MAX_VARIATION_NAME)
+        if (clean.isEmpty()) return@edit
+        val all = SettingsCodec.decodeLifts(it[Keys.CUSTOM_LIFTS]).toMutableMap()
+        val list = all[lift].orEmpty()
+        if (list.any { v -> v.equals(clean, ignoreCase = true) } || list.size >= MAX_VARIATIONS) return@edit
+        all[lift] = list + clean
+        it[Keys.CUSTOM_LIFTS] = SettingsCodec.encodeLifts(all)
+    }
+
+    /** Removes [name] from the picker; sets already logged with it keep their label. */
+    suspend fun removeVariation(lift: Lift, name: String) = store.edit {
+        val all = SettingsCodec.decodeLifts(it[Keys.CUSTOM_LIFTS]).toMutableMap()
+        all[lift] = all[lift].orEmpty() - name
+        it[Keys.CUSTOM_LIFTS] = SettingsCodec.encodeLifts(all)
     }
 
     suspend fun saveTimer(state: TimerState) = store.edit { it[Keys.TIMER] = SettingsCodec.encodeTimer(state) }

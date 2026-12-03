@@ -17,6 +17,8 @@ data class NewSets(
     val sets: Int,
     val rpeHalves: Int?,
     val note: String?,
+    /** Pro custom variation of [lift]; null for the competition lift. */
+    val variation: String? = null,
 )
 
 /**
@@ -51,6 +53,7 @@ class LogRepository(private val dao: LogDao, private val clock: Clock = Clock.sy
                 day = day,
                 // A millisecond apart keeps their order stable within the day.
                 createdAt = now + i,
+                variation = new.variation?.trim()?.takeIf { it.isNotEmpty() },
             )
         }
         return dao.insertAll(rows)
@@ -58,7 +61,7 @@ class LogRepository(private val dao: LogDao, private val clock: Clock = Clock.sy
 
     /** Logs one more set exactly like [entry], today. */
     suspend fun repeat(entry: LogEntry): List<Long> =
-        add(NewSets(entry.lift, entry.weight, entry.unit, entry.reps, 1, entry.rpeHalves, null))
+        add(NewSets(entry.lift, entry.weight, entry.unit, entry.reps, 1, entry.rpeHalves, null, entry.variation))
 
     suspend fun update(entry: LogEntry) = dao.update(entry.toRow())
 
@@ -77,7 +80,7 @@ class LogRepository(private val dao: LogDao, private val clock: Clock = Clock.sy
 private fun LoggedSet.toEntry(): LogEntry? {
     val lift = runCatching { Lift.valueOf(lift) }.getOrNull() ?: return null
     val unit = runCatching { WeightUnit.valueOf(unit) }.getOrNull() ?: return null
-    return LogEntry(id, lift, weight, unit, reps, rpeHalves, note, day, createdAt)
+    return LogEntry(id, lift, weight, unit, reps, rpeHalves, note, day, createdAt, variation)
 }
 
 private fun LogEntry.toRow() = LoggedSet(
@@ -90,4 +93,5 @@ private fun LogEntry.toRow() = LoggedSet(
     note = note,
     day = day,
     createdAt = createdAt,
+    variation = variation,
 )

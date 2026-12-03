@@ -86,9 +86,10 @@ data class LogDraft(
     val reps: Int = 5,
     val rpeHalves: Int? = null,
     val editing: LogEntry? = null,
+    val variation: String? = null,
 ) {
     companion object {
-        fun edit(entry: LogEntry) = LogDraft(entry.lift, entry.weight, entry.unit, entry.reps, entry.rpeHalves, entry)
+        fun edit(entry: LogEntry) = LogDraft(entry.lift, entry.weight, entry.unit, entry.reps, entry.rpeHalves, entry, entry.variation)
     }
 }
 
@@ -105,6 +106,7 @@ fun LogEntrySheet(
     draft: LogDraft,
     step: Long,
     isPro: Boolean,
+    variations: (Lift) -> List<String>,
     log: LogRepository,
     onSave: (NewSets) -> Unit,
     onUpdate: (LogEntry) -> Unit,
@@ -114,6 +116,7 @@ fun LogEntrySheet(
     val scope = rememberCoroutineScope()
     val editing = draft.editing
     var lift by rememberSaveable { mutableStateOf(draft.lift) }
+    var variation by rememberSaveable { mutableStateOf(draft.variation) }
     var weight by rememberSaveable { mutableStateOf(draft.weight?.let { Format.centi(it, locale) } ?: "") }
     var reps by rememberSaveable { mutableIntStateOf(draft.reps.coerceIn(1, MAX_REPS)) }
     var sets by rememberSaveable { mutableIntStateOf(1) }
@@ -166,7 +169,15 @@ fun LogEntrySheet(
                     Icon(painterResource(R.drawable.ic_close), stringResource(R.string.log_close_cd), tint = RespiroColors.Muted)
                 }
             }
-            LiftChips(lift, onSelect = { lift = it })
+            LiftChips(lift, onSelect = {
+                if (it != lift) variation = null
+                lift = it
+            })
+            // Pro custom lifts: the competition lift first, then its variations.
+            val options = variations(lift).let { list -> if (variation != null && variation !in list) list + variation!! else list }
+            if (options.isNotEmpty()) {
+                VariationChips(liftLabel(lift), options, variation, onSelect = { variation = it })
+            }
 
             WeightStepper(
                 label = stringResource(R.string.log_weight),
@@ -242,6 +253,7 @@ fun LogEntrySheet(
                                 weight = Format.centi(last.weightIn(unit), locale)
                                 reps = last.reps.coerceIn(1, MAX_REPS)
                                 rpe = last.rpeHalves
+                                variation = last.variation?.takeIf { it in variations(lift) }
                             }
                         },
                         containerColor = RespiroColors.Chip,
@@ -258,9 +270,9 @@ fun LogEntrySheet(
                         tried = true
                         val w = parsed ?: return@PillButton
                         if (editing == null) {
-                            onSave(NewSets(lift, w, unit, reps, sets, rpe, note))
+                            onSave(NewSets(lift, w, unit, reps, sets, rpe, note, variation))
                         } else {
-                            onUpdate(editing.copy(lift = lift, weight = w, unit = unit, reps = reps, rpeHalves = rpe, note = note.trim().ifEmpty { null }))
+                            onUpdate(editing.copy(lift = lift, weight = w, unit = unit, reps = reps, rpeHalves = rpe, note = note.trim().ifEmpty { null }, variation = variation))
                         }
                     },
                     containerColor = RespiroColors.Accent,
@@ -272,6 +284,38 @@ fun LogEntrySheet(
                 ) {
                     Text(stringResource(if (editing == null) R.string.log_save else R.string.log_save_changes).caps(), style = RespiroType.ButtonSmall)
                 }
+            }
+        }
+    }
+}
+
+/** "Squat · Pause squat · Low-bar…": null is the competition lift. */
+@Composable
+private fun VariationChips(main: String, options: List<String>, selected: String?, onSelect: (String?) -> Unit) {
+    val cd = stringResource(R.string.log_variations_cd)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .selectableGroup()
+            .semantics { contentDescription = cd },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        (listOf<String?>(null) + options).forEach { option ->
+            val on = option == selected
+            val border by animateColorAsState(if (on) RespiroColors.Accent else Color.Transparent, RespiroMotion.eased(), label = "varBorder")
+            val shape = RoundedCornerShape(18.dp)
+            Box(
+                Modifier
+                    .height(40.dp)
+                    .clip(shape)
+                    .background(if (on) RespiroColors.Card else RespiroColors.Chip)
+                    .border(2.dp, border, shape)
+                    .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(option) })
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(option ?: main, style = RespiroType.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = if (on) RespiroColors.Accent else RespiroColors.Chalk, maxLines = 1)
             }
         }
     }

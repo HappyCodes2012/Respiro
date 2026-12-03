@@ -87,7 +87,7 @@ import com.happy.codes.respiro.ui.weightText
 import kotlinx.coroutines.delay
 
 /** A save that beat the lift's best e1RM: drives the PR moment on the Log tab. */
-data class PrFlash(val lift: Lift, val ids: Set<Long>, val previousBest: Double?)
+data class PrFlash(val lift: Lift, val ids: Set<Long>, val previousBest: Double?, val main: Boolean = true)
 
 private enum class LogPage(val label: Int, val pro: Boolean = false) {
     HISTORY(R.string.log_tab_history),
@@ -293,7 +293,8 @@ private fun History(
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 96.dp),
     ) {
         if (summary != null) {
-            item(key = "summary") { SummaryCard(summary, unit, pr) }
+            // A variation's PR marks its row only; the card is about the competition lift.
+            item(key = "summary") { SummaryCard(summary, unit, pr?.takeIf { it.main }) }
             item(key = "gap") { Box(Modifier.height(10.dp)) }
         }
         days.forEachIndexed { i, group ->
@@ -486,11 +487,14 @@ private fun SetRow(
                         .popIn(),
                 )
             }
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(Format.centi(set.weightIn(unit), locale), style = RespiroType.Numeral.copy(fontSize = 32.sp, lineHeight = 32.sp))
-                Text(stringResource(R.string.warmup_reps, unitLabel(unit), set.reps), style = RespiroType.Caption, color = RespiroColors.Muted, modifier = Modifier.padding(bottom = 3.dp))
-                set.rpeHalves?.let {
-                    Text(stringResource(R.string.log_rpe, formatRpe(it, locale)), style = RespiroType.CaptionSmall, color = RespiroColors.Dim, modifier = Modifier.padding(bottom = 4.dp))
+            Column(Modifier.weight(1f)) {
+                set.variation?.let { Text(it, style = RespiroType.CaptionSmall, color = RespiroColors.Accent, maxLines = 1) }
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(Format.centi(set.weightIn(unit), locale), style = RespiroType.Numeral.copy(fontSize = 32.sp, lineHeight = 32.sp))
+                    Text(stringResource(R.string.warmup_reps, unitLabel(unit), set.reps), style = RespiroType.Caption, color = RespiroColors.Muted, modifier = Modifier.padding(bottom = 3.dp))
+                    set.rpeHalves?.let {
+                        Text(stringResource(R.string.log_rpe, formatRpe(it, locale)), style = RespiroType.CaptionSmall, color = RespiroColors.Dim, modifier = Modifier.padding(bottom = 4.dp))
+                    }
                 }
             }
             if (isPr) PrChip(stringResource(R.string.log_pr_short))

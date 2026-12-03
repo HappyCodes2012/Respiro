@@ -109,4 +109,11 @@ class SettingsCodecTest {
         assertEquals(mapOf(Lift.DEADLIFT to listOf(1L, 2L, 3L)), SettingsCodec.decodeAttempts("NOPE=1,2,3;SQUAT=1,2;DEADLIFT=1,2,3"))
         assertEquals(emptyMap<Lift, List<Long>>(), SettingsCodec.decodeAttempts(null))
     }
+
+    @Test
+    fun `custom lifts round trip with any text`() {
+        val lifts = mapOf(Lift.SQUAT to listOf("Pause squat", "Low-bar; 2|3=ok"), Lift.BENCH to listOf("Close-grip bench"))
+        assertEquals(lifts, SettingsCodec.decodeLifts(SettingsCodec.encodeLifts(lifts)))
+        assertEquals(emptyMap<Lift, List<String>>(), SettingsCodec.decodeLifts("NOPE=x"))
+    }
 }

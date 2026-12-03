@@ -140,6 +140,22 @@ object SettingsCodec {
         }.toMap()
     }
 
+    /** "SQUAT=Pause%20squat|Low-bar;BENCH=…": names URL-encoded so any text is safe. */
+    fun encodeLifts(lifts: Map<Lift, List<String>>): String =
+        lifts.filterValues { it.isNotEmpty() }.entries.joinToString(";") { (lift, names) ->
+            lift.name + "=" + names.joinToString("|") { URLEncoder.encode(it, UTF8) }
+        }
+
+    fun decodeLifts(raw: String?): Map<Lift, List<String>> {
+        if (raw.isNullOrEmpty()) return emptyMap()
+        return raw.split(";").mapNotNull { entry ->
+            val (name, values) = entry.split("=").takeIf { it.size == 2 } ?: return@mapNotNull null
+            val lift = runCatching { Lift.valueOf(name) }.getOrNull() ?: return@mapNotNull null
+            val names = values.split("|").mapNotNull { v -> runCatching { URLDecoder.decode(v, UTF8) }.getOrNull()?.takeIf { it.isNotBlank() } }
+            lift to names
+        }.toMap()
+    }
+
     private const val UTF8 = "UTF-8"
 
     fun encodeTimer(state: TimerState): String = when (state) {
