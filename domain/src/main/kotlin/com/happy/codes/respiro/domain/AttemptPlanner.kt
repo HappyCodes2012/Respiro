@@ -20,8 +20,13 @@ data class Attempts(val first: Double, val second: Double, val third: Double) {
 }
 
 object AttemptPlanner {
-    /** Opener ~91%, second ~96%, third ~101% of the current max. */
-    val DEFAULT_PERCENTS = Triple(91, 96, 101)
+    /** Opener 90%, second 96%, third 100% of the current max (the design's defaults). */
+    val DEFAULT_PERCENTS = Triple(90, 96, 100)
+
+    /** Meet equipment: 20 kg bar, 2.5 kg collars each side, calibrated kg plates. All in centi-kg. */
+    val MEET_BAR = Weights.fromUnits(25.0)
+    val MEET_PLATES = listOf(25.0 to 10, 20.0 to 2, 15.0 to 2, 10.0 to 2, 5.0 to 2, 2.5 to 2, 1.25 to 2, 0.5 to 2, 0.25 to 2)
+        .map { (w, p) -> PlateStock(Weights.fromUnits(w), p) }
 
     /**
      * Suggests three attempts from [maxKg], each rounded DOWN to the federation's increment

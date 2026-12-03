@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.data.UserSettings
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LiftSummary
@@ -71,6 +72,7 @@ import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.ui.Format
 import com.happy.codes.respiro.ui.components.Hairline
 import com.happy.codes.respiro.ui.components.PillButton
+import com.happy.codes.respiro.ui.components.ProBadge
 import com.happy.codes.respiro.ui.components.RespiroCard
 import com.happy.codes.respiro.ui.components.RingLogo
 import com.happy.codes.respiro.ui.components.SectionLabel
@@ -86,9 +88,13 @@ import com.happy.codes.respiro.ui.weightText
 import kotlinx.coroutines.delay
 
 /** A save that beat the lift's best e1RM: drives the PR moment on the Log tab. */
-data class PrFlash(val lift: Lift, val ids: Set<Long>, val previousBest: Double?)
+data class PrFlash(val lift: Lift, val ids: Set<Long>, val previousBest: Double?, val main: Boolean = true)
 
-private enum class LogPage(val label: Int) { HISTORY(R.string.log_tab_history), PROGRESS(R.string.log_tab_progress) }
+private enum class LogPage(val label: Int, val pro: Boolean = false) {
+    HISTORY(R.string.log_tab_history),
+    PROGRESS(R.string.log_tab_progress),
+    MEET(R.string.log_tab_meet, pro = true),
+}
 
 @Composable
 fun LogScreen(
@@ -101,17 +107,20 @@ fun LogScreen(
     onDelete: (LogEntry) -> Unit,
     onLoadInPlates: (LogEntry) -> Unit,
     onOpenOneRm: () -> Unit,
+    onOpenPaywall: (ProFeature?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val container = LocalAppContainer.current
+    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
     val entries by remember(lift) { container.log.lift(lift) }.collectAsStateWithLifecycle(initialValue = null)
-    var page by rememberSaveable { mutableStateOf(LogPage.HISTORY) }
+    var chosen by rememberSaveable { mutableStateOf(LogPage.HISTORY) }
+    val page = if (chosen.pro && !isPro) LogPage.HISTORY else chosen
     val unit = settings.unit
 
     Box(modifier) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PageTabs(page, onSelect = { page = it }, modifier = Modifier.padding(horizontal = 24.dp).padding(top = 4.dp))
+            PageTabs(page, isPro, onSelect = { if (it.pro && !isPro) onOpenPaywall(ProFeature.MEET) else chosen = it }, modifier = Modifier.padding(horizontal = 24.dp).padding(top = 4.dp))
             LiftChips(lift, onLift, Modifier.padding(horizontal = 24.dp))
             val list = entries ?: return@Column
             AnimatedContent(
@@ -122,8 +131,11 @@ fun LogScreen(
             ) { p ->
                 when {
                     list.isEmpty() -> EmptyLog(lift, onLogSet = { onLogSet(lift) }, onOpenOneRm = onOpenOneRm)
+                    p == LogPage.MEET && isPro -> MeetPage(lift, settings)
                     p == LogPage.HISTORY -> History(list, unit, container.log.today(), pr?.takeIf { it.lift == lift }, onPrShown, onEdit, onDelete, onLoadInPlates)
-                    else -> ProgressPage(lift, list, unit, container.log.today())
+                    else -> ProgressPage(lift, list, unit, container.log.today()) {
+                        if (isPro) ScoresCard(settings) else LockedProCards(onOpenPaywall)
+                    }
                 }
             }
         }
@@ -148,7 +160,7 @@ fun LogScreen(
 
 /** History · Progress switch: a track with the picked page raised and underlined in lime. */
 @Composable
-private fun PageTabs(selected: LogPage, onSelect: (LogPage) -> Unit, modifier: Modifier = Modifier) {
+private fun PageTabs(selected: LogPage, isPro: Boolean, onSelect: (LogPage) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
@@ -171,7 +183,10 @@ private fun PageTabs(selected: LogPage, onSelect: (LogPage) -> Unit, modifier: M
                     .selectable(selected = on, role = Role.Tab, onClick = { onSelect(p) }),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(p.label), style = RespiroType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = text)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(p.label), style = RespiroType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = text, maxLines = 1)
+                    if (p.pro && !isPro) ProBadge(subtle = true)
+                }
                 if (on) {
                     Box(
                         Modifier
@@ -279,7 +294,8 @@ private fun History(
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 96.dp),
     ) {
         if (summary != null) {
-            item(key = "summary") { SummaryCard(summary, unit, pr) }
+            // A variation's PR marks its row only; the card is about the competition lift.
+            item(key = "summary") { SummaryCard(summary, unit, pr?.takeIf { it.main }) }
             item(key = "gap") { Box(Modifier.height(10.dp)) }
         }
         days.forEachIndexed { i, group ->
@@ -472,11 +488,14 @@ private fun SetRow(
                         .popIn(),
                 )
             }
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(Format.centi(set.weightIn(unit), locale), style = RespiroType.Numeral.copy(fontSize = 32.sp, lineHeight = 32.sp))
-                Text(stringResource(R.string.warmup_reps, unitLabel(unit), set.reps), style = RespiroType.Caption, color = RespiroColors.Muted, modifier = Modifier.padding(bottom = 3.dp))
-                set.rpeHalves?.let {
-                    Text(stringResource(R.string.log_rpe, formatRpe(it, locale)), style = RespiroType.CaptionSmall, color = RespiroColors.Dim, modifier = Modifier.padding(bottom = 4.dp))
+            Column(Modifier.weight(1f)) {
+                set.variation?.let { Text(it, style = RespiroType.CaptionSmall, color = RespiroColors.Accent, maxLines = 1) }
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(Format.centi(set.weightIn(unit), locale), style = RespiroType.Numeral.copy(fontSize = 32.sp, lineHeight = 32.sp))
+                    Text(stringResource(R.string.warmup_reps, unitLabel(unit), set.reps), style = RespiroType.Caption, color = RespiroColors.Muted, modifier = Modifier.padding(bottom = 3.dp))
+                    set.rpeHalves?.let {
+                        Text(stringResource(R.string.log_rpe, formatRpe(it, locale)), style = RespiroType.CaptionSmall, color = RespiroColors.Dim, modifier = Modifier.padding(bottom = 4.dp))
+                    }
                 }
             }
             if (isPr) PrChip(stringResource(R.string.log_pr_short))

@@ -91,4 +91,19 @@ class LogStatsTest {
         assertEquals(listOf(2L, 1L), days.map { it.day })
         assertEquals(listOf(s1, s2), days.first().entries)
     }
+
+    @Test
+    fun `variations get their own PRs and stay out of the main lift's numbers`() {
+        val squat = set(140.0, 5, day = 1)
+        val pause = set(150.0, 3, day = 2).copy(variation = "Pause squat")
+        val pause2 = set(145.0, 3, day = 3).copy(variation = "Pause squat")
+        val all = listOf(pause2, pause, squat)
+        assertEquals(e1rm(140.0, 5), LogStats.summary(all, WeightUnit.KG, today = 3)!!.bestE1rm, 1e-9)
+        assertEquals(e1rm(140.0, 5), LogStats.bestByLift(all, WeightUnit.KG).getValue(Lift.SQUAT), 1e-9)
+        assertEquals(listOf(1L), LogStats.chart(all, WeightUnit.KG).map { it.day })
+        // First squat and first pause squat are both records; the lighter pause squat is not.
+        assertEquals(setOf(squat.id, pause.id), LogStats.prIds(all, WeightUnit.KG))
+        // A pause squat is judged against pause squats only.
+        assertTrue(LogStats.isE1rmPr(listOf(squat), set(100.0, 3, day = 4).copy(variation = "Pause squat"), WeightUnit.KG))
+    }
 }

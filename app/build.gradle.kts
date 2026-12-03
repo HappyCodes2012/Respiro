@@ -86,6 +86,8 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     androidTestImplementation(libs.androidx.room.testing)
+    // Room's MigrationTestHelper needs serialization 1.8+, and test classpaths follow the app's.
+    implementation(libs.kotlinx.serialization.core)
     implementation(libs.play.services.ads)
     implementation(libs.ump)
 

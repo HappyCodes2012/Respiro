@@ -1,5 +1,6 @@
 package com.happy.codes.respiro.data
 
+import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.PlateStock
 import com.happy.codes.respiro.domain.SessionSet
 import com.happy.codes.respiro.domain.WarmupScheme
@@ -99,5 +100,20 @@ class SettingsCodecTest {
         assertEquals(sets, SettingsCodec.decodeSession(SettingsCodec.encodeSession(sets)))
         assertEquals(emptyList<SessionSet>(), SettingsCodec.decodeSession(""))
         assertNull(SettingsCodec.decodeSession("6000:x"))
+    }
+
+    @Test
+    fun `meet attempts round trip and skip bad entries`() {
+        val a = mapOf(Lift.SQUAT to listOf(15000L, 16000L, 16750L), Lift.BENCH to listOf(10000L, 10500L, 11250L))
+        assertEquals(a, SettingsCodec.decodeAttempts(SettingsCodec.encodeAttempts(a)))
+        assertEquals(mapOf(Lift.DEADLIFT to listOf(1L, 2L, 3L)), SettingsCodec.decodeAttempts("NOPE=1,2,3;SQUAT=1,2;DEADLIFT=1,2,3"))
+        assertEquals(emptyMap<Lift, List<Long>>(), SettingsCodec.decodeAttempts(null))
+    }
+
+    @Test
+    fun `custom lifts round trip with any text`() {
+        val lifts = mapOf(Lift.SQUAT to listOf("Pause squat", "Low-bar; 2|3=ok"), Lift.BENCH to listOf("Close-grip bench"))
+        assertEquals(lifts, SettingsCodec.decodeLifts(SettingsCodec.encodeLifts(lifts)))
+        assertEquals(emptyMap<Lift, List<String>>(), SettingsCodec.decodeLifts("NOPE=x"))
     }
 }

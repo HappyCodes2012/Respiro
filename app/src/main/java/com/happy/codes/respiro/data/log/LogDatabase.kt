@@ -1,6 +1,7 @@
 package com.happy.codes.respiro.data.log
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -36,6 +37,8 @@ data class LoggedSet(
     val day: Long,
     /** Wall-clock millis, orders sets within a day. */
     val createdAt: Long,
+    /** A Pro custom variation of [lift] ("Pause squat"); null for the competition lift. Added in v2. */
+    val variation: String? = null,
 )
 
 @Dao
@@ -62,7 +65,13 @@ interface LogDao {
     suspend fun delete(id: Long)
 }
 
-@Database(entities = [LoggedSet::class], version = 1, exportSchema = true)
+@Database(
+    entities = [LoggedSet::class],
+    version = 2,
+    exportSchema = true,
+    // v2 adds the nullable variation column; Room migrates existing logs in place.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class LogDatabase : RoomDatabase() {
     abstract fun logDao(): LogDao
 
