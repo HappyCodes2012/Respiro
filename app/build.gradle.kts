@@ -1,8 +1,6 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.androidx.room)
+    alias(libs.plugins.respiro.android.application)
+    alias(libs.plugins.respiro.android.room)
 }
 
 // Google's public AdMob test IDs. Real IDs go in ~/.gradle/gradle.properties (never commit them):
@@ -13,14 +11,8 @@ val testBannerAdUnitId = "ca-app-pub-3940256099942544/9214589741"
 
 android {
     namespace = "com.happy.codes.respiro"
-    compileSdk {
-        version = release(37)
-    }
-
     defaultConfig {
         applicationId = "com.happy.codes.respiro"
-        minSdk = 29
-        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -42,28 +34,13 @@ android {
             buildConfigField("String", "BANNER_AD_UNIT_ID", "\"$bannerId\"")
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
     buildFeatures {
-        compose = true
         buildConfig = true
     }
     androidResources {
         // Builds the per-app language list (Settings > Apps > Respiro > Language) from values-* folders.
         generateLocaleConfig = true
     }
-    lint {
-        // Every user-visible string must exist in English and Spanish.
-        error += setOf("MissingTranslation", "ExtraTranslation", "MissingQuantity")
-        abortOnError = true
-    }
-}
-
-room {
-    // Exported schemas are checked in so every future change gets a migration test.
-    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
@@ -82,12 +59,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.billing.ktx)
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
-    androidTestImplementation(libs.androidx.room.testing)
-    // Room's MigrationTestHelper needs serialization 1.8+, and test classpaths follow the app's.
-    implementation(libs.kotlinx.serialization.core)
     implementation(libs.play.services.ads)
     implementation(libs.ump)
 
