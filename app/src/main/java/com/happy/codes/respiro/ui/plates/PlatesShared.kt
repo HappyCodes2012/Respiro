@@ -48,7 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
-import com.happy.codes.respiro.data.SavedBar
+import com.happy.codes.respiro.domain.SavedBar
 import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.ui.Format
 import com.happy.codes.respiro.ui.components.NumberInput

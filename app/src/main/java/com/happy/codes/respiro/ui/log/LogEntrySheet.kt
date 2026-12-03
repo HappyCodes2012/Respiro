@@ -54,8 +54,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.happy.codes.respiro.R
-import com.happy.codes.respiro.data.log.NewSets
-import com.happy.codes.respiro.data.log.LogRepository
+import com.happy.codes.respiro.domain.NewSets
+import com.happy.codes.respiro.domain.repository.LogRepository
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LogEntry
 import com.happy.codes.respiro.domain.OneRepMax

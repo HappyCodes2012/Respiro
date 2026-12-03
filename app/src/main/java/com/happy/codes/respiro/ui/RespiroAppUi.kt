@@ -47,11 +47,10 @@ import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.ads.GatedBanner
-import com.happy.codes.respiro.billing.BillingMessage
-import com.happy.codes.respiro.data.UserSettings
+import com.happy.codes.respiro.domain.BillingMessage
+import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LogEntry
-import com.happy.codes.respiro.domain.LogStats
 import com.happy.codes.respiro.domain.TimerState
 import com.happy.codes.respiro.domain.Weights
 import com.happy.codes.respiro.ui.components.NavItem
@@ -72,7 +71,6 @@ import com.happy.codes.respiro.ui.settings.SettingsScreen
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroMotion
 import com.happy.codes.respiro.ui.timer.TimerScreen
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
@@ -308,17 +306,13 @@ fun RespiroAppUi() {
                 logDraft = null
                 scope.launch {
                     val unit = settings.unit
-                    val history = container.log.lift(new.lift).first()
-                    val candidate = LogEntry(0, new.lift, new.weight, new.unit, new.reps, new.rpeHalves, null, container.log.today(), 0, new.variation)
-                    val isPr = LogStats.isE1rmPr(history, candidate, unit)
-                    val previousBest = if (candidate.isMain) LogStats.bestByLift(history, unit)[new.lift] else null
-                    val ids = container.log.add(new)
+                    val logged = container.logSets(new, unit)
                     logLift = new.lift
                     // Only the first of several identical sets beats the old best.
-                    if (isPr) prFlash = PrFlash(new.lift, ids.take(1).toSet(), previousBest, main = candidate.isMain)
+                    if (logged.isPr) prFlash = PrFlash(new.lift, logged.ids.take(1).toSet(), logged.previousBest, main = logged.entry.isMain)
                     if (tab != Tab.LOG || top != null) {
-                        val text = if (isPr) {
-                            resources.getString(R.string.log_saved_pr, e1rmText(resources, candidate.e1rm(unit) ?: 0.0, unit))
+                        val text = if (logged.isPr) {
+                            resources.getString(R.string.log_saved_pr, e1rmText(resources, logged.entry.e1rm(unit) ?: 0.0, unit))
                         } else {
                             resources.getQuantityString(R.plurals.log_saved, new.sets, new.sets)
                         }

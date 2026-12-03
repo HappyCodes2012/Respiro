@@ -71,7 +71,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
-import com.happy.codes.respiro.data.UserSettings
+import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.RestTimer
 import com.happy.codes.respiro.domain.TimerState
 import com.happy.codes.respiro.ui.Format

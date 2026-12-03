@@ -1,6 +1,9 @@
 package com.happy.codes.respiro.data
 
+import com.happy.codes.respiro.domain.Defaults
 import com.happy.codes.respiro.domain.Lift
+import com.happy.codes.respiro.domain.SavedBar
+import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.PlateStock
 import com.happy.codes.respiro.domain.SessionSet
 import com.happy.codes.respiro.domain.WarmupScheme

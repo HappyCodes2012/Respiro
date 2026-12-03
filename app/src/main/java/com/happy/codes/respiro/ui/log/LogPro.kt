@@ -48,7 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.paywall.ProFeature
-import com.happy.codes.respiro.data.UserSettings
+import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.AttemptPlanner
 import com.happy.codes.respiro.domain.Federation
 import com.happy.codes.respiro.domain.Lift

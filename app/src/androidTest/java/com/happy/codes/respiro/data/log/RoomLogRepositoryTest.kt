@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.happy.codes.respiro.domain.Lift
+import com.happy.codes.respiro.domain.NewSets
 import com.happy.codes.respiro.domain.WeightUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -19,17 +20,17 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 @RunWith(AndroidJUnit4::class)
-class LogRepositoryTest {
+class RoomLogRepositoryTest {
 
     private lateinit var db: LogDatabase
-    private lateinit var repo: LogRepository
+    private lateinit var repo: RoomLogRepository
     private val day = LocalDate.of(2026, 12, 2)
     private val clock = Clock.fixed(Instant.parse("2026-12-02T10:00:00Z"), ZoneOffset.UTC)
 
     @Before
     fun open() {
         db = Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, LogDatabase::class.java).build()
-        repo = LogRepository(db.logDao(), clock)
+        repo = RoomLogRepository(db.logDao(), clock)
     }
 
     @After

@@ -16,7 +16,9 @@ import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
-import com.happy.codes.respiro.data.SettingsRepository
+import com.happy.codes.respiro.domain.BillingMessage
+import com.happy.codes.respiro.domain.repository.EntitlementRepository
+import com.happy.codes.respiro.domain.repository.SettingsRepository
 import com.happy.codes.respiro.di.ApplicationScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -30,8 +32,6 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class BillingMessage { PENDING, ERROR, UNAVAILABLE, RESTORED_NONE, THANKS }
-
 /**
  * One-time "Respiro Pro" unlock through Google Play Billing.
  *
@@ -39,25 +39,25 @@ enum class BillingMessage { PENDING, ERROR, UNAVAILABLE, RESTORED_NONE, THANKS }
  * value so Pro users never see an ad flash while Play is connecting.
  */
 @Singleton
-class BillingRepository @Inject constructor(
+class PlayBillingRepository @Inject constructor(
     @ApplicationContext context: Context,
     @ApplicationScope private val scope: CoroutineScope,
     private val settings: SettingsRepository,
-) : PurchasesUpdatedListener {
+) : EntitlementRepository, PurchasesUpdatedListener {
 
     private val owned = MutableStateFlow(false)
     private val debugOverride = MutableStateFlow(false)
 
-    val isPro: StateFlow<Boolean> = combine(owned, debugOverride) { a, b -> a || b }
+    override val isPro: StateFlow<Boolean> = combine(owned, debugOverride) { a, b -> a || b }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
-    val debugPro: StateFlow<Boolean> = debugOverride.asStateFlow()
+    override val debugPro: StateFlow<Boolean> = debugOverride.asStateFlow()
 
     private val _price = MutableStateFlow<String?>(null)
-    val price: StateFlow<String?> = _price.asStateFlow()
+    override val price: StateFlow<String?> = _price.asStateFlow()
 
     private val _message = MutableStateFlow<BillingMessage?>(null)
-    val message: StateFlow<BillingMessage?> = _message.asStateFlow()
+    override val message: StateFlow<BillingMessage?> = _message.asStateFlow()
 
     private var productDetails: ProductDetails? = null
 
@@ -85,7 +85,7 @@ class BillingRepository @Inject constructor(
     }
 
     /** Re-reads owned purchases (this is also "restore purchase") and the product price. */
-    suspend fun refresh(userInitiated: Boolean = false) {
+    override suspend fun refresh(userInitiated: Boolean) {
         if (!client.isReady) {
             if (userInitiated) _message.value = BillingMessage.UNAVAILABLE
             connect()
@@ -167,12 +167,12 @@ class BillingRepository @Inject constructor(
         }
     }
 
-    fun consumeMessage() {
+    override fun consumeMessage() {
         _message.value = null
     }
 
     /** Debug builds only: lets you try Pro screens without a Play test purchase. */
-    fun setDebugPro(enabled: Boolean) {
+    override fun setDebugPro(enabled: Boolean) {
         debugOverride.value = enabled
     }
 

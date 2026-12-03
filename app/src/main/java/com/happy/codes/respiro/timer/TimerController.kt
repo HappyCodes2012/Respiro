@@ -1,6 +1,7 @@
 package com.happy.codes.respiro.timer
 
-import com.happy.codes.respiro.data.SettingsRepository
+import com.happy.codes.respiro.domain.repository.RestTimerController
+import com.happy.codes.respiro.domain.repository.SettingsRepository
 import com.happy.codes.respiro.domain.RestTimer
 import com.happy.codes.respiro.domain.TimerState
 import kotlinx.coroutines.CompletableDeferred
@@ -24,11 +25,11 @@ class TimerController(
     private val notifications: TimerNotifications,
     private val running: TimerRunningIndicator,
     private val clock: () -> Long = System::currentTimeMillis,
-) {
+) : RestTimerController {
     /** End time of the rest we already rang for: the alarm and the service may both report it. */
     private var alertedFor: Long? = null
     private val _state = MutableStateFlow<TimerState>(TimerState.Idle(90_000))
-    val state: StateFlow<TimerState> = _state.asStateFlow()
+    override val state: StateFlow<TimerState> = _state.asStateFlow()
 
     private val loaded = CompletableDeferred<Unit>()
 
@@ -45,22 +46,22 @@ class TimerController(
 
     suspend fun awaitLoaded() = loaded.await()
 
-    fun start(durationMs: Long? = null) =
+    override fun start(durationMs: Long?) =
         transition { RestTimer.start(it, clock(), durationMs ?: it.durationMs) }
 
-    fun pause() = transition { RestTimer.pause(it, clock()) }
+    override fun pause() = transition { RestTimer.pause(it, clock()) }
 
-    fun resume() = transition { RestTimer.resume(it, clock()) }
+    override fun resume() = transition { RestTimer.resume(it, clock()) }
 
-    fun adjust(deltaMs: Long) = transition { RestTimer.adjust(it, deltaMs, clock()) }
+    override fun adjust(deltaMs: Long) = transition { RestTimer.adjust(it, deltaMs, clock()) }
 
-    fun reset() = transition { RestTimer.reset(it) }
+    override fun reset() = transition { RestTimer.reset(it) }
 
     /**
      * Called by the UI ticker and on resume; moves Running -> Finished when time is up, and an
      * old Finished back to Idle so reopening the app later shows the timer ready.
      */
-    fun tick() {
+    override fun tick() {
         val current = _state.value
         val updated = RestTimer.settle(RestTimer.update(current, clock()), clock(), STALE_ALERT_MS)
         if (updated != current) {

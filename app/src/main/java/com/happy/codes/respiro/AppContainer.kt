@@ -3,10 +3,12 @@ package com.happy.codes.respiro
 import android.app.Application
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.happy.codes.respiro.ads.AdsManager
-import com.happy.codes.respiro.billing.BillingRepository
-import com.happy.codes.respiro.data.SettingsRepository
-import com.happy.codes.respiro.data.log.LogRepository
-import com.happy.codes.respiro.timer.TimerController
+import com.happy.codes.respiro.billing.PlayBillingRepository
+import com.happy.codes.respiro.domain.repository.LogExporter
+import com.happy.codes.respiro.domain.repository.LogRepository
+import com.happy.codes.respiro.domain.repository.RestTimerController
+import com.happy.codes.respiro.domain.repository.SettingsRepository
+import com.happy.codes.respiro.domain.usecase.LogSetsUseCase
 import com.happy.codes.respiro.timer.TimerNotifications
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -20,10 +22,12 @@ import javax.inject.Singleton
 class AppContainer @Inject constructor(
     val settings: SettingsRepository,
     val timerNotifications: TimerNotifications,
-    val timerController: TimerController,
-    val billing: BillingRepository,
+    val timerController: RestTimerController,
+    val billing: PlayBillingRepository,
     val ads: AdsManager,
     val log: LogRepository,
+    val logExporter: LogExporter,
+    val logSets: LogSetsUseCase,
 )
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }

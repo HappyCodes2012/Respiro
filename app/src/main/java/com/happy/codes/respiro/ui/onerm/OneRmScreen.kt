@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
-import com.happy.codes.respiro.data.UserSettings
+import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.OneRepMax
 import com.happy.codes.respiro.domain.OneRmEstimate
 import com.happy.codes.respiro.domain.OneRmFormula

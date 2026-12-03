@@ -1,6 +1,6 @@
 package com.happy.codes.respiro.di
 
-import com.happy.codes.respiro.data.SettingsRepository
+import com.happy.codes.respiro.domain.repository.SettingsRepository
 import com.happy.codes.respiro.timer.TimerAlarmScheduler
 import com.happy.codes.respiro.timer.TimerController
 import com.happy.codes.respiro.timer.TimerNotifications

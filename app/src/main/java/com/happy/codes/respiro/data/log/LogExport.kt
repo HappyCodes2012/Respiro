@@ -5,17 +5,26 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.domain.LogCsv
-import kotlinx.coroutines.Dispatchers
+import com.happy.codes.respiro.di.IoDispatcher
+import com.happy.codes.respiro.domain.repository.LogExporter
+import com.happy.codes.respiro.domain.repository.LogRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
+import javax.inject.Inject
 
 /** Writes the whole log to a CSV in the app's cache and opens the share sheet for it (Pro). */
-object LogExport {
-    suspend fun share(context: Context, log: LogRepository) {
+class AndroidLogExporter @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val log: LogRepository,
+    @IoDispatcher private val io: CoroutineDispatcher,
+) : LogExporter {
+    override suspend fun share() {
         val csv = LogCsv.build(log.all.first())
-        val file = withContext(Dispatchers.IO) {
+        val file = withContext(io) {
             File(context.cacheDir, "exports").apply { mkdirs() }
                 .resolve("respiro-log-${LocalDate.now()}.csv")
                 .apply { writeText(csv) }

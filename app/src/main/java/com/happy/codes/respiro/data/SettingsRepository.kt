@@ -1,10 +1,8 @@
 package com.happy.codes.respiro.data
 
-import javax.inject.Inject
-import javax.inject.Singleton
-
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -13,7 +11,13 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.happy.codes.respiro.domain.Federation
+import com.happy.codes.respiro.domain.Defaults
 import com.happy.codes.respiro.domain.Lift
+import com.happy.codes.respiro.domain.MAX_VARIATIONS
+import com.happy.codes.respiro.domain.MAX_VARIATION_NAME
+import com.happy.codes.respiro.domain.SavedBar
+import com.happy.codes.respiro.domain.UserSettings
+import com.happy.codes.respiro.domain.repository.SettingsRepository
 import com.happy.codes.respiro.domain.PlateStock
 import com.happy.codes.respiro.domain.Sex
 import com.happy.codes.respiro.domain.SessionSet
@@ -23,61 +27,18 @@ import com.happy.codes.respiro.domain.WeightUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
 val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-data class UserSettings(
-    val unit: WeightUnit = WeightUnit.KG,
-    val barWeight: Long = Defaults.bar(WeightUnit.KG),
-    val plates: List<PlateStock> = Defaults.plates(WeightUnit.KG),
-    /** User presets (Pro). Free users always see [Defaults.FREE_PRESETS_SEC]. */
-    val customPresetsSec: List<Int> = Defaults.FREE_PRESETS_SEC,
-    val defaultRestSec: Int = Defaults.DEFAULT_REST_SEC,
-    val keepScreenOn: Boolean = true,
-    val proCached: Boolean = false,
-    /** Competition collars on the bar (free). */
-    val collars: Boolean = false,
-    /** IPF competition palette for the barbell drawing (Pro). */
-    val competitionColors: Boolean = false,
-    /** Bars to switch between (Pro). [barWeight] stays the bar in use. */
-    val savedBars: List<SavedBar> = Defaults.bars(WeightUnit.KG),
-    /** The user's own warm-up scheme (Pro); null until they save one. */
-    val customWarmup: WarmupScheme? = null,
-    val useCustomWarmup: Boolean = false,
-    /** Session plan (Pro): the sets in order and the one being loaded now. */
-    val session: List<SessionSet> = emptyList(),
-    val sessionIndex: Int = 0,
-    /** Show a one-tap "Log set" button when rest is over (free, off by default). */
-    val offerLogAfterRest: Boolean = false,
-    /** For scores (Pro): bodyweight in centi-kg and sex; null until entered. */
-    val bodyweightKg: Long? = null,
-    val sex: Sex? = null,
-    /** Meet planner (Pro): federation and the attempts the user adjusted (centi-kg, per lift). */
-    val federation: Federation = Federation.IPF,
-    val meetAttempts: Map<Lift, List<Long>> = emptyMap(),
-    /** Pro custom lifts: variations under each competition lift, in the user's order. */
-    val customLifts: Map<Lift, List<String>> = emptyMap(),
-) {
-    /** Variations offered when logging; Free keeps their logged sets but can't pick new ones. */
-    fun variationsFor(isPro: Boolean, lift: Lift): List<String> = if (isPro) customLifts[lift].orEmpty() else emptyList()
-
-    fun presetsSec(isPro: Boolean): List<Int> = if (isPro) customPresetsSec else Defaults.FREE_PRESETS_SEC
-    fun platesFor(isPro: Boolean): List<PlateStock> = if (isPro) plates else Defaults.plates(unit)
-
-    /** What the bar weighs before plates: the bar plus collars when they are on. */
-    val loadedBar: Long get() = barWeight + if (collars) Defaults.collarPair(unit) else 0L
-
-    fun competitionColorsFor(isPro: Boolean): Boolean = isPro && competitionColors
-
-    fun warmupFor(isPro: Boolean): WarmupScheme =
-        customWarmup?.takeIf { isPro && useCustomWarmup } ?: WarmupScheme.STANDARD
-}
-
-const val MAX_VARIATIONS = 12
-const val MAX_VARIATION_NAME = 32
-
+/** [SettingsRepository] over a Preferences DataStore. Lenient on read: bad values fall back to defaults. */
 @Singleton
-class SettingsRepository @Inject constructor(private val store: DataStore<Preferences>) {
+class DataStoreSettingsRepository @Inject constructor(private val store: DataStore<Preferences>) : SettingsRepository {
+
+    private suspend fun edit(block: suspend (MutablePreferences) -> Unit) {
+        store.edit(block)
+    }
 
     private object Keys {
         val UNIT = stringPreferencesKey("unit")
@@ -103,7 +64,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         val CUSTOM_LIFTS = stringPreferencesKey("custom_lifts")
     }
 
-    val settings: Flow<UserSettings> = store.data.map { p ->
+    override val settings: Flow<UserSettings> = store.data.map { p ->
         val unit = p[Keys.UNIT]?.let { runCatching { WeightUnit.valueOf(it) }.getOrNull() } ?: WeightUnit.KG
         UserSettings(
             unit = unit,
@@ -129,10 +90,10 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         )
     }
 
-    suspend fun current(): UserSettings = settings.first()
+    override suspend fun current(): UserSettings = settings.first()
 
     /** Switching unit resets bar and plates: a kg plate set is not a lb plate set. */
-    suspend fun setUnit(unit: WeightUnit) {
+    override suspend fun setUnit(unit: WeightUnit) {
         store.edit {
             if (it[Keys.UNIT] == unit.name) return@edit
             it[Keys.UNIT] = unit.name
@@ -144,67 +105,67 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         }
     }
 
-    suspend fun setBarWeight(centi: Long) = store.edit { it[Keys.BAR] = centi }
+    override suspend fun setBarWeight(centi: Long) = edit { it[Keys.BAR] = centi }
 
-    suspend fun setPlates(plates: List<PlateStock>) =
-        store.edit { it[Keys.PLATES] = SettingsCodec.encodePlates(plates.sortedByDescending { p -> p.weight }) }
+    override suspend fun setPlates(plates: List<PlateStock>) =
+        edit { it[Keys.PLATES] = SettingsCodec.encodePlates(plates.sortedByDescending { p -> p.weight }) }
 
-    suspend fun resetPlates() = store.edit {
+    override suspend fun resetPlates() = edit {
         val unit = it[Keys.UNIT]?.let { u -> runCatching { WeightUnit.valueOf(u) }.getOrNull() } ?: WeightUnit.KG
         it[Keys.PLATES] = SettingsCodec.encodePlates(Defaults.plates(unit))
     }
 
-    suspend fun setPresets(seconds: List<Int>) =
-        store.edit { it[Keys.PRESETS] = SettingsCodec.encodePresets(seconds.distinct().sorted().take(Defaults.MAX_PRESETS)) }
+    override suspend fun setPresets(seconds: List<Int>) =
+        edit { it[Keys.PRESETS] = SettingsCodec.encodePresets(seconds.distinct().sorted().take(Defaults.MAX_PRESETS)) }
 
-    suspend fun setDefaultRest(seconds: Int) = store.edit { it[Keys.DEFAULT_REST] = seconds }
+    override suspend fun setDefaultRest(seconds: Int) = edit { it[Keys.DEFAULT_REST] = seconds }
 
-    suspend fun setKeepScreenOn(enabled: Boolean) = store.edit { it[Keys.KEEP_SCREEN_ON] = enabled }
+    override suspend fun setKeepScreenOn(enabled: Boolean) = edit { it[Keys.KEEP_SCREEN_ON] = enabled }
 
-    suspend fun setProCached(isPro: Boolean) = store.edit { it[Keys.PRO_CACHED] = isPro }
+    override suspend fun setProCached(isPro: Boolean) = edit { it[Keys.PRO_CACHED] = isPro }
 
-    suspend fun setCollars(enabled: Boolean) = store.edit { it[Keys.COLLARS] = enabled }
+    override suspend fun setCollars(enabled: Boolean) = edit { it[Keys.COLLARS] = enabled }
 
-    suspend fun setCompetitionColors(enabled: Boolean) = store.edit { it[Keys.COMPETITION_COLORS] = enabled }
+    override suspend fun setCompetitionColors(enabled: Boolean) = edit { it[Keys.COMPETITION_COLORS] = enabled }
 
-    suspend fun setSavedBars(bars: List<SavedBar>) =
-        store.edit { it[Keys.BARS] = SettingsCodec.encodeBars(bars.take(Defaults.MAX_BARS)) }
+    override suspend fun setSavedBars(bars: List<SavedBar>) =
+        edit { it[Keys.BARS] = SettingsCodec.encodeBars(bars.take(Defaults.MAX_BARS)) }
 
-    suspend fun setCustomWarmup(scheme: WarmupScheme) = store.edit {
+    override suspend fun setCustomWarmup(scheme: WarmupScheme) = edit {
         it[Keys.WARMUP] = SettingsCodec.encodeScheme(scheme)
         it[Keys.USE_CUSTOM_WARMUP] = true
     }
 
-    suspend fun setUseCustomWarmup(enabled: Boolean) = store.edit { it[Keys.USE_CUSTOM_WARMUP] = enabled }
+    override suspend fun setUseCustomWarmup(enabled: Boolean) = edit { it[Keys.USE_CUSTOM_WARMUP] = enabled }
 
-    suspend fun setSession(sets: List<SessionSet>, index: Int) = store.edit {
+    override suspend fun setSession(sets: List<SessionSet>, index: Int) = edit {
         val kept = sets.take(Defaults.MAX_SESSION_SETS)
         it[Keys.SESSION] = SettingsCodec.encodeSession(kept)
         it[Keys.SESSION_INDEX] = index.coerceIn(0, (kept.size - 1).coerceAtLeast(0))
     }
 
-    suspend fun setSessionIndex(index: Int) = store.edit { it[Keys.SESSION_INDEX] = index.coerceAtLeast(0) }
+    override suspend fun setSessionIndex(index: Int) = edit { it[Keys.SESSION_INDEX] = index.coerceAtLeast(0) }
 
-    suspend fun setOfferLogAfterRest(enabled: Boolean) = store.edit { it[Keys.OFFER_LOG_AFTER_REST] = enabled }
+    override suspend fun setOfferLogAfterRest(enabled: Boolean) = edit { it[Keys.OFFER_LOG_AFTER_REST] = enabled }
 
-    suspend fun setBodyweightKg(centi: Long) = store.edit { it[Keys.BODYWEIGHT_KG] = centi }
+    override suspend fun setBodyweightKg(centi: Long) = edit { it[Keys.BODYWEIGHT_KG] = centi }
 
-    suspend fun setSex(sex: Sex) = store.edit { it[Keys.SEX] = sex.name }
+    override suspend fun setSex(sex: Sex) = edit { it[Keys.SEX] = sex.name }
 
     /** A new federation means new increments: adjusted attempts start over. */
-    suspend fun setFederation(federation: Federation) = store.edit {
+    override suspend fun setFederation(federation: Federation) = edit {
         it[Keys.FEDERATION] = federation.name
         it.remove(Keys.MEET_ATTEMPTS)
     }
 
-    suspend fun setMeetAttempts(lift: Lift, attempts: List<Long>?) = store.edit {
+    override suspend fun setMeetAttempts(lift: Lift, attempts: List<Long>?) = edit {
         val all = SettingsCodec.decodeAttempts(it[Keys.MEET_ATTEMPTS]).toMutableMap()
         if (attempts == null) all.remove(lift) else all[lift] = attempts
         it[Keys.MEET_ATTEMPTS] = SettingsCodec.encodeAttempts(all)
     }
 
     /** Adds [name] under [lift] unless that lift already has it (any case). */
-    suspend fun addVariation(lift: Lift, name: String) = store.edit {
+    override suspend fun addVariation(lift: Lift, name: String) = edit {
         val clean = name.trim().take(MAX_VARIATION_NAME)
         if (clean.isEmpty()) return@edit
         val all = SettingsCodec.decodeLifts(it[Keys.CUSTOM_LIFTS]).toMutableMap()
@@ -215,13 +176,13 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
     }
 
     /** Removes [name] from the picker; sets already logged with it keep their label. */
-    suspend fun removeVariation(lift: Lift, name: String) = store.edit {
+    override suspend fun removeVariation(lift: Lift, name: String) = edit {
         val all = SettingsCodec.decodeLifts(it[Keys.CUSTOM_LIFTS]).toMutableMap()
         all[lift] = all[lift].orEmpty() - name
         it[Keys.CUSTOM_LIFTS] = SettingsCodec.encodeLifts(all)
     }
 
-    suspend fun saveTimer(state: TimerState) = store.edit { it[Keys.TIMER] = SettingsCodec.encodeTimer(state) }
+    override suspend fun saveTimer(state: TimerState) = edit { it[Keys.TIMER] = SettingsCodec.encodeTimer(state) }
 
-    suspend fun loadTimer(): TimerState? = SettingsCodec.decodeTimer(store.data.first()[Keys.TIMER])
+    override suspend fun loadTimer(): TimerState? = SettingsCodec.decodeTimer(store.data.first()[Keys.TIMER])
 }

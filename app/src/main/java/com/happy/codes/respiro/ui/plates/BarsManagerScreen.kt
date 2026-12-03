@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
-import com.happy.codes.respiro.data.Defaults
-import com.happy.codes.respiro.data.SavedBar
+import com.happy.codes.respiro.domain.Defaults
+import com.happy.codes.respiro.domain.SavedBar
 import com.happy.codes.respiro.domain.Weights
 import com.happy.codes.respiro.ui.Format
 import com.happy.codes.respiro.ui.components.Hairline

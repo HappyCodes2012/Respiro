@@ -49,8 +49,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.paywall.ProFeature
-import com.happy.codes.respiro.data.Defaults
-import com.happy.codes.respiro.data.UserSettings
+import com.happy.codes.respiro.domain.Defaults
+import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.PlateCalculator
 import com.happy.codes.respiro.domain.PlateResult
 import com.happy.codes.respiro.domain.PlateStock

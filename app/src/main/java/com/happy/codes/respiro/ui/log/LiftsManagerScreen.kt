@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
-import com.happy.codes.respiro.data.MAX_VARIATION_NAME
+import com.happy.codes.respiro.domain.MAX_VARIATION_NAME
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.ui.components.RespiroCard
 import com.happy.codes.respiro.ui.components.caps
