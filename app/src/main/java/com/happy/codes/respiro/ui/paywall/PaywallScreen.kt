@@ -1,5 +1,18 @@
 package com.happy.codes.respiro.ui.paywall
 
+import androidx.compose.ui.layout.layout
+import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.remember
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,15 +69,8 @@ import kotlinx.coroutines.launch
 private val FREE_COL = 56.dp
 private val PRO_COL = 64.dp
 
-private val BENEFITS = listOf(
-    R.string.paywall_benefit_no_ads,
-    R.string.paywall_benefit_plates,
-    R.string.paywall_benefit_presets,
-    R.string.paywall_benefit_support,
-)
-
 @Composable
-fun PaywallScreen(modifier: Modifier = Modifier) {
+fun PaywallScreen(feature: ProFeature? = null, modifier: Modifier = Modifier) {
     val container = LocalAppContainer.current
     val isPro by container.billing.isPro.collectAsStateWithLifecycle()
     val price by container.billing.price.collectAsStateWithLifecycle()
@@ -85,7 +91,9 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Column(
+                // Opened from a locked control: say what it was, and that logged sets stay free.
+                if (feature != null && !isPro) FeatureBanner(feature, Modifier.riseIn())
+                if (feature == null || isPro) Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -102,7 +110,8 @@ fun PaywallScreen(modifier: Modifier = Modifier) {
                             .semantics { heading() },
                     )
                 }
-                Comparison(Modifier.riseIn(delayMs = 160))
+                Comparison(highlight = feature?.takeIf { !isPro }, modifier = Modifier.riseIn(delayMs = 160))
+                Legend()
             }
 
             Column(
@@ -163,16 +172,39 @@ private fun ProMark(modifier: Modifier = Modifier) {
     }
 }
 
+/** "<Feature> is part of Respiro Pro. Your logged sets stay free either way." */
 @Composable
-private fun Comparison(modifier: Modifier = Modifier) {
+private fun FeatureBanner(feature: ProFeature, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(RespiroColors.Card, RoundedCornerShape(22.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(40.dp).background(RespiroColors.OnAccentMuted, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_lock), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(22.dp))
+        }
+        Column {
+            Text(stringResource(R.string.paywall_feature_banner, stringResource(feature.label)), style = RespiroType.Body.copy(fontSize = 16.sp))
+            Text(stringResource(R.string.paywall_feature_free_note), style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)
+        }
+    }
+}
+
+/** Grouped Free vs Pro table. The [highlight] row is outlined, tagged and scrolled into view. */
+@Composable
+private fun Comparison(highlight: ProFeature?, modifier: Modifier = Modifier) {
     val included = stringResource(R.string.paywall_included)
     val notIncluded = stringResource(R.string.paywall_not_included)
+    val partly = stringResource(R.string.paywall_partly)
     val description = stringResource(R.string.paywall_compare_cd)
     RespiroCard(
         modifier = modifier
             .fillMaxWidth()
             .semantics { contentDescription = description },
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
     ) {
         Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f))
@@ -187,40 +219,130 @@ private fun Comparison(modifier: Modifier = Modifier) {
                         .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        stringResource(R.string.paywall_pro).caps(),
-                        style = RespiroType.Overline.copy(fontWeight = FontWeight.Bold),
-                        color = RespiroColors.Ground,
-                    )
+                    Text(stringResource(R.string.paywall_pro).caps(), style = RespiroType.Overline.copy(fontWeight = FontWeight.Bold), color = RespiroColors.Ground)
                 }
             }
         }
-        BENEFITS.forEachIndexed { i, benefit ->
-            Hairline()
-            val label = stringResource(benefit)
-            Row(
-                modifier = Modifier
-                    .height(56.dp)
-                    .semantics(mergeDescendants = true) { },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(label, style = RespiroType.Body, color = RespiroColors.Chalk, modifier = Modifier.weight(1f))
-                Box(Modifier.width(FREE_COL), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_dash), notIncluded, tint = RespiroColors.Dim, modifier = Modifier.size(22.dp))
-                }
-                Box(Modifier.width(PRO_COL), contentAlignment = Alignment.Center) {
-                    Box(
-                        Modifier
-                            .popIn(delayMs = 320 + 70 * i)
-                            .size(26.dp)
-                            .background(RespiroColors.Accent, CircleShape)
-                            .semantics { contentDescription = included },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(20.dp))
+        var i = 0
+        ProGroup.entries.forEach { group ->
+            Box(Modifier.height(36.dp), contentAlignment = Alignment.BottomStart) {
+                Text(
+                    stringResource(group.label).caps(),
+                    style = RespiroType.Label,
+                    color = RespiroColors.AccentDim,
+                    modifier = Modifier
+                        .padding(bottom = 6.dp)
+                        .semantics { heading() },
+                )
+            }
+            ProFeature.entries.filter { it.group == group }.forEachIndexed { index, f ->
+                val on = f == highlight
+                if (index > 0 && !on && ProFeature.entries.getOrNull(f.ordinal - 1) != highlight) Hairline()
+                val requester = remember { BringIntoViewRequester() }
+                // The tapped row's outline pulses once after it scrolls into view.
+                val pulse = remember { Animatable(0f) }
+                LaunchedEffect(on) {
+                    if (on) {
+                        delay(300)
+                        requester.bringIntoView()
+                        pulse.animateTo(1f, tween(200))
+                        pulse.animateTo(0.6f, tween(400))
                     }
                 }
+                val shape = RoundedCornerShape(18.dp)
+                Row(
+                    modifier = Modifier
+                        .heightIn(min = if (f.partNote != null || on) 68.dp else 56.dp)
+                        .bringIntoViewRequester(requester)
+                        .then(
+                            if (on) {
+                                Modifier
+                                    .padding(vertical = 2.dp)
+                                    .fillMaxWidth()
+                                    // The outline reaches 10 dp past the table on each side, so the
+                                    // marks inside stay in line with every other row's.
+                                    .layout { measurable, constraints ->
+                                        val extra = 20.dp.roundToPx()
+                                        val placeable = measurable.measure(
+                                            constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra),
+                                        )
+                                        layout(placeable.width - extra, placeable.height) { placeable.place(-extra / 2, 0) }
+                                    }
+                                    .background(RespiroColors.Chip, shape)
+                                    .border(2.dp, RespiroColors.Accent.copy(alpha = 0.4f + 0.6f * pulse.value), shape)
+                                    .padding(horizontal = 10.dp)
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .semantics(mergeDescendants = true) { },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(f.label), style = RespiroType.Body, color = RespiroColors.Chalk)
+                        f.partNote?.let { Text(stringResource(it), style = RespiroType.CaptionSmall, color = RespiroColors.Muted) }
+                        if (on) {
+                            Box(
+                                Modifier
+                                    .padding(top = 2.dp)
+                                    .height(20.dp)
+                                    .background(RespiroColors.OnAccentMuted, RoundedCornerShape(10.dp))
+                                    .padding(horizontal = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(stringResource(R.string.paywall_you_tapped).caps(), style = RespiroType.Badge.copy(fontSize = 12.sp), color = RespiroColors.Accent)
+                            }
+                        }
+                    }
+                    Box(Modifier.width(FREE_COL), contentAlignment = Alignment.Center) {
+                        if (f.partNote != null) {
+                            PartlyMark(Modifier.semantics { contentDescription = partly })
+                        } else {
+                            Icon(painterResource(R.drawable.ic_dash), notIncluded, tint = RespiroColors.Dim, modifier = Modifier.size(22.dp))
+                        }
+                    }
+                    Box(Modifier.width(PRO_COL), contentAlignment = Alignment.Center) {
+                        IncludedMark(Modifier.popIn(delayMs = 320 + 50 * i).semantics { contentDescription = included })
+                    }
+                }
+                i++
             }
         }
+    }
+}
+
+@Composable
+private fun IncludedMark(modifier: Modifier = Modifier, size: Dp = 26.dp) {
+    Box(modifier.size(size).background(RespiroColors.Accent, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = RespiroColors.Ground, modifier = Modifier.size(size * 0.77f))
+    }
+}
+
+/** Half-filled circle: part of the feature is free. */
+@Composable
+private fun PartlyMark(modifier: Modifier = Modifier, size: Dp = 24.dp) {
+    Canvas(modifier.size(size)) {
+        val stroke = 2.2.dp.toPx()
+        val r = this.size.minDimension / 2 - stroke
+        drawCircle(RespiroColors.Chalk, r, style = Stroke(stroke))
+        drawArc(RespiroColors.Chalk, 90f, 180f, useCenter = true, topLeft = Offset(center.x - r, center.y - r), size = Size(r * 2, r * 2))
+    }
+}
+
+/** Not included · Partly free · In Pro. */
+@Composable
+private fun Legend() {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+        LegendItem(stringResource(R.string.paywall_not_included)) { Icon(painterResource(R.drawable.ic_dash), null, tint = RespiroColors.Dim, modifier = Modifier.size(22.dp)) }
+        LegendItem(stringResource(R.string.paywall_partly)) { PartlyMark() }
+        LegendItem(stringResource(R.string.paywall_in_pro)) { IncludedMark(size = 18.dp) }
+    }
+}
+
+@Composable
+private fun LegendItem(text: String, mark: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        mark()
+        Text(text, style = RespiroType.CaptionSmall, color = RespiroColors.Muted)
     }
 }

@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.data.UserSettings
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LiftSummary
@@ -106,7 +107,7 @@ fun LogScreen(
     onDelete: (LogEntry) -> Unit,
     onLoadInPlates: (LogEntry) -> Unit,
     onOpenOneRm: () -> Unit,
-    onOpenPaywall: () -> Unit,
+    onOpenPaywall: (ProFeature?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val container = LocalAppContainer.current
@@ -119,7 +120,7 @@ fun LogScreen(
 
     Box(modifier) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PageTabs(page, isPro, onSelect = { if (it.pro && !isPro) onOpenPaywall() else chosen = it }, modifier = Modifier.padding(horizontal = 24.dp).padding(top = 4.dp))
+            PageTabs(page, isPro, onSelect = { if (it.pro && !isPro) onOpenPaywall(ProFeature.MEET) else chosen = it }, modifier = Modifier.padding(horizontal = 24.dp).padding(top = 4.dp))
             LiftChips(lift, onLift, Modifier.padding(horizontal = 24.dp))
             val list = entries ?: return@Column
             AnimatedContent(

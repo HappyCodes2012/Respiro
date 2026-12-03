@@ -45,6 +45,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.ads.GatedBanner
 import com.happy.codes.respiro.billing.BillingMessage
 import com.happy.codes.respiro.data.UserSettings
@@ -156,6 +157,12 @@ fun RespiroAppUi() {
 
     val openSettings = { overlays = listOf(Overlay.SETTINGS) }
     val open = { o: Overlay -> overlays = overlays + o }
+    // The feature a locked control was tapped for: the paywall opens on its row.
+    var paywallFeature by rememberSaveable { mutableStateOf<ProFeature?>(null) }
+    val openPaywall = { f: ProFeature? ->
+        paywallFeature = f
+        open(Overlay.PAYWALL)
+    }
 
     // Log: the quick-entry sheet lives here so any tab can open it.
     val scope = rememberCoroutineScope()
@@ -246,7 +253,7 @@ fun RespiroAppUi() {
                         Tab.PLATES -> PlatesScreen(
                             loadRequest = platesLoad,
                             onLoadHandled = { platesLoad = null },
-                            onOpenPaywall = { open(Overlay.PAYWALL) },
+                            onOpenPaywall = openPaywall,
                             onOpenBars = { open(Overlay.BARS) },
                             onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
                             onLogSet = openLog,
@@ -270,19 +277,19 @@ fun RespiroAppUi() {
                                 tab = Tab.PLATES
                             },
                             onOpenOneRm = { tab = Tab.ONE_RM },
-                            onOpenPaywall = { open(Overlay.PAYWALL) },
+                            onOpenPaywall = openPaywall,
                             modifier = modifier,
                         )
                     }
                 }
                 Overlay.SETTINGS -> SettingsScreen(
-                    onOpenPaywall = { open(Overlay.PAYWALL) },
+                    onOpenPaywall = openPaywall,
                     onOpenBars = { open(Overlay.BARS) },
                     onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
                     onOpenLifts = { open(Overlay.LIFTS) },
                     modifier = modifier,
                 )
-                Overlay.PAYWALL -> PaywallScreen(modifier)
+                Overlay.PAYWALL -> PaywallScreen(paywallFeature, modifier)
                 Overlay.BARS -> BarsManagerScreen(modifier)
                 Overlay.WARMUP_SCHEME -> WarmupSchemeScreen(onSaved = goBack, modifier = modifier)
                 Overlay.LIFTS -> LiftsManagerScreen(modifier)

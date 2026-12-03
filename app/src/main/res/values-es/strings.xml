@@ -332,4 +332,22 @@
     <string name="settings_custom_lifts">Ejercicios personalizados</string>
     <string name="settings_custom_lifts_note">Variantes como banca con pausa</string>
     <string name="log_variations_cd">Variante</string>
+    <!-- Pro: grupos y filas nuevas -->
+    <string name="paywall_group_general">General</string>
+    <string name="paywall_group_timer_plates">Descanso y Discos</string>
+    <string name="paywall_group_log">Registro</string>
+    <string name="paywall_benefit_session_bars">Barras guardadas y plan de sesión</string>
+    <string name="paywall_benefit_comp_colors">Colores de competición</string>
+    <string name="paywall_benefit_warmup">Esquemas de calentamiento propios</string>
+    <string name="paywall_part_warmup">El esquema estándar es gratis</string>
+    <string name="paywall_benefit_scores">Puntuaciones (DOTS / IPF GL / Wilks)</string>
+    <string name="paywall_benefit_meet">Planificador de intentos</string>
+    <string name="paywall_benefit_rpe">1RM estimado según RPE</string>
+    <string name="paywall_benefit_lifts_csv">Ejercicios propios y exportar CSV</string>
+    <string name="paywall_part_lifts">Sentadilla, banca y peso muerto son gratis</string>
+    <string name="paywall_partly">Parcialmente gratis</string>
+    <string name="paywall_in_pro">En Pro</string>
+    <string name="paywall_you_tapped">Lo que tocaste</string>
+    <string name="paywall_feature_banner">%1$s forma parte de Respiro Pro.</string>
+    <string name="paywall_feature_free_note">Tus series registradas siguen siendo gratis.</string>
 </resources>

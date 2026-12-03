@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.data.Defaults
 import com.happy.codes.respiro.data.UserSettings
 import com.happy.codes.respiro.domain.PlateCalculator
@@ -91,7 +92,7 @@ class PlatesContext(
 fun PlatesScreen(
     loadRequest: Long?,
     onLoadHandled: () -> Unit,
-    onOpenPaywall: () -> Unit,
+    onOpenPaywall: (ProFeature?) -> Unit,
     onOpenBars: () -> Unit,
     onOpenScheme: () -> Unit,
     onLogSet: (Lift) -> Unit,
@@ -121,7 +122,7 @@ fun PlatesScreen(
         ModeChips(
             selected = shown,
             isPro = isPro,
-            onSelect = { if (it.pro && !isPro) onOpenPaywall() else mode = it },
+            onSelect = { if (it.pro && !isPro) onOpenPaywall(ProFeature.SESSION_BARS) else mode = it },
             modifier = Modifier.padding(top = 4.dp),
         )
         AnimatedContent(
@@ -151,7 +152,7 @@ fun PlatesScreen(
                     onOpenOneRm = onOpenOneRm,
                     modifier = page,
                 )
-                PlatesMode.WARMUP -> WarmupMode(ctx, onBar = { barSheet = true }, onEditScheme = if (isPro) onOpenScheme else onOpenPaywall, modifier = page)
+                PlatesMode.WARMUP -> WarmupMode(ctx, onBar = { barSheet = true }, onEditScheme = if (isPro) onOpenScheme else { { onOpenPaywall(ProFeature.WARMUP) } }, modifier = page)
                 PlatesMode.TRAY -> TrayMode(ctx, modifier = page)
                 PlatesMode.SESSION -> SessionMode(ctx, modifier = page)
             }
@@ -174,7 +175,7 @@ fun PlatesScreen(
             },
             onLocked = {
                 barSheet = false
-                onOpenPaywall()
+                onOpenPaywall(ProFeature.SESSION_BARS)
             },
             onDismiss = { barSheet = false },
         )

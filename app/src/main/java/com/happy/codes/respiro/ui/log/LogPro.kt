@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.data.UserSettings
 import com.happy.codes.respiro.domain.AttemptPlanner
 import com.happy.codes.respiro.domain.Federation
@@ -176,7 +177,7 @@ private fun ScoreTile(label: String, value: Double?, modifier: Modifier = Modifi
 
 /** What Free sees in place of the scores and the meet planner: a dimmed preview and a way in. */
 @Composable
-fun LockedProCards(onOpenPaywall: () -> Unit) {
+fun LockedProCards(onOpenPaywall: (ProFeature?) -> Unit) {
     val locale = currentLocale()
     val maxes = maxesKg()
     val total = listOf(Lift.SQUAT, Lift.BENCH, Lift.DEADLIFT).mapNotNull { maxes[it] }.takeIf { it.size == 3 }?.sum()
@@ -185,7 +186,7 @@ fun LockedProCards(onOpenPaywall: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
-                .clickable(role = Role.Button, onClick = onOpenPaywall),
+                .clickable(role = Role.Button, onClick = { onOpenPaywall(ProFeature.SCORES) }),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -209,7 +210,7 @@ fun LockedProCards(onOpenPaywall: () -> Unit) {
                 .heightIn(min = 60.dp)
                 .clip(RoundedCornerShape(28.dp))
                 .background(RespiroColors.Card)
-                .clickable(role = Role.Button, onClick = onOpenPaywall)
+                .clickable(role = Role.Button, onClick = { onOpenPaywall(ProFeature.MEET) })
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),

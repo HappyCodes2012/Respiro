@@ -64,6 +64,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.BuildConfig
 import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.data.Defaults
 import com.happy.codes.respiro.data.UserSettings
 import com.happy.codes.respiro.data.log.LogExport
@@ -96,7 +97,7 @@ private const val MAX_PAIRS = 20
 
 @Composable
 fun SettingsScreen(
-    onOpenPaywall: () -> Unit,
+    onOpenPaywall: (ProFeature?) -> Unit,
     onOpenBars: () -> Unit,
     onOpenScheme: () -> Unit,
     onOpenLifts: () -> Unit,
@@ -162,7 +163,7 @@ fun SettingsScreen(
                         PresetsEditor(settings.customPresetsSec) { scope.launch { container.settings.setPresets(it) } }
                     }
                 } else {
-                    LockedCard(onOpenPaywall) { PresetsPreview() }
+                    LockedCard({ onOpenPaywall(ProFeature.PRESETS) }) { PresetsPreview() }
                 }
             }
         }
@@ -178,7 +179,7 @@ fun SettingsScreen(
                         )
                     }
                 } else {
-                    LockedCard(onOpenPaywall) { PlatesPreview() }
+                    LockedCard({ onOpenPaywall(ProFeature.PLATES) }) { PlatesPreview() }
                 }
             }
         }
@@ -198,21 +199,21 @@ fun SettingsScreen(
                         checked = settings.competitionColors,
                     ) { scope.launch { container.settings.setCompetitionColors(it) } }
                 } else {
-                    DetailLinkRow(stringResource(R.string.settings_comp_colors), stringResource(R.string.settings_comp_colors_note), pro = true, onClick = onOpenPaywall)
+                    DetailLinkRow(stringResource(R.string.settings_comp_colors), stringResource(R.string.settings_comp_colors_note), pro = true, onClick = { onOpenPaywall(ProFeature.COMP_COLORS) })
                 }
                 Hairline()
                 DetailLinkRow(
                     stringResource(R.string.settings_saved_bars),
                     stringResource(R.string.settings_saved_bars_note),
                     pro = !isPro,
-                    onClick = if (isPro) onOpenBars else onOpenPaywall,
+                    onClick = if (isPro) onOpenBars else { { onOpenPaywall(ProFeature.SESSION_BARS) } },
                 )
                 Hairline()
                 DetailLinkRow(
                     stringResource(R.string.settings_warmup),
                     stringResource(R.string.settings_warmup_note),
                     pro = !isPro,
-                    onClick = if (isPro) onOpenScheme else onOpenPaywall,
+                    onClick = if (isPro) onOpenScheme else { { onOpenPaywall(ProFeature.WARMUP) } },
                 )
             }
         }
@@ -229,7 +230,7 @@ fun SettingsScreen(
                     stringResource(R.string.settings_custom_lifts),
                     stringResource(R.string.settings_custom_lifts_note),
                     pro = !isPro,
-                    onClick = if (isPro) onOpenLifts else onOpenPaywall,
+                    onClick = if (isPro) onOpenLifts else { { onOpenPaywall(ProFeature.LIFTS_CSV) } },
                 )
                 Hairline()
                 DetailLinkRow(
@@ -239,7 +240,7 @@ fun SettingsScreen(
                     onClick = if (isPro) {
                         { scope.launch { LogExport.share(context, container.log) }; Unit }
                     } else {
-                        onOpenPaywall
+                        { onOpenPaywall(ProFeature.LIFTS_CSV) }
                     },
                 )
             }
@@ -257,7 +258,7 @@ fun SettingsScreen(
                     }
                 } else {
                     PillButton(
-                        onClick = onOpenPaywall,
+                        onClick = { onOpenPaywall(null) },
                         containerColor = RespiroColors.Accent,
                         contentColor = RespiroColors.Ground,
                         shape = RoundedCornerShape(28.dp),
