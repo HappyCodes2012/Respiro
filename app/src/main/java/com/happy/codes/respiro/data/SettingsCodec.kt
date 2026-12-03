@@ -1,5 +1,6 @@
 package com.happy.codes.respiro.data
 
+import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.PlateStock
 import com.happy.codes.respiro.domain.SessionSet
 import com.happy.codes.respiro.domain.TimerState
@@ -123,6 +124,20 @@ object SettingsCodec {
             val r = parts[1].toIntOrNull()?.takeIf { it in 1..99 } ?: return null
             SessionSet(w, r)
         }
+    }
+
+    /** "SQUAT=15000,16000,16750;BENCH=…": three attempts per lift, centi-kg. Bad entries are skipped. */
+    fun encodeAttempts(attempts: Map<Lift, List<Long>>): String =
+        attempts.entries.joinToString(";") { (lift, a) -> "${lift.name}=${a.joinToString(",")}" }
+
+    fun decodeAttempts(raw: String?): Map<Lift, List<Long>> {
+        if (raw.isNullOrEmpty()) return emptyMap()
+        return raw.split(";").mapNotNull { entry ->
+            val (name, values) = entry.split("=").takeIf { it.size == 2 } ?: return@mapNotNull null
+            val lift = runCatching { Lift.valueOf(name) }.getOrNull() ?: return@mapNotNull null
+            val a = values.split(",").map { it.toLongOrNull()?.takeIf { v -> v > 0 } ?: return@mapNotNull null }
+            if (a.size != 3) null else lift to a
+        }.toMap()
     }
 
     private const val UTF8 = "UTF-8"

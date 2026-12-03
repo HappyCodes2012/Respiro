@@ -307,4 +307,30 @@
     <string name="settings_log_group">Log</string>
     <string name="settings_offer_log">Offer to log a set after rest</string>
     <string name="settings_offer_log_note">Adds a Log set button when the timer ends</string>
+    <!-- Log: Pro -->
+    <string name="log_tab_meet">Meet</string>
+    <string name="scores_title">Estimated total and scores</string>
+    <string name="scores_locked_title">Total and scores</string>
+    <string name="scores_body">Body</string>
+    <string name="scores_male">Male</string>
+    <string name="scores_female">Female</string>
+    <string name="scores_estimated_total">estimated total</string>
+    <string name="scores_need_lifts">Log squat, bench and deadlift to see your estimated total.</string>
+    <string name="scores_need_body">Enter your bodyweight to see your scores.</string>
+    <string name="meet_title">Meet attempt planner</string>
+    <string name="meet_locked_note">9 attempts with plates for each</string>
+    <string name="meet_federation">%1$s · kg · %2$s steps</string>
+    <string name="meet_equipment">Bar 20 kg · collars 2.5 kg</string>
+    <string name="meet_need_max">Log %1$s to plan your attempts.</string>
+    <string name="meet_opener">Opener</string>
+    <string name="meet_second">Second</string>
+    <string name="meet_third">Third</string>
+    <string name="meet_attempt_cd">Attempt %1$d</string>
+    <string name="meet_plates">%1$s / side</string>
+    <string name="meet_projected">Projected total · %1$d of 3</string>
+    <string name="log_rpe_e1rm">By RPE: %1$s</string>
+    <string name="settings_export">Export log as CSV</string>
+    <string name="settings_export_note">Share your full history</string>
+    <string name="export_subject">Respiro training log</string>
+    <string name="export_chooser">Share your log</string>
 </resources>

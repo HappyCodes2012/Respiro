@@ -66,6 +66,7 @@ import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.data.Defaults
 import com.happy.codes.respiro.data.UserSettings
+import com.happy.codes.respiro.data.log.LogExport
 import com.happy.codes.respiro.domain.PlateStock
 import com.happy.codes.respiro.domain.RestTimer
 import com.happy.codes.respiro.domain.WeightUnit
@@ -222,6 +223,17 @@ fun SettingsScreen(
                     note = stringResource(R.string.settings_offer_log_note),
                     checked = settings.offerLogAfterRest,
                 ) { scope.launch { container.settings.setOfferLogAfterRest(it) } }
+                Hairline()
+                DetailLinkRow(
+                    stringResource(R.string.settings_export),
+                    stringResource(R.string.settings_export_note),
+                    pro = !isPro,
+                    onClick = if (isPro) {
+                        { scope.launch { LogExport.share(context, container.log) }; Unit }
+                    } else {
+                        onOpenPaywall
+                    },
+                )
             }
         }
 

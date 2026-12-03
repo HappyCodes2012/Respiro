@@ -71,6 +71,7 @@ import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.ui.Format
 import com.happy.codes.respiro.ui.components.Hairline
 import com.happy.codes.respiro.ui.components.PillButton
+import com.happy.codes.respiro.ui.components.ProBadge
 import com.happy.codes.respiro.ui.components.RespiroCard
 import com.happy.codes.respiro.ui.components.RingLogo
 import com.happy.codes.respiro.ui.components.SectionLabel
@@ -88,7 +89,11 @@ import kotlinx.coroutines.delay
 /** A save that beat the lift's best e1RM: drives the PR moment on the Log tab. */
 data class PrFlash(val lift: Lift, val ids: Set<Long>, val previousBest: Double?)
 
-private enum class LogPage(val label: Int) { HISTORY(R.string.log_tab_history), PROGRESS(R.string.log_tab_progress) }
+private enum class LogPage(val label: Int, val pro: Boolean = false) {
+    HISTORY(R.string.log_tab_history),
+    PROGRESS(R.string.log_tab_progress),
+    MEET(R.string.log_tab_meet, pro = true),
+}
 
 @Composable
 fun LogScreen(
@@ -101,17 +106,20 @@ fun LogScreen(
     onDelete: (LogEntry) -> Unit,
     onLoadInPlates: (LogEntry) -> Unit,
     onOpenOneRm: () -> Unit,
+    onOpenPaywall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val container = LocalAppContainer.current
+    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
     val entries by remember(lift) { container.log.lift(lift) }.collectAsStateWithLifecycle(initialValue = null)
-    var page by rememberSaveable { mutableStateOf(LogPage.HISTORY) }
+    var chosen by rememberSaveable { mutableStateOf(LogPage.HISTORY) }
+    val page = if (chosen.pro && !isPro) LogPage.HISTORY else chosen
     val unit = settings.unit
 
     Box(modifier) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PageTabs(page, onSelect = { page = it }, modifier = Modifier.padding(horizontal = 24.dp).padding(top = 4.dp))
+            PageTabs(page, isPro, onSelect = { if (it.pro && !isPro) onOpenPaywall() else chosen = it }, modifier = Modifier.padding(horizontal = 24.dp).padding(top = 4.dp))
             LiftChips(lift, onLift, Modifier.padding(horizontal = 24.dp))
             val list = entries ?: return@Column
             AnimatedContent(
@@ -122,8 +130,11 @@ fun LogScreen(
             ) { p ->
                 when {
                     list.isEmpty() -> EmptyLog(lift, onLogSet = { onLogSet(lift) }, onOpenOneRm = onOpenOneRm)
+                    p == LogPage.MEET && isPro -> MeetPage(lift, settings)
                     p == LogPage.HISTORY -> History(list, unit, container.log.today(), pr?.takeIf { it.lift == lift }, onPrShown, onEdit, onDelete, onLoadInPlates)
-                    else -> ProgressPage(lift, list, unit, container.log.today())
+                    else -> ProgressPage(lift, list, unit, container.log.today()) {
+                        if (isPro) ScoresCard(settings) else LockedProCards(onOpenPaywall)
+                    }
                 }
             }
         }
@@ -148,7 +159,7 @@ fun LogScreen(
 
 /** History · Progress switch: a track with the picked page raised and underlined in lime. */
 @Composable
-private fun PageTabs(selected: LogPage, onSelect: (LogPage) -> Unit, modifier: Modifier = Modifier) {
+private fun PageTabs(selected: LogPage, isPro: Boolean, onSelect: (LogPage) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
@@ -171,7 +182,10 @@ private fun PageTabs(selected: LogPage, onSelect: (LogPage) -> Unit, modifier: M
                     .selectable(selected = on, role = Role.Tab, onClick = { onSelect(p) }),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(p.label), style = RespiroType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = text)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(p.label), style = RespiroType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = text, maxLines = 1)
+                    if (p.pro && !isPro) ProBadge(subtle = true)
+                }
                 if (on) {
                     Box(
                         Modifier

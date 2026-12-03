@@ -59,6 +59,7 @@ import com.happy.codes.respiro.data.log.LogRepository
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LogEntry
 import com.happy.codes.respiro.domain.OneRepMax
+import com.happy.codes.respiro.domain.RpeTable
 import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.domain.Weights
 import com.happy.codes.respiro.ui.Format
@@ -103,6 +104,7 @@ private val RPE_HALVES = (12..20).toList() // 6, 6.5 … 10
 fun LogEntrySheet(
     draft: LogDraft,
     step: Long,
+    isPro: Boolean,
     log: LogRepository,
     onSave: (NewSets) -> Unit,
     onUpdate: (LogEntry) -> Unit,
@@ -123,6 +125,8 @@ fun LogEntrySheet(
     val parsed = Weights.parse(weight)?.takeIf { it > 0 }
     val weightError = tried && parsed == null
     val e1rm = parsed?.let { OneRepMax.estimate(Weights.toUnits(it), reps)?.average }
+    // Pro: a second estimate that also uses how hard the set felt (RPE chart, up to 10 reps).
+    val rpeE1rm = if (isPro) parsed?.let { w -> rpe?.let { RpeTable.estimate(Weights.toUnits(w), reps, it / 2.0) } } else null
 
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -196,6 +200,14 @@ fun LogEntrySheet(
                         color = RespiroColors.Accent,
                     )
                     Text(" " + unitLabel(unit), style = RespiroType.CaptionSmall, color = RespiroColors.Muted)
+                }
+                if (rpeE1rm != null) {
+                    Text(
+                        stringResource(R.string.log_rpe_e1rm, formatE1rm(rpeE1rm, locale) + " " + unitLabel(unit)),
+                        style = RespiroType.CaptionSmall,
+                        color = RespiroColors.Muted,
+                        modifier = Modifier.align(Alignment.End),
+                    )
                 }
                 RpeChips(rpe, onSelect = { rpe = if (rpe == it) null else it })
             }

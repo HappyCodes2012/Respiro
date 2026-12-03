@@ -268,6 +268,7 @@ fun RespiroAppUi() {
                                 tab = Tab.PLATES
                             },
                             onOpenOneRm = { tab = Tab.ONE_RM },
+                            onOpenPaywall = { open(Overlay.PAYWALL) },
                             modifier = modifier,
                         )
                     }
@@ -289,6 +290,7 @@ fun RespiroAppUi() {
         LogEntrySheet(
             draft = draft,
             step = logStep,
+            isPro = isPro,
             log = container.log,
             onSave = { new ->
                 logDraft = null

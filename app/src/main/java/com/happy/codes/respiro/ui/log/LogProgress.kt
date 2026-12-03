@@ -85,7 +85,7 @@ private enum class Range(val label: Int, val days: Long?) {
 
 /** Progress page (free): estimated max over time for the picked lift. */
 @Composable
-fun ProgressPage(lift: Lift, entries: List<LogEntry>, unit: WeightUnit, today: Long) {
+fun ProgressPage(lift: Lift, entries: List<LogEntry>, unit: WeightUnit, today: Long, below: @Composable () -> Unit = {}) {
     var range by rememberSaveable { mutableStateOf(Range.M6) }
     val from = range.days?.let { today - it } ?: Long.MIN_VALUE
     val points = remember(entries, unit, from) { LogStats.chart(entries, unit, from) }
@@ -97,6 +97,7 @@ fun ProgressPage(lift: Lift, entries: List<LogEntry>, unit: WeightUnit, today: L
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(start = 24.dp, end = 24.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         RespiroCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -139,6 +140,7 @@ fun ProgressPage(lift: Lift, entries: List<LogEntry>, unit: WeightUnit, today: L
                 )
             }
         }
+        below()
     }
 }
 
