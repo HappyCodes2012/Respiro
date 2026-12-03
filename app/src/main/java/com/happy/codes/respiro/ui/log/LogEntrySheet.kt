@@ -34,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -107,7 +106,8 @@ fun LogEntrySheet(
     step: Long,
     isPro: Boolean,
     variations: (Lift) -> List<String>,
-    log: LogRepository,
+    /** The lift's last logged set, for "same as last time". */
+    lastSet: suspend (Lift) -> LogEntry?,
     onSave: (NewSets) -> Unit,
     onUpdate: (LogEntry) -> Unit,
     onDismiss: () -> Unit,
@@ -249,7 +249,7 @@ fun LogEntrySheet(
                     PillButton(
                         onClick = {
                             scope.launch {
-                                val last = log.last(lift) ?: return@launch
+                                val last = lastSet(lift) ?: return@launch
                                 weight = Format.centi(last.weightIn(unit), locale)
                                 reps = last.reps.coerceIn(1, MAX_REPS)
                                 rpe = last.rpeHalves

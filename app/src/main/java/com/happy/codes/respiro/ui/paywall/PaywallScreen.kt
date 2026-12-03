@@ -1,12 +1,13 @@
 package com.happy.codes.respiro.ui.paywall
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.layout
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.runtime.remember
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -37,7 +38,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.components.GhostButton
 import com.happy.codes.respiro.ui.components.Hairline
@@ -64,20 +63,16 @@ import com.happy.codes.respiro.ui.theme.RespiroDimens
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.theme.popIn
 import com.happy.codes.respiro.ui.theme.riseIn
-import kotlinx.coroutines.launch
 
 private val FREE_COL = 56.dp
 private val PRO_COL = 64.dp
 
 @Composable
-fun PaywallScreen(feature: ProFeature? = null, modifier: Modifier = Modifier) {
-    val container = LocalAppContainer.current
-    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
-    val price by container.billing.price.collectAsStateWithLifecycle()
+fun PaywallScreen(feature: ProFeature? = null, modifier: Modifier = Modifier, viewModel: PaywallViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isPro = state.isPro
+    val price = state.price
     val activity = LocalActivity.current
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(Unit) { container.billing.refresh() }
 
     BoxWithConstraints(modifier) {
         val pagePadding = PaddingValues(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 24.dp)
@@ -138,7 +133,7 @@ fun PaywallScreen(feature: ProFeature? = null, modifier: Modifier = Modifier) {
                     }
                 } else {
                     PillButton(
-                        onClick = { activity?.let(container.billing::launchPurchase) },
+                        onClick = { activity?.let(viewModel::buy) },
                         containerColor = RespiroColors.Accent,
                         contentColor = RespiroColors.Ground,
                         shape = RoundedCornerShape(28.dp),
@@ -155,7 +150,7 @@ fun PaywallScreen(feature: ProFeature? = null, modifier: Modifier = Modifier) {
                     Text(stringResource(R.string.paywall_one_time), style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)
                     GhostButton(
                         text = stringResource(R.string.settings_restore),
-                        onClick = { scope.launch { container.billing.refresh(userInitiated = true) } },
+                        onClick = viewModel::restore,
                         style = RespiroType.TextButton.copy(letterSpacing = 0.08.em),
                     )
                 }

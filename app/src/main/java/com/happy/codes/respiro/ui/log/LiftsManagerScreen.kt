@@ -22,8 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,8 +40,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.domain.MAX_VARIATION_NAME
 import com.happy.codes.respiro.domain.Lift
@@ -51,16 +49,12 @@ import com.happy.codes.respiro.ui.components.RespiroCard
 import com.happy.codes.respiro.ui.components.caps
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroType
-import kotlinx.coroutines.launch
 
 /** Custom lifts (Pro): variations under squat, bench and deadlift, with how many sets each has. */
 @Composable
-fun LiftsManagerScreen(modifier: Modifier = Modifier) {
-    val container = LocalAppContainer.current
-    val loaded by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
-    val settings = loaded ?: return
-    val logged by container.log.all.collectAsStateWithLifecycle(initialValue = emptyList())
-    val counts = remember(logged) { logged.groupingBy { it.lift to it.variation }.eachCount() }
+fun LiftsManagerScreen(modifier: Modifier = Modifier, viewModel: LiftsViewModel = hiltViewModel()) {
+    val loaded by viewModel.uiState.collectAsStateWithLifecycle()
+    val state = loaded ?: return
 
     Column(
         modifier = modifier
@@ -71,15 +65,25 @@ fun LiftsManagerScreen(modifier: Modifier = Modifier) {
     ) {
         Text(stringResource(R.string.lifts_note), style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)
         Lift.entries.forEach { lift ->
-            LiftCard(lift, settings.customLifts[lift].orEmpty(), counts)
+            LiftCard(
+                lift,
+                state.variations[lift].orEmpty(),
+                state.counts,
+                onAdd = { name -> viewModel.add(lift, name) },
+                onRemove = { name -> viewModel.remove(lift, name) },
+            )
         }
     }
 }
 
 @Composable
-private fun LiftCard(lift: Lift, variations: List<String>, counts: Map<Pair<Lift, String?>, Int>) {
-    val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
+private fun LiftCard(
+    lift: Lift,
+    variations: List<String>,
+    counts: Map<Pair<Lift, String?>, Int>,
+    onAdd: (String) -> Unit,
+    onRemove: (String) -> Unit,
+) {
     RespiroCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
         Row(Modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -103,12 +107,12 @@ private fun LiftCard(lift: Lift, variations: List<String>, counts: Map<Pair<Lift
                 Text(name, style = RespiroType.Body, modifier = Modifier.weight(1f))
                 val n = counts[lift to name] ?: 0
                 Text(pluralStringResource(R.plurals.log_sets_count, n, n), style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)
-                IconButton(onClick = { scope.launch { container.settings.removeVariation(lift, name) } }, modifier = Modifier.size(44.dp)) {
+                IconButton(onClick = { onRemove(name) }, modifier = Modifier.size(44.dp)) {
                     Icon(painterResource(R.drawable.ic_close), stringResource(R.string.bars_delete_cd, name), tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))
                 }
             }
         }
-        AddVariationRow(lift) { name -> scope.launch { container.settings.addVariation(lift, name) } }
+        AddVariationRow(lift, onAdd)
     }
 }
 

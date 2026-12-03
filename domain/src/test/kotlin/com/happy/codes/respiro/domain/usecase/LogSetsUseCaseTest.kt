@@ -5,6 +5,7 @@ import com.happy.codes.respiro.domain.NewSets
 import com.happy.codes.respiro.domain.OneRepMax
 import com.happy.codes.respiro.domain.WeightUnit
 import com.happy.codes.respiro.domain.Weights
+import com.happy.codes.respiro.domain.testing.FakeLogRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -13,21 +13,18 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.happy.codes.respiro.BuildConfig
-import com.happy.codes.respiro.LocalAppContainer
 
-/** Anchored adaptive banner. Renders nothing for Pro users or before ad consent. */
+/**
+ * Anchored adaptive banner. Callers show it only to Free users after ad consent
+ * (see AppUiState.showBanner); no ad is requested otherwise.
+ */
 @Composable
 fun GatedBanner(modifier: Modifier = Modifier) {
     if (LocalInspectionMode.current) return
-    val container = LocalAppContainer.current
-    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
-    val canRequestAds by container.ads.canRequestAds.collectAsStateWithLifecycle()
-    if (isPro || !canRequestAds) return
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val widthDp = maxWidth.value.toInt()

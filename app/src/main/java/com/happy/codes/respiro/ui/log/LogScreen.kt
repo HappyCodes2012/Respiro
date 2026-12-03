@@ -59,11 +59,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.paywall.ProFeature
-import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LiftSummary
 import com.happy.codes.respiro.domain.LogEntry
@@ -109,11 +108,13 @@ fun LogScreen(
     onOpenOneRm: () -> Unit,
     onOpenPaywall: (ProFeature?) -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: LogViewModel = hiltViewModel(),
 ) {
-    val container = LocalAppContainer.current
-    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
-    val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
-    val entries by remember(lift) { container.log.lift(lift) }.collectAsStateWithLifecycle(initialValue = null)
+    LaunchedEffect(lift) { viewModel.show(lift) }
+    val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val isPro = ui.isPro
+    val settings = ui.settings
+    val entries = ui.entries
     var chosen by rememberSaveable { mutableStateOf(LogPage.HISTORY) }
     val page = if (chosen.pro && !isPro) LogPage.HISTORY else chosen
     val unit = settings.unit
@@ -131,10 +132,10 @@ fun LogScreen(
             ) { p ->
                 when {
                     list.isEmpty() -> EmptyLog(lift, onLogSet = { onLogSet(lift) }, onOpenOneRm = onOpenOneRm)
-                    p == LogPage.MEET && isPro -> MeetPage(lift, settings)
-                    p == LogPage.HISTORY -> History(list, unit, container.log.today(), pr?.takeIf { it.lift == lift }, onPrShown, onEdit, onDelete, onLoadInPlates)
-                    else -> ProgressPage(lift, list, unit, container.log.today()) {
-                        if (isPro) ScoresCard(settings) else LockedProCards(onOpenPaywall)
+                    p == LogPage.MEET && isPro -> MeetPage(lift, settings, ui.maxesKg, viewModel::setFederation, viewModel::setMeetAttempts)
+                    p == LogPage.HISTORY -> History(list, unit, ui.today, pr?.takeIf { it.lift == lift }, onPrShown, onEdit, onDelete, onLoadInPlates)
+                    else -> ProgressPage(lift, list, unit, ui.today) {
+                        if (isPro) ScoresCard(settings, ui.maxesKg, viewModel::setBodyweightKg, viewModel::setSex) else LockedProCards(ui.maxesKg, onOpenPaywall)
                     }
                 }
             }

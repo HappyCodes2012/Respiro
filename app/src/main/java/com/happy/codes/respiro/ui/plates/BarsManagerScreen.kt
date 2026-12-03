@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,8 +41,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.domain.Defaults
 import com.happy.codes.respiro.domain.SavedBar
@@ -59,14 +58,11 @@ import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.unitLabel
-import kotlinx.coroutines.launch
 
 /** Saved bars (Pro): pick the bar in use, delete bars, add your own. */
 @Composable
-fun BarsManagerScreen(modifier: Modifier = Modifier) {
-    val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
-    val loaded by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+fun BarsManagerScreen(modifier: Modifier = Modifier, viewModel: BarsViewModel = hiltViewModel()) {
+    val loaded by viewModel.settings.collectAsStateWithLifecycle()
     val settings = loaded ?: return
     val locale = currentLocale()
     val bars = settings.savedBars
@@ -92,7 +88,7 @@ fun BarsManagerScreen(modifier: Modifier = Modifier) {
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = 64.dp)
-                        .clickable(role = Role.Button) { scope.launch { container.settings.setBarWeight(bar.weight) } }
+                        .clickable(role = Role.Button) { viewModel.use(bar) }
                         .semantics(mergeDescendants = true) {},
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -106,7 +102,7 @@ fun BarsManagerScreen(modifier: Modifier = Modifier) {
                         Text(" " + unitLabel(settings.unit), style = RespiroType.Caption, color = RespiroColors.Muted, modifier = Modifier.padding(bottom = 2.dp))
                     }
                     IconButton(
-                        onClick = { scope.launch { container.settings.setSavedBars(bars.filterIndexed { j, _ -> j != i }) } },
+                        onClick = { viewModel.setBars(bars.filterIndexed { j, _ -> j != i }) },
                         enabled = bars.size > 1,
                         modifier = Modifier.size(48.dp),
                     ) {
@@ -160,7 +156,7 @@ fun BarsManagerScreen(modifier: Modifier = Modifier) {
                 if (parsed == null) return@PillButton
                 // Free-text names never start with the built-in marker, so they are shown as typed.
                 val clean = name.trim().removePrefix(SavedBar.BUILT_IN)
-                scope.launch { container.settings.setSavedBars(bars + SavedBar(clean, parsed)) }
+                viewModel.setBars(bars + SavedBar(clean, parsed))
                 name = ""
                 weight = ""
             },

@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,9 +59,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.BuildConfig
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.domain.Defaults
@@ -90,7 +89,6 @@ import com.happy.codes.respiro.ui.theme.RespiroMotion
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.unitLabel
 import com.happy.codes.respiro.ui.weightText
-import kotlinx.coroutines.launch
 
 private const val MAX_PAIRS = 20
 
@@ -101,14 +99,14 @@ fun SettingsScreen(
     onOpenScheme: () -> Unit,
     onOpenLifts: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = hiltViewModel(),
 ) {
-    val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
-    val loaded by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
-    val settings = loaded ?: return
-    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
-    val debugPro by container.billing.debugPro.collectAsStateWithLifecycle()
-    val privacyRequired by container.ads.privacyOptionsRequired.collectAsStateWithLifecycle()
+    val loaded by viewModel.uiState.collectAsStateWithLifecycle()
+    val ui = loaded ?: return
+    val settings = ui.settings
+    val isPro = ui.isPro
+    val debugPro = ui.debugPro
+    val privacyRequired = ui.privacyOptionsRequired
     val activity = LocalActivity.current
     val context = LocalContext.current
 
@@ -125,7 +123,7 @@ fun SettingsScreen(
                     SegmentedToggle(
                         options = WeightUnit.entries.map { it to unitLabel(it) },
                         selected = settings.unit,
-                        onSelect = { scope.launch { container.settings.setUnit(it) } },
+                        onSelect = viewModel::setUnit,
                     )
                 }
                 Text(
@@ -135,14 +133,14 @@ fun SettingsScreen(
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
                 Hairline()
-                BarWeightRow(settings) { centi -> scope.launch { container.settings.setBarWeight(centi) } }
+                BarWeightRow(settings, viewModel::setBarWeight)
             }
         }
 
         Group(stringResource(R.string.settings_timer)) {
             RespiroCard(Modifier.fillMaxWidth()) {
                 SwitchRow(stringResource(R.string.settings_keep_screen_on), settings.keepScreenOn) {
-                    scope.launch { container.settings.setKeepScreenOn(it) }
+                    viewModel.setKeepScreenOn(it)
                 }
                 Hairline()
                 LinkRow(stringResource(R.string.settings_alert_sound), R.drawable.ic_open_external) {
@@ -159,7 +157,7 @@ fun SettingsScreen(
             Crossfade(isPro, animationSpec = RespiroMotion.eased(), label = "presets") { pro ->
                 if (pro) {
                     RespiroCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        PresetsEditor(settings.customPresetsSec) { scope.launch { container.settings.setPresets(it) } }
+                        PresetsEditor(settings.customPresetsSec, viewModel::setPresets)
                     }
                 } else {
                     LockedCard({ onOpenPaywall(ProFeature.PRESETS) }) { PresetsPreview() }
@@ -173,8 +171,8 @@ fun SettingsScreen(
                     RespiroCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
                         PlatesEditor(
                             settings = settings,
-                            onChange = { scope.launch { container.settings.setPlates(it) } },
-                            onReset = { scope.launch { container.settings.resetPlates() } },
+                            onChange = viewModel::setPlates,
+                            onReset = viewModel::resetPlates,
                         )
                     }
                 } else {
@@ -189,14 +187,14 @@ fun SettingsScreen(
                     label = stringResource(R.string.settings_collars),
                     note = stringResource(R.string.settings_collars_note, weightText(Defaults.collarPair(settings.unit) / 2, settings.unit)),
                     checked = settings.collars,
-                ) { scope.launch { container.settings.setCollars(it) } }
+                ) { viewModel.setCollars(it) }
                 Hairline()
                 if (isPro) {
                     DetailSwitchRow(
                         label = stringResource(R.string.settings_comp_colors),
                         note = stringResource(R.string.settings_comp_colors_note),
                         checked = settings.competitionColors,
-                    ) { scope.launch { container.settings.setCompetitionColors(it) } }
+                    ) { viewModel.setCompetitionColors(it) }
                 } else {
                     DetailLinkRow(stringResource(R.string.settings_comp_colors), stringResource(R.string.settings_comp_colors_note), pro = true, onClick = { onOpenPaywall(ProFeature.COMP_COLORS) })
                 }
@@ -223,7 +221,7 @@ fun SettingsScreen(
                     label = stringResource(R.string.settings_offer_log),
                     note = stringResource(R.string.settings_offer_log_note),
                     checked = settings.offerLogAfterRest,
-                ) { scope.launch { container.settings.setOfferLogAfterRest(it) } }
+                ) { viewModel.setOfferLogAfterRest(it) }
                 Hairline()
                 DetailLinkRow(
                     stringResource(R.string.settings_custom_lifts),
@@ -237,7 +235,7 @@ fun SettingsScreen(
                     stringResource(R.string.settings_export_note),
                     pro = !isPro,
                     onClick = if (isPro) {
-                        { scope.launch { container.logExporter.share() }; Unit }
+                        viewModel::exportLog
                     } else {
                         { onOpenPaywall(ProFeature.LIFTS_CSV) }
                     },
@@ -271,15 +269,15 @@ fun SettingsScreen(
             }
             RespiroCard(Modifier.fillMaxWidth()) {
                 PlainRow(stringResource(R.string.settings_restore)) {
-                    scope.launch { container.billing.refresh(userInitiated = true) }
+                    viewModel.restorePurchases()
                 }
                 if (privacyRequired && activity != null) {
                     Hairline()
-                    PlainRow(stringResource(R.string.settings_privacy)) { container.ads.showPrivacyOptions(activity) }
+                    PlainRow(stringResource(R.string.settings_privacy)) { viewModel.showPrivacyOptions(activity) }
                 }
                 if (BuildConfig.DEBUG) {
                     Hairline()
-                    SwitchRow(stringResource(R.string.settings_debug_pro), debugPro) { container.billing.setDebugPro(it) }
+                    SwitchRow(stringResource(R.string.settings_debug_pro), debugPro) { viewModel.setDebugPro(it) }
                 }
             }
         }

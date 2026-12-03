@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.respiro.jvm.library)
+    `java-test-fixtures`
 }
 
 dependencies {

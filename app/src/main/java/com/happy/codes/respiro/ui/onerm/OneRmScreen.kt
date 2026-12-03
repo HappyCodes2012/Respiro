@@ -1,9 +1,11 @@
 package com.happy.codes.respiro.ui.onerm
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.happy.codes.respiro.ui.components.PillButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -28,7 +30,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,9 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
-import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.OneRepMax
 import com.happy.codes.respiro.domain.OneRmEstimate
 import com.happy.codes.respiro.domain.OneRmFormula
@@ -69,10 +68,8 @@ private const val GRID_COLUMNS = 4
 
 /** [onLogSet] receives the weight (centi-units of the current unit) and reps typed here. */
 @Composable
-fun OneRmScreen(onLogSet: (Long, Int) -> Unit, modifier: Modifier = Modifier) {
-    val container = LocalAppContainer.current
-    val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
-    val unit = settings.unit
+fun OneRmScreen(onLogSet: (Long, Int) -> Unit, modifier: Modifier = Modifier, viewModel: OneRmViewModel = hiltViewModel()) {
+    val unit by viewModel.unit.collectAsStateWithLifecycle()
     val locale = currentLocale()
 
     var weightInput by rememberSaveable { mutableStateOf("") }

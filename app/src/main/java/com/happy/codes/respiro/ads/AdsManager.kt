@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import com.google.android.gms.ads.MobileAds
 import com.happy.codes.respiro.di.ApplicationScope
+import com.happy.codes.respiro.ui.platform.AdsConsent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
@@ -26,17 +27,17 @@ import javax.inject.Singleton
 class AdsManager @Inject constructor(
     @ApplicationContext private val context: Context,
     @ApplicationScope private val scope: CoroutineScope,
-) {
+) : AdsConsent {
 
     private val initialized = AtomicBoolean(false)
 
     private val _canRequestAds = MutableStateFlow(false)
-    val canRequestAds: StateFlow<Boolean> = _canRequestAds.asStateFlow()
+    override val canRequestAds: StateFlow<Boolean> = _canRequestAds.asStateFlow()
 
     private val _privacyOptionsRequired = MutableStateFlow(false)
-    val privacyOptionsRequired: StateFlow<Boolean> = _privacyOptionsRequired.asStateFlow()
+    override val privacyOptionsRequired: StateFlow<Boolean> = _privacyOptionsRequired.asStateFlow()
 
-    fun gatherConsent(activity: Activity) {
+    override fun gatherConsent(activity: Activity) {
         val info = UserMessagingPlatform.getConsentInformation(activity)
         info.requestConsentInfoUpdate(
             activity,
@@ -50,7 +51,7 @@ class AdsManager @Inject constructor(
         if (info.canRequestAds()) initialize()
     }
 
-    fun showPrivacyOptions(activity: Activity) {
+    override fun showPrivacyOptions(activity: Activity) {
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { }
     }
 

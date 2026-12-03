@@ -7,8 +7,6 @@ import com.happy.codes.respiro.domain.SessionSet
 import com.happy.codes.respiro.domain.TimerState
 import com.happy.codes.respiro.domain.WarmupScheme
 import com.happy.codes.respiro.domain.WarmupStep
-import com.happy.codes.respiro.domain.WeightUnit
-import com.happy.codes.respiro.domain.Weights
 import java.net.URLDecoder
 import java.net.URLEncoder
 

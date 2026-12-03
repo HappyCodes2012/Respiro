@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,7 +35,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.domain.WarmupGenerator
 import com.happy.codes.respiro.domain.WarmupSet
@@ -52,13 +50,16 @@ import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.unitLabel
 import com.happy.codes.respiro.ui.weightText
-import kotlinx.coroutines.launch
 
 @Composable
-fun WarmupMode(ctx: PlatesContext, onBar: () -> Unit, onEditScheme: () -> Unit, modifier: Modifier = Modifier) {
+fun WarmupMode(
+    ctx: PlatesContext,
+    onBar: () -> Unit,
+    onUseCustomScheme: (Boolean) -> Unit,
+    onEditScheme: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val locale = currentLocale()
-    val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
     var input by rememberSaveable { mutableStateOf("") }
     val work = Weights.parse(input)
     val invalid = input.isNotBlank() && work == null
@@ -89,8 +90,8 @@ fun WarmupMode(ctx: PlatesContext, onBar: () -> Unit, onEditScheme: () -> Unit, 
             SchemePicker(
                 ctx = ctx,
                 currentName = if (scheme.name.isBlank()) stringResource(R.string.warmup_standard) else scheme.name,
-                onPickStandard = { scope.launch { container.settings.setUseCustomWarmup(false) } },
-                onPickCustom = { scope.launch { container.settings.setUseCustomWarmup(true) } },
+                onPickStandard = { onUseCustomScheme(false) },
+                onPickCustom = { onUseCustomScheme(true) },
                 onNew = onEditScheme,
                 modifier = Modifier.weight(1f),
             )

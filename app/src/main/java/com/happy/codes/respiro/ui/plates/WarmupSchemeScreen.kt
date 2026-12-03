@@ -28,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,8 +43,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.domain.WarmupGenerator
 import com.happy.codes.respiro.domain.WarmupScheme
@@ -62,7 +61,6 @@ import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.weightText
-import kotlinx.coroutines.launch
 
 /** Editable step: percent text is ignored for the bar-only first step. */
 private class EditStep(val barOnly: Boolean, percent: String, reps: String) {
@@ -81,10 +79,8 @@ private fun WarmupScheme.toEdit(): List<EditStep> = steps.map { EditStep(it.barO
 
 /** Warm-up scheme editor (Pro): name, steps as % of work weight and reps, and a live preview. */
 @Composable
-fun WarmupSchemeScreen(onSaved: () -> Unit, modifier: Modifier = Modifier) {
-    val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
-    val loaded by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+fun WarmupSchemeScreen(onSaved: () -> Unit, modifier: Modifier = Modifier, viewModel: WarmupSchemeViewModel = hiltViewModel()) {
+    val loaded by viewModel.settings.collectAsStateWithLifecycle()
     val settings = loaded ?: return
     val locale = currentLocale()
     val start = settings.customWarmup ?: WarmupScheme.STANDARD
@@ -182,10 +178,7 @@ fun WarmupSchemeScreen(onSaved: () -> Unit, modifier: Modifier = Modifier) {
             PillButton(
                 onClick = {
                     val scheme = WarmupScheme(name.trim(), parsed.filterNotNull())
-                    scope.launch {
-                        container.settings.setCustomWarmup(scheme)
-                        onSaved()
-                    }
+                    viewModel.save(scheme, onSaved)
                 },
                 enabled = valid,
                 containerColor = RespiroColors.Accent,

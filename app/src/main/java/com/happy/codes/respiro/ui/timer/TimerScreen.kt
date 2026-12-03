@@ -3,6 +3,7 @@ package com.happy.codes.respiro.ui.timer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.log.liftLabel
 import com.happy.codes.respiro.domain.WeightUnit
@@ -69,9 +70,7 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
-import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.RestTimer
 import com.happy.codes.respiro.domain.TimerState
 import com.happy.codes.respiro.ui.Format
@@ -165,13 +164,11 @@ private fun lookFor(state: TimerState): TimerLook = when (state) {
 }
 
 @Composable
-fun TimerScreen(onLogAfterRest: (LogEntry?) -> Unit, modifier: Modifier = Modifier) {
-    val container = LocalAppContainer.current
-    val controller = container.timerController
-    val state by controller.state.collectAsStateWithLifecycle()
-    val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
-    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
-    val lastSet by container.log.latest.collectAsStateWithLifecycle(initialValue = null)
+fun TimerScreen(onLogAfterRest: (LogEntry?) -> Unit, modifier: Modifier = Modifier, viewModel: TimerViewModel = hiltViewModel()) {
+    val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val state = ui.timer
+    val settings = ui.settings
+    val lastSet = ui.lastSet
 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state) {
@@ -179,7 +176,7 @@ fun TimerScreen(onLogAfterRest: (LogEntry?) -> Unit, modifier: Modifier = Modifi
         while (state is TimerState.Running) {
             delay(TICK_MS)
             now = System.currentTimeMillis()
-            controller.tick()
+            viewModel.tick()
         }
     }
 
@@ -208,12 +205,12 @@ fun TimerScreen(onLogAfterRest: (LogEntry?) -> Unit, modifier: Modifier = Modifi
         )
 
         QuickStart(
-            presetsSec = settings.presetsSec(isPro),
+            presetsSec = ui.presetsSec,
             selectedMs = state.durationMs,
             look = look,
             onPick = { ms ->
                 requestNotifications()
-                controller.start(ms)
+                viewModel.start(ms)
             },
         )
 
@@ -227,17 +224,17 @@ fun TimerScreen(onLogAfterRest: (LogEntry?) -> Unit, modifier: Modifier = Modifi
                 description = stringResource(R.string.timer_minus_15_cd),
                 enabled = !finished,
                 look = look,
-                onClick = { controller.adjust(-STEP_MS) },
+                onClick = { viewModel.adjust(-STEP_MS) },
             )
             PillButton(
                 onClick = {
                     when (state) {
                         is TimerState.Idle, is TimerState.Finished -> {
                             requestNotifications()
-                            controller.start()
+                            viewModel.start()
                         }
-                        is TimerState.Running -> controller.pause()
-                        is TimerState.Paused -> controller.resume()
+                        is TimerState.Running -> viewModel.pause()
+                        is TimerState.Paused -> viewModel.resume()
                     }
                 },
                 containerColor = look.main,
@@ -265,7 +262,7 @@ fun TimerScreen(onLogAfterRest: (LogEntry?) -> Unit, modifier: Modifier = Modifi
                 description = stringResource(R.string.timer_plus_15_cd),
                 enabled = !finished,
                 look = look,
-                onClick = { controller.adjust(STEP_MS) },
+                onClick = { viewModel.adjust(STEP_MS) },
             )
         }
 
@@ -276,7 +273,7 @@ fun TimerScreen(onLogAfterRest: (LogEntry?) -> Unit, modifier: Modifier = Modifi
 
         GhostButton(
             text = stringResource(R.string.timer_reset),
-            onClick = controller::reset,
+            onClick = viewModel::reset,
             icon = R.drawable.ic_restart,
             enabled = state !is TimerState.Idle,
             color = look.reset,

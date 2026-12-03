@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,7 +43,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.domain.Defaults
 import com.happy.codes.respiro.domain.LoadPlanner
@@ -63,19 +61,21 @@ import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.unitLabel
 import com.happy.codes.respiro.ui.weightText
-import kotlinx.coroutines.launch
 
-/** Session plan (Pro): the sets in order, and what to add or take off between each. */
+/** Session plan (Pro): the sets in order, and what to add or take off between each. [onSave] stores sets and the current index. */
 @Composable
-fun SessionMode(ctx: PlatesContext, modifier: Modifier = Modifier) {
-    val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
+fun SessionMode(
+    ctx: PlatesContext,
+    onSave: (List<SessionSet>, Int) -> Unit,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val sets = ctx.settings.session
     val current = ctx.settings.sessionIndex.coerceIn(0, (sets.size - 1).coerceAtLeast(0))
     val plan = remember(sets, ctx.bar, ctx.inventory) { LoadPlanner.plan(sets, ctx.bar, ctx.inventory) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var adding by rememberSaveable { mutableStateOf(false) }
-    fun save(next: List<SessionSet>, index: Int = current) = scope.launch { container.settings.setSession(next, index) }
+    fun save(next: List<SessionSet>, index: Int = current) = onSave(next, index)
 
     Column(
         modifier = modifier
@@ -109,7 +109,7 @@ fun SessionMode(ctx: PlatesContext, modifier: Modifier = Modifier) {
                         },
                         ctx = ctx,
                         editing = editing,
-                        onSelect = { scope.launch { container.settings.setSessionIndex(i) } },
+                        onSelect = { onSelect(i) },
                         onRemove = {
                             val next = sets.filterIndexed { j, _ -> j != i }
                             save(next, if (i < current) current - 1 else current)

@@ -1,7 +1,7 @@
 package com.happy.codes.respiro.ui.plates
 
 import androidx.compose.runtime.mutableIntStateOf
-import com.happy.codes.respiro.domain.LogStats
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.happy.codes.respiro.domain.Lift
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -33,7 +33,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,7 +45,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.domain.Defaults
@@ -68,7 +66,6 @@ import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.theme.rememberReduceMotion
 import com.happy.codes.respiro.ui.unitLabel
 import com.happy.codes.respiro.ui.weightText
-import kotlinx.coroutines.launch
 
 /** Everything the Plates modes share, resolved once per composition. */
 class PlatesContext(
@@ -98,11 +95,11 @@ fun PlatesScreen(
     onLogSet: (Lift) -> Unit,
     onOpenOneRm: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: PlatesViewModel = hiltViewModel(),
 ) {
-    val container = LocalAppContainer.current
-    val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
-    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
+    val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val settings = ui.settings
+    val isPro = ui.isPro
     val ctx = PlatesContext(
         settings = settings,
         isPro = isPro,
@@ -147,14 +144,21 @@ fun PlatesScreen(
                     incoming = loadRequest,
                     onIncomingHandled = onLoadHandled,
                     onBar = { barSheet = true },
-                    onCollars = { on -> scope.launch { container.settings.setCollars(on) } },
+                    maxes = ui.maxes,
+                    onCollars = viewModel::setCollars,
                     onLogSet = onLogSet,
                     onOpenOneRm = onOpenOneRm,
                     modifier = page,
                 )
-                PlatesMode.WARMUP -> WarmupMode(ctx, onBar = { barSheet = true }, onEditScheme = if (isPro) onOpenScheme else { { onOpenPaywall(ProFeature.WARMUP) } }, modifier = page)
+                PlatesMode.WARMUP -> WarmupMode(
+                    ctx,
+                    onBar = { barSheet = true },
+                    onUseCustomScheme = viewModel::useCustomWarmup,
+                    onEditScheme = if (isPro) onOpenScheme else { { onOpenPaywall(ProFeature.WARMUP) } },
+                    modifier = page,
+                )
                 PlatesMode.TRAY -> TrayMode(ctx, modifier = page)
-                PlatesMode.SESSION -> SessionMode(ctx, modifier = page)
+                PlatesMode.SESSION -> SessionMode(ctx, onSave = viewModel::setSession, onSelect = viewModel::selectSessionSet, modifier = page)
             }
         }
     }
@@ -167,7 +171,7 @@ fun PlatesScreen(
             isPro = isPro,
             onPick = { bar ->
                 barSheet = false
-                scope.launch { container.settings.setBarWeight(bar.weight) }
+                viewModel.setBarWeight(bar.weight)
             },
             onManage = {
                 barSheet = false
@@ -187,6 +191,7 @@ private fun CalculatorMode(
     ctx: PlatesContext,
     incoming: Long?,
     onIncomingHandled: () -> Unit,
+    maxes: Map<Lift, Double>,
     onBar: () -> Unit,
     onCollars: (Boolean) -> Unit,
     onLogSet: (Lift) -> Unit,
@@ -194,14 +199,11 @@ private fun CalculatorMode(
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
-    val container = LocalAppContainer.current
     var input by rememberSaveable { mutableStateOf("") }
     // Load by % of max: reads the best e1RM per lift from the Log.
     var percentMode by rememberSaveable { mutableStateOf(false) }
     var percentLift by rememberSaveable { mutableStateOf(Lift.SQUAT) }
     var percent by rememberSaveable { mutableIntStateOf(85) }
-    val logged by container.log.all.collectAsStateWithLifecycle(initialValue = emptyList())
-    val maxes = remember(logged, ctx.unit) { LogStats.bestByLift(logged, ctx.unit) }
     val max = maxes[percentLift]
     LaunchedEffect(incoming) {
         if (incoming != null) {

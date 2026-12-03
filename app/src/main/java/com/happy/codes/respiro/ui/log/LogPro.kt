@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,15 +43,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.domain.UserSettings
 import com.happy.codes.respiro.domain.AttemptPlanner
 import com.happy.codes.respiro.domain.Federation
 import com.happy.codes.respiro.domain.Lift
-import com.happy.codes.respiro.domain.LogStats
 import com.happy.codes.respiro.domain.PlateCalculator
 import com.happy.codes.respiro.domain.PlateResult
 import com.happy.codes.respiro.domain.Sex
@@ -71,24 +67,20 @@ import com.happy.codes.respiro.ui.currentLocale
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroType
 import com.happy.codes.respiro.ui.unitLabel
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** Best e1RM per lift in kilograms, whatever unit the sets were logged in: scores and meets are kg. */
+/**
+ * Estimated total and DOTS / IPF GL / Wilks (Pro). Bodyweight and sex are asked for here, once.
+ * [maxes] is the best e1RM per lift in kg, whatever unit the sets were logged in.
+ */
 @Composable
-private fun maxesKg(): Map<Lift, Double> {
-    val container = LocalAppContainer.current
-    val all by container.log.all.collectAsStateWithLifecycle(initialValue = emptyList())
-    return remember(all) { LogStats.bestByLift(all, WeightUnit.KG) }
-}
-
-/** Estimated total and DOTS / IPF GL / Wilks (Pro). Bodyweight and sex are asked for here, once. */
-@Composable
-fun ScoresCard(settings: UserSettings) {
-    val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
+fun ScoresCard(
+    settings: UserSettings,
+    maxes: Map<Lift, Double>,
+    onBodyweightKg: (Long) -> Unit,
+    onSex: (Sex) -> Unit,
+) {
     val locale = currentLocale()
-    val maxes = maxesKg()
     val unit = settings.unit
     var bwText by rememberSaveable(unit) {
         mutableStateOf(settings.bodyweightKg?.let { Format.centi(Weights.convert(it, WeightUnit.KG, unit), locale) } ?: "")
@@ -112,7 +104,7 @@ fun ScoresCard(settings: UserSettings) {
                     onValueChange = { text ->
                         bwText = text.take(6)
                         Weights.parse(bwText)?.takeIf { it > 0 }?.let { centi ->
-                            scope.launch { container.settings.setBodyweightKg(Weights.convert(centi, unit, WeightUnit.KG)) }
+                            onBodyweightKg(Weights.convert(centi, unit, WeightUnit.KG))
                         }
                     },
                     style = RespiroType.NumeralSmall.copy(fontSize = 24.sp),
@@ -127,7 +119,7 @@ fun ScoresCard(settings: UserSettings) {
             SegmentedToggle(
                 options = listOf(Sex.MALE to stringResource(R.string.scores_male), Sex.FEMALE to stringResource(R.string.scores_female)),
                 selected = settings.sex ?: Sex.MALE,
-                onSelect = { scope.launch { container.settings.setSex(it) } },
+                onSelect = onSex,
             )
         }
 
@@ -177,9 +169,8 @@ private fun ScoreTile(label: String, value: Double?, modifier: Modifier = Modifi
 
 /** What Free sees in place of the scores and the meet planner: a dimmed preview and a way in. */
 @Composable
-fun LockedProCards(onOpenPaywall: (ProFeature?) -> Unit) {
+fun LockedProCards(maxes: Map<Lift, Double>, onOpenPaywall: (ProFeature?) -> Unit) {
     val locale = currentLocale()
-    val maxes = maxesKg()
     val total = listOf(Lift.SQUAT, Lift.BENCH, Lift.DEADLIFT).mapNotNull { maxes[it] }.takeIf { it.size == 3 }?.sum()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         RespiroCard(
@@ -227,11 +218,14 @@ fun LockedProCards(onOpenPaywall: (ProFeature?) -> Unit) {
 
 /** Meet attempt planner (Pro): three attempts per lift from the best e1RM, with the meet's plates. */
 @Composable
-fun MeetPage(lift: Lift, settings: UserSettings) {
-    val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
+fun MeetPage(
+    lift: Lift,
+    settings: UserSettings,
+    maxes: Map<Lift, Double>,
+    onFederation: (Federation) -> Unit,
+    onAttempts: (Lift, List<Long>) -> Unit,
+) {
     val locale = currentLocale()
-    val maxes = maxesKg()
     val federation = settings.federation
     val inc = Weights.fromUnits(federation.incrementKg)
 
@@ -247,7 +241,7 @@ fun MeetPage(lift: Lift, settings: UserSettings) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FederationChip(federation) { scope.launch { container.settings.setFederation(it) } }
+            FederationChip(federation, onFederation)
             Text(stringResource(R.string.meet_equipment), style = RespiroType.CaptionSmall, color = RespiroColors.Muted, modifier = Modifier.weight(1f))
         }
         val attempts = attemptsFor(lift)
@@ -267,7 +261,7 @@ fun MeetPage(lift: Lift, settings: UserSettings) {
                     step = inc,
                     onChange = { next ->
                         val updated = attempts.toMutableList().also { it[i] = next.coerceAtLeast(inc) }
-                        scope.launch { container.settings.setMeetAttempts(lift, updated) }
+                        onAttempts(lift, updated)
                     },
                 )
             }

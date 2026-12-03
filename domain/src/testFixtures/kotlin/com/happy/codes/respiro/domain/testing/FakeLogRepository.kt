@@ -1,4 +1,4 @@
-package com.happy.codes.respiro.domain.usecase
+package com.happy.codes.respiro.domain.testing
 
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LogEntry

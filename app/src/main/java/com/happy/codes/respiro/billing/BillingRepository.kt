@@ -19,6 +19,7 @@ import com.android.billingclient.api.queryPurchasesAsync
 import com.happy.codes.respiro.domain.BillingMessage
 import com.happy.codes.respiro.domain.repository.EntitlementRepository
 import com.happy.codes.respiro.domain.repository.SettingsRepository
+import com.happy.codes.respiro.ui.platform.PurchaseLauncher
 import com.happy.codes.respiro.di.ApplicationScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -43,7 +44,7 @@ class PlayBillingRepository @Inject constructor(
     @ApplicationContext context: Context,
     @ApplicationScope private val scope: CoroutineScope,
     private val settings: SettingsRepository,
-) : EntitlementRepository, PurchasesUpdatedListener {
+) : EntitlementRepository, PurchaseLauncher, PurchasesUpdatedListener {
 
     private val owned = MutableStateFlow(false)
     private val debugOverride = MutableStateFlow(false)
@@ -119,7 +120,7 @@ class PlayBillingRepository @Inject constructor(
         _price.value = productDetails?.oneTimePurchaseOfferDetails?.formattedPrice
     }
 
-    fun launchPurchase(activity: Activity) {
+    override fun launchPurchase(activity: Activity) {
         val details = productDetails
         if (details == null) {
             _message.value = BillingMessage.UNAVAILABLE
