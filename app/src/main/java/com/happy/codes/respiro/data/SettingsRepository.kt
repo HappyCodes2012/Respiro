@@ -1,5 +1,8 @@
 package com.happy.codes.respiro.data
 
+import javax.inject.Inject
+import javax.inject.Singleton
+
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -73,7 +76,8 @@ data class UserSettings(
 const val MAX_VARIATIONS = 12
 const val MAX_VARIATION_NAME = 32
 
-class SettingsRepository(private val store: DataStore<Preferences>) {
+@Singleton
+class SettingsRepository @Inject constructor(private val store: DataStore<Preferences>) {
 
     private object Keys {
         val UNIT = stringPreferencesKey("unit")

@@ -15,8 +15,12 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.happy.codes.respiro.MainActivity
 import com.happy.codes.respiro.R
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class TimerNotifications(private val context: Context) {
+@Singleton
+class TimerNotifications @Inject constructor(@ApplicationContext private val context: Context) {
 
     private val manager = NotificationManagerCompat.from(context)
 

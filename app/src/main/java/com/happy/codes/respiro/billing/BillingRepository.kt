@@ -17,6 +17,8 @@ import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
 import com.happy.codes.respiro.data.SettingsRepository
+import com.happy.codes.respiro.di.ApplicationScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +27,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Singleton
 
 enum class BillingMessage { PENDING, ERROR, UNAVAILABLE, RESTORED_NONE, THANKS }
 
@@ -34,9 +38,10 @@ enum class BillingMessage { PENDING, ERROR, UNAVAILABLE, RESTORED_NONE, THANKS }
  * Purchases are verified on-device only (no backend). [isPro] starts from the last cached
  * value so Pro users never see an ad flash while Play is connecting.
  */
-class BillingRepository(
-    context: Context,
-    private val scope: CoroutineScope,
+@Singleton
+class BillingRepository @Inject constructor(
+    @ApplicationContext context: Context,
+    @ApplicationScope private val scope: CoroutineScope,
     private val settings: SettingsRepository,
 ) : PurchasesUpdatedListener {
 

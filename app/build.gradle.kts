@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.respiro.android.application)
     alias(libs.plugins.respiro.android.room)
+    alias(libs.plugins.respiro.hilt)
 }
 
 // Google's public AdMob test IDs. Real IDs go in ~/.gradle/gradle.properties (never commit them):

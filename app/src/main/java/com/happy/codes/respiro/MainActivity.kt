@@ -11,13 +11,15 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.happy.codes.respiro.ui.RespiroAppUi
 import com.happy.codes.respiro.ui.theme.RespiroTheme
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /** AppCompatActivity (not ComponentActivity) so in-app language switching works below Android 13. */
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    private val container: AppContainer
-        get() = (application as RespiroApplication).container
+    @Inject lateinit var container: AppContainer
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Must run before super.onCreate: shows the ring splash, then switches to Theme.Respiro.

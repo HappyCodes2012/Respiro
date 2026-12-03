@@ -8,7 +8,8 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.happy.codes.respiro.RespiroApplication
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -16,6 +17,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Keeps the app's process alive while a rest is running.
@@ -26,7 +29,12 @@ import kotlinx.coroutines.launch
  * delivered on time; the service also alerts at the end time itself as a second line of defence.
  * Its notification is the same countdown notification the timer always had.
  */
+@AndroidEntryPoint
 class TimerService : Service() {
+
+    @Inject lateinit var notifications: TimerNotifications
+
+    @Inject lateinit var controller: TimerController
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var countdown: Job? = null
@@ -34,20 +42,19 @@ class TimerService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val container = (application as RespiroApplication).container
         val endAt = intent?.getLongExtra(EXTRA_END_AT, 0L) ?: 0L
         if (intent?.action != ACTION_RUN || endAt <= 0L) {
             stopSelf()
             return START_NOT_STICKY
         }
-        val notification = container.timerNotifications.buildRunning(endAt)
+        val notification = notifications.buildRunning(endAt)
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         ServiceCompat.startForeground(this, TimerNotifications.ID_RUNNING, notification, type)
 
         countdown?.cancel()
         countdown = scope.launch {
             delay((endAt - System.currentTimeMillis()).coerceAtLeast(0L))
-            container.timerController.onRestOver()
+            controller.onRestOver()
             stopSelf()
         }
         // If the system kills the service, the alarm still rings; don't restart with a stale end time.
@@ -74,7 +81,11 @@ class TimerService : Service() {
  * Shows that a rest is running: the foreground service when Android allows starting one, the
  * plain countdown notification otherwise (the alarm still rings in that case on most phones).
  */
-class TimerRunningIndicator(private val context: Context, private val notifications: TimerNotifications) {
+@Singleton
+class TimerRunningIndicator @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val notifications: TimerNotifications,
+) {
 
     fun show(endAt: Long) {
         try {

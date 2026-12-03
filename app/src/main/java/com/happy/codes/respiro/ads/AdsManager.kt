@@ -3,6 +3,8 @@ package com.happy.codes.respiro.ads
 import android.app.Activity
 import android.content.Context
 import com.google.android.gms.ads.MobileAds
+import com.happy.codes.respiro.di.ApplicationScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -13,12 +15,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Collects GDPR/US-state consent with Google's UMP SDK, then initializes AdMob.
  * No ad request is made until [canRequestAds] is true.
  */
-class AdsManager(private val context: Context, private val scope: CoroutineScope) {
+@Singleton
+class AdsManager @Inject constructor(
+    @ApplicationContext private val context: Context,
+    @ApplicationScope private val scope: CoroutineScope,
+) {
 
     private val initialized = AtomicBoolean(false)
 

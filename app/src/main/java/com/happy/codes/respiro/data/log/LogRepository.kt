@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /** What the quick-entry sheet hands over: [sets] identical sets of [weight] × [reps]. */
 data class NewSets(
@@ -25,7 +27,8 @@ data class NewSets(
  * The training log. Every set is free and unlimited to log; Pro only adds views on top.
  * Rows with a lift or unit this version doesn't know are skipped rather than crashing.
  */
-class LogRepository(private val dao: LogDao, private val clock: Clock = Clock.systemDefaultZone()) {
+@Singleton
+class LogRepository @Inject constructor(private val dao: LogDao, private val clock: Clock) {
 
     val all: Flow<List<LogEntry>> = dao.observeAll().map { rows -> rows.mapNotNull { it.toEntry() } }
 
