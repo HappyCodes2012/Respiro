@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_empty">Plan your sets and see what to add or take off the bar between each one.</string>
+    <string name="session_list_cd">Session sets</string>
+    <string name="session_add">Add set</string>
+    <string name="session_done">Done</string>
+    <string name="session_edit">Edit sets</string>
+    <!-- Plates: session plan -->
+    <string name="session_current_cd">Current set</string>
+    <string name="session_set_of">Set %1$d of %2$d</string>
+    <string name="session_per_side">Per side:</string>
+    <string name="plates_remainder">Can\'t load exactly. Closest is %1$s (%2$s short).</string>
+    <string name="session_select_cd">Set %1$d: %2$s for %3$d reps</string>
+    <string name="session_remove_cd">Remove set %1$d</string>
+    <string name="session_start">Start</string>
+    <string name="session_no_change">No change</string>
+    <string name="session_weight_label">Weight</string>
+    <string name="session_reps_label">Reps</string>
+    <!-- Plate calculator -->
+    <string name="plates_target_label">Target weight</string>
+    <string name="plates_percent_button">% of max</string>
+    <string name="plates_bar">Bar: %1$s</string>
+    <string name="plates_result_cd">Result</string>
+    <string name="plates_hint">Enter the total weight you want on the bar.</string>
+    <string name="plates_below_bar">The target is lighter than the bar (%1$s).</string>
+    <string name="plates_bar_only">Just the bar. No plates needed.</string>
+    <string name="plates_drawing_cd">Barbell loaded with %1$s per side</string>
+    <plurals name="plates_per_side_count">
+        <item quantity="one">Per side · %d plate</item>
+        <item quantity="other">Per side · %d plates</item>
+    </plurals>
+    <string name="plates_collar_each">collar %1$s</string>
+    <string name="plates_loaded">Loaded</string>
+    <string name="bars_new">New bar</string>
+    <string name="bars_name">Name</string>
+    <string name="bars_weight">Weight</string>
+    <string name="bars_save">Save bar</string>
+    <string name="bars_in_use">In use</string>
+    <!-- Plates: plates to weight -->
+    <string name="tray_loaded_cd">Loaded bar</string>
+    <string name="tray_drawing_cd">Barbell with %1$s per side. Tap a plate to remove it.</string>
+    <string name="tray_empty">Tap a plate below to load the bar.</string>
+    <string name="tray_tap_remove">Tap a plate on the bar to remove it</string>
+    <string name="tray_total">Total</string>
+    <string name="tray_formula">Bar %1$s + 2 × %2$s</string>
+    <plurals name="tray_plates_per_side">
+        <item quantity="one">%d plate per side</item>
+        <item quantity="other">%d plates per side</item>
+    </plurals>
+    <string name="tray_add_hint">Tap to add a pair (one per side)</string>
+    <string name="tray_add_cd">Add a pair of %1$s</string>
+    <string name="tray_clear">Clear bar</string>
+    <string name="plates_mode_calculator">Calculator</string>
+    <string name="plates_mode_warmup">Warm-up</string>
+    <string name="plates_mode_tray">Plates → Weight</string>
+    <string name="plates_mode_session">Session</string>
+    <!-- Plates: modes -->
+    <string name="plates_modes_cd">Plates tools</string>
+    <string name="plates_collars">Collars</string>
+    <string name="plates_breakdown_bar">Bar</string>
+    <string name="plates_breakdown_collars">Collars</string>
+    <string name="plates_breakdown_plates">Plates</string>
+    <string name="bar_olympic">Olympic bar</string>
+    <string name="bar_womens">Women\'s bar</string>
+    <string name="bar_ssb">Safety squat bar</string>
+    <string name="bar_trap">Trap bar</string>
+    <string name="bars_manage">Add or edit bars</string>
+    <!-- Plates: warm-up -->
+    <string name="warmup_work_label">Work weight</string>
+    <string name="warmup_standard">Standard scheme</string>
+    <string name="warmup_ramp_cd">Warm-up ramp</string>
+    <string name="warmup_ramp_title">Ramp to %1$s · per side</string>
+    <string name="warmup_edit">Edit scheme</string>
+    <string name="warmup_hint">Enter a work weight heavier than the bar to build your ramp.</string>
+    <string name="scheme_default_name">My ramp</string>
+    <string name="warmup_bar_only">Bar · just the bar</string>
+    <string name="warmup_step_no_plates">%1$d%% · bar only</string>
+    <string name="warmup_step_plates">%1$d%% · %2$s</string>
+    <string name="plates_percent_cd">Percent of max</string>
+    <string name="plates_percent_title">Max from Log</string>
+    <string name="plates_percent_type">Type weight</string>
+    <string name="plates_percent_line">%1$d%% of %2$s = %3$s → %4$s</string>
+    <string name="plates_percent_empty_squat">No squat max yet</string>
+    <string name="plates_percent_empty_bench">No bench max yet</string>
+    <string name="plates_percent_empty_deadlift">No deadlift max yet</string>
+    <string name="plates_percent_empty_body">Log a set or work out your 1RM and plates by percentage show up here.</string>
+    <string name="plates_percent_1rm">Calculate in 1RM</string>
+    <string name="scheme_name">Scheme name</string>
+    <string name="scheme_steps">Steps · % of work weight and reps</string>
+    <string name="scheme_add_step">Add step</string>
+    <string name="scheme_preview">Preview at %1$s</string>
+    <string name="scheme_reset">Reset</string>
+    <string name="scheme_save">Save scheme</string>
+    <string name="scheme_empty_bar">Empty bar</string>
+    <string name="scheme_fixed">Fixed</string>
+    <string name="scheme_percent_cd">Percent of work weight, step %1$d</string>
+    <string name="scheme_percent_of_work">% of work</string>
+    <string name="scheme_reps_cd">Reps, step %1$d</string>
+    <string name="scheme_remove_step_cd">Remove step %1$d</string>
+</resources>

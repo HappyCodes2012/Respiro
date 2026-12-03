@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paywall -->
+    <string name="paywall_subtitle">One payment. Yours forever.</string>
+    <string name="paywall_active">Pro is active. Thank you for your support!</string>
+    <string name="paywall_buy">Unlock for %1$s</string>
+    <string name="paywall_buy_no_price">Unlock Pro</string>
+    <string name="paywall_one_time">One-time purchase. No subscription.</string>
+    <string name="paywall_feature_banner">%1$s is part of Respiro Pro.</string>
+    <string name="paywall_feature_free_note">Your logged sets stay free either way.</string>
+    <string name="paywall_included">Included</string>
+    <string name="paywall_not_included">Not included</string>
+    <string name="paywall_partly">Partly free</string>
+    <string name="paywall_compare_cd">Free and Pro compared</string>
+    <string name="paywall_free">Free</string>
+    <string name="paywall_pro" translatable="false">Pro</string>
+    <string name="paywall_you_tapped">You tapped this</string>
+    <string name="paywall_in_pro">In Pro</string>
+</resources>

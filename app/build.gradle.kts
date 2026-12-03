@@ -53,6 +53,12 @@ dependencies {
     implementation(project(":core:billing"))
     implementation(project(":core:ads"))
     implementation(project(":core:timer"))
+    implementation(project(":feature:timer"))
+    implementation(project(":feature:plates"))
+    implementation(project(":feature:onerm"))
+    implementation(project(":feature:log"))
+    implementation(project(":feature:settings"))
+    implementation(project(":feature:paywall"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

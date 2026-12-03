@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paywall -->
+    <string name="paywall_subtitle">Un solo pago. Para siempre.</string>
+    <string name="paywall_active">Pro está activo. ¡Gracias por tu apoyo!</string>
+    <string name="paywall_buy">Desbloquear por %1$s</string>
+    <string name="paywall_buy_no_price">Desbloquear Pro</string>
+    <string name="paywall_one_time">Compra única. Sin suscripción.</string>
+    <string name="paywall_feature_banner">%1$s forma parte de Respiro Pro.</string>
+    <string name="paywall_feature_free_note">Tus series registradas siguen siendo gratis.</string>
+    <string name="paywall_included">Incluido</string>
+    <string name="paywall_not_included">No incluido</string>
+    <string name="paywall_partly">Parcialmente gratis</string>
+    <string name="paywall_compare_cd">Comparativa entre Gratis y Pro</string>
+    <string name="paywall_free">Gratis</string>
+    <string name="paywall_you_tapped">Lo que tocaste</string>
+    <string name="paywall_in_pro">En Pro</string>
+</resources>

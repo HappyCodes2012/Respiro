@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timer_minus_15_cd">Quitar 15 segundos</string>
+    <string name="timer_plus_15_cd">Añadir 15 segundos</string>
+    <string name="timer_reset">Restablecer</string>
+    <!-- Enlaces entre pestañas -->
+    <string name="timer_log_detail">%1$s · %2$s × %3$d</string>
+    <string name="timer_remaining_paused_cd">Quedan %1$s, en pausa</string>
+    <string name="timer_remaining_cd">Quedan %1$s</string>
+    <string name="timer_presets_title">Inicio rápido</string>
+    <!-- Timer -->
+    <string name="timer_status_ready">Listo</string>
+    <string name="timer_status_running">Descansando</string>
+    <string name="timer_status_paused">En pausa</string>
+    <string name="timer_status_finished">¡Descanso terminado!</string>
+    <string name="timer_start">Iniciar</string>
+    <string name="timer_pause">Pausar</string>
+    <string name="timer_resume">Reanudar</string>
+    <string name="timer_restart">Reiniciar</string>
+</resources>

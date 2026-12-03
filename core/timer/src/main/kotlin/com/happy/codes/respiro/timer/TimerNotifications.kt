@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.happy.codes.respiro.core.timer.R
+import com.happy.codes.respiro.notifications.NotificationChannels
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -123,8 +124,8 @@ class TimerNotifications @Inject constructor(@ApplicationContext private val con
     )
 
     companion object {
-        const val CHANNEL_RUNNING = "timer_running"
-        const val CHANNEL_DONE = "timer_done"
+        const val CHANNEL_RUNNING = NotificationChannels.TIMER_RUNNING
+        const val CHANNEL_DONE = NotificationChannels.TIMER_DONE
         const val ID_RUNNING = 1
         private const val ID_DONE = 2
         private const val DONE_TIMEOUT_MS = 2 * 60_000L

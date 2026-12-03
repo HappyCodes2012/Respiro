@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.happy.codes.respiro.BuildConfig
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.core.designsystem.R as DesignR
+import com.happy.codes.respiro.core.ui.R as UiR
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.ads.GatedBanner
 import com.happy.codes.respiro.domain.BillingMessage
@@ -185,7 +186,7 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
         viewModel.events.collect { event ->
             when (event) {
                 is AppEvent.Deleted -> scope.launch {
-                    val undo = snackbar.showSnackbar(resources.getString(R.string.log_deleted), resources.getString(R.string.tray_undo), withDismissAction = false)
+                    val undo = snackbar.showSnackbar(resources.getString(R.string.log_deleted), resources.getString(UiR.string.tray_undo), withDismissAction = false)
                     if (undo == SnackbarResult.ActionPerformed) viewModel.undoDelete(event.entry)
                 }
                 is AppEvent.Repeated -> {
@@ -220,8 +221,8 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
                 title = when (top) {
                     null -> null
                     Overlay.SETTINGS -> stringResource(R.string.settings_title)
-                    Overlay.PAYWALL -> stringResource(R.string.settings_pro)
-                    Overlay.BARS -> stringResource(R.string.bars_title)
+                    Overlay.PAYWALL -> stringResource(UiR.string.settings_pro)
+                    Overlay.BARS -> stringResource(UiR.string.bars_title)
                     Overlay.WARMUP_SCHEME -> stringResource(R.string.scheme_title)
                     Overlay.LIFTS -> stringResource(R.string.lifts_title)
                 },
@@ -310,6 +311,8 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
                     onOpenBars = { open(Overlay.BARS) },
                     onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
                     onOpenLifts = { open(Overlay.LIFTS) },
+                    versionName = BuildConfig.VERSION_NAME,
+                    showDebugTools = BuildConfig.DEBUG,
                     modifier = modifier,
                 )
                 Overlay.PAYWALL -> PaywallScreen(paywallFeature, modifier)

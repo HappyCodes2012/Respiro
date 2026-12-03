@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_edit_title">Editar serie</string>
+    <string name="log_close_cd">Cerrar</string>
+    <string name="log_weight">Peso</string>
+    <string name="log_error_weight">Introduce un peso mayor que 0 %1$s para guardar la serie.</string>
+    <string name="log_reps">Reps</string>
+    <string name="log_sets">Series</string>
+    <string name="log_rpe_optional">RPE · opcional</string>
+    <string name="log_rpe_e1rm">Según RPE: %1$s</string>
+    <string name="log_note">Nota (opcional)</string>
+    <string name="log_repeat_last">Repetir última</string>
+    <string name="log_save">Guardar serie</string>
+    <string name="log_save_changes">Guardar cambios</string>
+    <string name="log_variations_cd">Variante</string>
+    <string name="log_less_cd">Menos %1$s</string>
+    <string name="log_more_cd">Más %1$s</string>
+    <!-- Registro -->
+    <string name="log_tab_history">Historial</string>
+    <string name="log_tab_progress">Progreso</string>
+    <!-- Registro: Pro -->
+    <string name="log_tab_meet">Competición</string>
+    <string name="log_empty_squat">Aún no hay series de sentadilla</string>
+    <string name="log_empty_bench">Aún no hay series de banca</string>
+    <string name="log_empty_deadlift">Aún no hay series de peso muerto</string>
+    <string name="log_empty_body">Registra una serie y Respiro estimará tu máximo, marcará tus PR y seguirá tu progreso. Registrar es siempre gratis.</string>
+    <string name="log_first_set">Registrar primera serie</string>
+    <string name="log_estimate_1rm">Calcular un máximo en 1RM</string>
+    <string name="log_history_cd">Historial de series</string>
+    <string name="log_best_cd">Mejor máximo estimado</string>
+    <string name="log_best_e1rm">Mejor 1RM est.</string>
+    <string name="log_heaviest">Más pesada %1$s × %2$d</string>
+    <string name="log_new_pr">Nuevo PR</string>
+    <string name="log_today">Hoy · %1$s</string>
+    <plurals name="log_sets_count">
+        <item quantity="one">%d serie</item>
+        <item quantity="many">%d series</item>
+        <item quantity="other">%d series</item>
+    </plurals>
+    <string name="log_row_cd">%1$s a %2$d repeticiones, máximo estimado %3$s</string>
+    <string name="log_row_pr_cd">Récord personal</string>
+    <string name="log_rpe">RPE %1$s</string>
+    <string name="log_menu_load">Cargar %1$s en Discos</string>
+    <string name="log_menu_edit">Editar serie</string>
+    <string name="log_menu_delete">Eliminar serie</string>
+    <string name="scores_title">Total estimado y puntuaciones</string>
+    <string name="scores_body">Peso corporal</string>
+    <string name="scores_male">Hombre</string>
+    <string name="scores_female">Mujer</string>
+    <string name="scores_need_lifts">Registra sentadilla, banca y peso muerto para ver tu total estimado.</string>
+    <string name="scores_estimated_total">total estimado</string>
+    <string name="scores_need_body">Introduce tu peso corporal para ver tus puntuaciones.</string>
+    <string name="scores_locked_title">Total y puntuaciones</string>
+    <string name="meet_title">Planificador de intentos</string>
+    <string name="meet_locked_note">9 intentos con los discos de cada uno</string>
+    <string name="meet_equipment">Barra 20 kg · collarines 2,5 kg</string>
+    <string name="meet_need_max">Registra %1$s para planificar tus intentos.</string>
+    <string name="meet_opener">Apertura</string>
+    <string name="meet_second">Segundo</string>
+    <string name="meet_third">Tercero</string>
+    <string name="meet_projected">Total previsto · %1$d de 3</string>
+    <string name="meet_federation">%1$s · kg · saltos de %2$s</string>
+    <string name="meet_attempt_cd">Intento %1$d</string>
+    <string name="meet_plates">%1$s / lado</string>
+    <string name="lifts_note">Las variantes tienen sus propios PR. Solo el ejercicio de competición cuenta para tu máximo, gráfica, puntuaciones y competición.</string>
+    <string name="lifts_built_in">Incluido</string>
+    <string name="lifts_add_squat">Añadir variante de sentadilla</string>
+    <string name="lifts_add_bench">Añadir variante de banca</string>
+    <string name="lifts_add_deadlift">Añadir variante de peso muerto</string>
+    <string name="log_range_1m">1M</string>
+    <string name="log_range_3m">3M</string>
+    <string name="log_range_6m">6M</string>
+    <string name="log_range_1y">1A</string>
+    <string name="log_range_all">Todo</string>
+    <!-- Registro: progreso -->
+    <string name="log_progress_title">1RM est. · %1$s</string>
+    <plurals name="log_change_days">
+        <item quantity="one">%1$s · %2$d día</item>
+        <item quantity="many">%1$s · %2$d días</item>
+        <item quantity="other">%1$s · %2$d días</item>
+    </plurals>
+    <string name="log_progress_empty">Registra %1$s en dos días distintos para ver tu tendencia.</string>
+    <string name="log_chart_cd">El máximo estimado de %1$s pasó de %2$s a %3$s</string>
+</resources>

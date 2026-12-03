@@ -17,4 +17,20 @@
     <string name="paywall_benefit_rpe">1RM estimado según RPE</string>
     <string name="paywall_benefit_lifts_csv">Ejercicios propios y exportar CSV</string>
     <string name="paywall_part_lifts">Sentadilla, banca y peso muerto son gratis</string>
+    <string name="tray_undo">Deshacer</string>
+    <string name="settings_pro">Respiro Pro</string>
+    <!-- Discos: barras -->
+    <string name="bars_title">Barras guardadas</string>
+    <string name="plates_decrease_cd">Reducir %1$s</string>
+    <string name="plates_increase_cd">Aumentar %1$s</string>
+    <string name="lift_squat">Sentadilla</string>
+    <string name="lift_bench">Banca</string>
+    <string name="lift_deadlift">Peso muerto</string>
+    <string name="log_lifts_cd">Ejercicio</string>
+    <string name="log_set">Registrar serie</string>
+    <string name="warmup_reps">%1$s × %2$d</string>
+    <string name="plates_invalid">Introduce un número válido</string>
+    <string name="bars_delete_cd">Eliminar %1$s</string>
+    <string name="settings_add">Añadir</string>
+    <string name="settings_restore">Restaurar compra</string>
 </resources>

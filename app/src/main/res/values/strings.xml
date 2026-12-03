@@ -1,15 +1,5 @@
 <resources>
 
-    <string name="log_pr_short" translatable="false">PR</string>
-    <string name="percent_value" translatable="false">%1$d%%</string>
-    <string name="timer_minus_15" translatable="false">−15s</string>
-    <string name="timer_plus_15" translatable="false">+15s</string>
-    <string name="orm_epley" translatable="false">Epley</string>
-    <string name="orm_brzycki" translatable="false">Brzycki</string>
-    <string name="orm_lombardi" translatable="false">Lombardi</string>
-    <string name="language_english" translatable="false">English</string>
-    <string name="language_spanish" translatable="false">Español</string>
-    <string name="paywall_pro" translatable="false">Pro</string>
 
     <!-- Navigation -->
     <string name="tab_timer">Timer</string>
@@ -17,89 +7,13 @@
     <string name="tab_one_rm">1RM</string>
     <string name="tab_log">Log</string>
 
-    <!-- Timer -->
-    <string name="timer_status_ready">Ready</string>
-    <string name="timer_status_running">Resting</string>
-    <string name="timer_status_paused">Paused</string>
-    <string name="timer_status_finished">Rest over!</string>
-    <string name="timer_start">Start</string>
-    <string name="timer_pause">Pause</string>
-    <string name="timer_resume">Resume</string>
-    <string name="timer_restart">Restart</string>
-    <string name="timer_reset">Reset</string>
-    <string name="timer_minus_15_cd">Remove 15 seconds</string>
-    <string name="timer_plus_15_cd">Add 15 seconds</string>
-    <string name="timer_presets_title">Quick start</string>
-    <string name="timer_remaining_cd">%1$s remaining</string>
-    <string name="timer_remaining_paused_cd">%1$s remaining, paused</string>
 
 
-    <!-- Plate calculator -->
-    <string name="plates_target_label">Target weight</string>
-    <string name="plates_invalid">Enter a valid number</string>
-    <string name="plates_bar">Bar: %1$s</string>
-    <string name="plates_hint">Enter the total weight you want on the bar.</string>
-    <string name="plates_below_bar">The target is lighter than the bar (%1$s).</string>
-    <string name="plates_bar_only">Just the bar. No plates needed.</string>
-    <string name="plates_loaded">Loaded</string>
-    <string name="plates_remainder">Can\'t load exactly. Closest is %1$s (%2$s short).</string>
-    <string name="plates_decrease_cd">Decrease by %1$s</string>
-    <string name="plates_increase_cd">Increase by %1$s</string>
-    <string name="plates_drawing_cd">Barbell loaded with %1$s per side</string>
 
-    <!-- 1RM -->
-    <string name="orm_weight_label">Weight lifted</string>
-    <string name="orm_reps_label">Reps</string>
-    <string name="orm_reps_invalid">Between 1 and %1$d</string>
-    <string name="orm_hint">Enter a weight and the reps you did with it.</string>
-    <string name="orm_estimated">Estimated 1RM</string>
-    <string name="orm_unreliable">Estimates above %1$d reps are less accurate.</string>
-    <string name="orm_formulas">By formula</string>
-    <string name="orm_percent_table">Training percentages</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_units">Units</string>
-    <string name="settings_unit_label">Weight unit</string>
-    <string name="settings_units_note">Changing units resets the bar and plates.</string>
-    <string name="settings_bar_weight">Bar weight</string>
-    <string name="settings_timer">Timer</string>
-    <string name="settings_keep_screen_on">Keep screen on while resting</string>
-    <string name="settings_alert_sound">Alert sound and vibration</string>
-    <string name="settings_presets">Timer presets</string>
-    <string name="settings_presets_add_label">Seconds</string>
-    <string name="settings_add">Add</string>
-    <string name="settings_remove_cd">Remove %1$s</string>
-    <string name="settings_plates">Plate inventory</string>
-    <string name="settings_plate_weight_label">Plate weight</string>
-    <string name="settings_plates_reset">Restore defaults</string>
-    <string name="settings_fewer_pairs_cd">Fewer pairs</string>
-    <string name="settings_more_pairs_cd">More pairs</string>
-    <plurals name="settings_pairs">
-        <item quantity="one">%d pair</item>
-        <item quantity="other">%d pairs</item>
-    </plurals>
-    <string name="settings_pro_locked">Available with Respiro Pro</string>
-    <string name="settings_language">Language</string>
-    <string name="settings_language_system">System default</string>
-    <string name="settings_pro">Respiro Pro</string>
-    <string name="settings_pro_active">Pro is active. Thank you!</string>
-    <string name="settings_get_pro">Get Respiro Pro</string>
-    <string name="settings_restore">Restore purchase</string>
-    <string name="settings_privacy">Ad privacy options</string>
-    <string name="settings_debug_pro">Simulate Pro (debug builds only)</string>
-    <string name="settings_version">Version %1$s</string>
 
-    <!-- Paywall -->
-    <string name="paywall_subtitle">One payment. Yours forever.</string>
-    <string name="paywall_buy">Unlock for %1$s</string>
-    <string name="paywall_buy_no_price">Unlock Pro</string>
-    <string name="paywall_one_time">One-time purchase. No subscription.</string>
-    <string name="paywall_active">Pro is active. Thank you for your support!</string>
-    <string name="paywall_free">Free</string>
-    <string name="paywall_included">Included</string>
-    <string name="paywall_not_included">Not included</string>
-    <string name="paywall_compare_cd">Free and Pro compared</string>
 
     <!-- Billing messages -->
     <string name="billing_pending">Your payment is pending. Pro unlocks once it completes.</string>
@@ -107,150 +21,14 @@
     <string name="billing_unavailable">Google Play is not available right now.</string>
     <string name="billing_restored_none">No previous purchase found.</string>
     <string name="billing_thanks">Pro unlocked!</string>
-    <!-- Plates: modes -->
-    <string name="plates_modes_cd">Plates tools</string>
-    <string name="plates_mode_calculator">Calculator</string>
-    <string name="plates_mode_warmup">Warm-up</string>
-    <string name="plates_mode_tray">Plates → Weight</string>
-    <string name="plates_mode_session">Session</string>
-    <string name="plates_collars">Collars</string>
-    <plurals name="plates_per_side_count">
-        <item quantity="one">Per side · %d plate</item>
-        <item quantity="other">Per side · %d plates</item>
-    </plurals>
-    <string name="plates_collar_each">collar %1$s</string>
-    <string name="plates_breakdown_bar">Bar</string>
-    <string name="plates_breakdown_collars">Collars</string>
-    <string name="plates_breakdown_plates">Plates</string>
-    <string name="plates_result_cd">Result</string>
 
-    <!-- Plates: warm-up -->
-    <string name="warmup_work_label">Work weight</string>
-    <string name="warmup_standard">Standard scheme</string>
-    <string name="warmup_ramp_title">Ramp to %1$s · per side</string>
-    <string name="warmup_ramp_cd">Warm-up ramp</string>
-    <string name="warmup_edit">Edit scheme</string>
-    <string name="warmup_reps">%1$s × %2$d</string>
-    <string name="warmup_bar_only">Bar · just the bar</string>
-    <string name="warmup_step_plates">%1$d%% · %2$s</string>
-    <string name="warmup_step_no_plates">%1$d%% · bar only</string>
-    <string name="warmup_hint">Enter a work weight heavier than the bar to build your ramp.</string>
 
-    <!-- Plates: plates to weight -->
-    <string name="tray_loaded_cd">Loaded bar</string>
-    <string name="tray_tap_remove">Tap a plate on the bar to remove it</string>
-    <string name="tray_empty">Tap a plate below to load the bar.</string>
-    <string name="tray_total">Total</string>
-    <string name="tray_formula">Bar %1$s + 2 × %2$s</string>
-    <plurals name="tray_plates_per_side">
-        <item quantity="one">%d plate per side</item>
-        <item quantity="other">%d plates per side</item>
-    </plurals>
-    <string name="tray_add_hint">Tap to add a pair (one per side)</string>
-    <string name="tray_add_cd">Add a pair of %1$s</string>
-    <string name="tray_drawing_cd">Barbell with %1$s per side. Tap a plate to remove it.</string>
-    <string name="tray_undo">Undo</string>
-    <string name="tray_clear">Clear bar</string>
 
-    <!-- Plates: session plan -->
-    <string name="session_current_cd">Current set</string>
-    <string name="session_list_cd">Session sets</string>
-    <string name="session_set_of">Set %1$d of %2$d</string>
-    <string name="session_per_side">Per side:</string>
-    <string name="session_start">Start</string>
-    <string name="session_no_change">No change</string>
-    <string name="session_add">Add set</string>
-    <string name="session_edit">Edit sets</string>
-    <string name="session_done">Done</string>
-    <string name="session_empty">Plan your sets and see what to add or take off the bar between each one.</string>
-    <string name="session_weight_label">Weight</string>
-    <string name="session_reps_label">Reps</string>
-    <string name="session_remove_cd">Remove set %1$d</string>
-    <string name="session_select_cd">Set %1$d: %2$s for %3$d reps</string>
 
-    <!-- Plates: bars -->
-    <string name="bars_title">Saved bars</string>
-    <string name="bars_manage">Add or edit bars</string>
-    <string name="bar_olympic">Olympic bar</string>
-    <string name="bar_womens">Women\'s bar</string>
-    <string name="bar_ssb">Safety squat bar</string>
-    <string name="bar_trap">Trap bar</string>
-    <string name="bars_in_use">In use</string>
-    <string name="bars_new">New bar</string>
-    <string name="bars_name">Name</string>
-    <string name="bars_weight">Weight</string>
-    <string name="bars_save">Save bar</string>
-    <string name="bars_delete_cd">Delete %1$s</string>
 
     <!-- Plates: warm-up scheme editor -->
     <string name="scheme_title">Warm-up scheme</string>
-    <string name="scheme_name">Scheme name</string>
-    <string name="scheme_default_name">My ramp</string>
-    <string name="scheme_steps">Steps · % of work weight and reps</string>
-    <string name="scheme_empty_bar">Empty bar</string>
-    <string name="scheme_fixed">Fixed</string>
-    <string name="scheme_percent_of_work">% of work</string>
-    <string name="scheme_percent_cd">Percent of work weight, step %1$d</string>
-    <string name="scheme_reps_cd">Reps, step %1$d</string>
-    <string name="scheme_add_step">Add step</string>
-    <string name="scheme_remove_step_cd">Remove step %1$d</string>
-    <string name="scheme_preview">Preview at %1$s</string>
-    <string name="scheme_reset">Reset</string>
-    <string name="scheme_save">Save scheme</string>
 
-    <!-- Settings: plates tools -->
-    <string name="settings_plates_tools">Plates</string>
-    <string name="settings_collars">Competition collars</string>
-    <string name="settings_collars_note">%1$s each, added to the load</string>
-    <string name="settings_comp_colors">Competition plate colours</string>
-    <string name="settings_comp_colors_note">IPF colours for kg plates</string>
-    <string name="settings_saved_bars">Saved bars</string>
-    <string name="settings_saved_bars_note">Safety squat, trap bar and more</string>
-    <string name="settings_warmup">Warm-up schemes</string>
-    <string name="settings_warmup_note">Build your own ramps</string>
-    <!-- Log -->
-    <string name="log_tab_history">History</string>
-    <string name="log_tab_progress">Progress</string>
-    <string name="log_lifts_cd">Lift</string>
-    <string name="lift_squat">Squat</string>
-    <string name="lift_bench">Bench</string>
-    <string name="lift_deadlift">Deadlift</string>
-    <string name="log_best_e1rm">Best e1RM</string>
-    <string name="log_best_cd">Best estimated max</string>
-    <string name="log_heaviest">Heaviest %1$s × %2$d</string>
-    <string name="log_new_pr">New PR</string>
-    <string name="log_today">Today · %1$s</string>
-    <plurals name="log_sets_count">
-        <item quantity="one">%d set</item>
-        <item quantity="other">%d sets</item>
-    </plurals>
-    <string name="log_rpe">RPE %1$s</string>
-    <string name="log_history_cd">Set history</string>
-    <string name="log_row_cd">%1$s for %2$d reps, estimated max %3$s</string>
-    <string name="log_row_pr_cd">Personal record</string>
-    <string name="log_empty_squat">No squat sets yet</string>
-    <string name="log_empty_bench">No bench sets yet</string>
-    <string name="log_empty_deadlift">No deadlift sets yet</string>
-    <string name="log_empty_body">Log a set and Respiro estimates your max, flags PRs and tracks your trend. Logging is always free.</string>
-    <string name="log_first_set">Log first set</string>
-    <string name="log_estimate_1rm">Estimate a max in 1RM</string>
-    <string name="log_set">Log set</string>
-    <string name="log_edit_title">Edit set</string>
-    <string name="log_close_cd">Close</string>
-    <string name="log_weight">Weight</string>
-    <string name="log_reps">Reps</string>
-    <string name="log_sets">Sets</string>
-    <string name="log_less_cd">Fewer %1$s</string>
-    <string name="log_more_cd">More %1$s</string>
-    <string name="log_rpe_optional">RPE · optional</string>
-    <string name="log_note">Note (optional)</string>
-    <string name="log_repeat_last">Repeat last</string>
-    <string name="log_save">Save set</string>
-    <string name="log_save_changes">Save changes</string>
-    <string name="log_error_weight">Enter a weight above 0 %1$s to save this set.</string>
-    <string name="log_menu_load">Load %1$s in Plates</string>
-    <string name="log_menu_edit">Edit set</string>
-    <string name="log_menu_delete">Delete set</string>
     <string name="log_deleted">Set deleted</string>
     <plurals name="log_saved">
         <item quantity="one">Set logged</item>
@@ -258,72 +36,6 @@
     </plurals>
     <string name="log_saved_pr">New PR: %1$s estimated max</string>
 
-    <!-- Log: progress -->
-    <string name="log_progress_title">e1RM · %1$s</string>
-    <string name="log_range_1m">1M</string>
-    <string name="log_range_3m">3M</string>
-    <string name="log_range_6m">6M</string>
-    <string name="log_range_1y">1Y</string>
-    <string name="log_range_all">All</string>
-    <plurals name="log_change_days">
-        <item quantity="one">%1$s · %2$d day</item>
-        <item quantity="other">%1$s · %2$d days</item>
-    </plurals>
-    <string name="log_progress_empty">Log %1$s on two different days to see your trend.</string>
-    <string name="log_chart_cd">%1$s estimated max went from %2$s to %3$s</string>
-    <!-- Cross-links -->
-    <string name="timer_log_detail">%1$s · %2$s × %3$d</string>
-    <string name="orm_log_this">Log this set</string>
-    <string name="plates_percent_button">% of max</string>
-    <string name="plates_percent_title">Max from Log</string>
-    <string name="plates_percent_type">Type weight</string>
-    <string name="plates_percent_line">%1$d%% of %2$s = %3$s → %4$s</string>
-    <string name="plates_percent_cd">Percent of max</string>
-    <string name="plates_percent_empty_squat">No squat max yet</string>
-    <string name="plates_percent_empty_bench">No bench max yet</string>
-    <string name="plates_percent_empty_deadlift">No deadlift max yet</string>
-    <string name="plates_percent_empty_body">Log a set or work out your 1RM and plates by percentage show up here.</string>
-    <string name="plates_percent_1rm">Calculate in 1RM</string>
-    <string name="settings_log_group">Log</string>
-    <string name="settings_offer_log">Offer to log a set after rest</string>
-    <string name="settings_offer_log_note">Adds a Log set button when the timer ends</string>
-    <!-- Log: Pro -->
-    <string name="log_tab_meet">Meet</string>
-    <string name="scores_title">Estimated total and scores</string>
-    <string name="scores_locked_title">Total and scores</string>
-    <string name="scores_body">Body</string>
-    <string name="scores_male">Male</string>
-    <string name="scores_female">Female</string>
-    <string name="scores_estimated_total">estimated total</string>
-    <string name="scores_need_lifts">Log squat, bench and deadlift to see your estimated total.</string>
-    <string name="scores_need_body">Enter your bodyweight to see your scores.</string>
-    <string name="meet_title">Meet attempt planner</string>
-    <string name="meet_locked_note">9 attempts with plates for each</string>
-    <string name="meet_federation">%1$s · kg · %2$s steps</string>
-    <string name="meet_equipment">Bar 20 kg · collars 2.5 kg</string>
-    <string name="meet_need_max">Log %1$s to plan your attempts.</string>
-    <string name="meet_opener">Opener</string>
-    <string name="meet_second">Second</string>
-    <string name="meet_third">Third</string>
-    <string name="meet_attempt_cd">Attempt %1$d</string>
-    <string name="meet_plates">%1$s / side</string>
-    <string name="meet_projected">Projected total · %1$d of 3</string>
-    <string name="log_rpe_e1rm">By RPE: %1$s</string>
-    <string name="settings_export">Export log as CSV</string>
-    <string name="settings_export_note">Share your full history</string>
     <!-- Custom lifts -->
     <string name="lifts_title">Lifts</string>
-    <string name="lifts_built_in">Built in</string>
-    <string name="lifts_add_squat">Add squat variation</string>
-    <string name="lifts_add_bench">Add bench variation</string>
-    <string name="lifts_add_deadlift">Add deadlift variation</string>
-    <string name="lifts_note">Variations get their own PRs. Only the competition lift counts for your max, chart, scores and meet.</string>
-    <string name="settings_custom_lifts">Custom lifts</string>
-    <string name="settings_custom_lifts_note">Variations such as pause bench</string>
-    <string name="log_variations_cd">Variation</string>
-    <string name="paywall_partly">Partly free</string>
-    <string name="paywall_in_pro">In Pro</string>
-    <string name="paywall_you_tapped">You tapped this</string>
-    <string name="paywall_feature_banner">%1$s is part of Respiro Pro.</string>
-    <string name="paywall_feature_free_note">Your logged sets stay free either way.</string>
 </resources>

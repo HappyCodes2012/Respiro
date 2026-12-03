@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timer_minus_15" translatable="false">−15s</string>
+    <string name="timer_minus_15_cd">Remove 15 seconds</string>
+    <string name="timer_plus_15" translatable="false">+15s</string>
+    <string name="timer_plus_15_cd">Add 15 seconds</string>
+    <string name="timer_reset">Reset</string>
+    <!-- Cross-links -->
+    <string name="timer_log_detail">%1$s · %2$s × %3$d</string>
+    <string name="timer_remaining_paused_cd">%1$s remaining, paused</string>
+    <string name="timer_remaining_cd">%1$s remaining</string>
+    <string name="timer_presets_title">Quick start</string>
+    <!-- Timer -->
+    <string name="timer_status_ready">Ready</string>
+    <string name="timer_status_running">Resting</string>
+    <string name="timer_status_paused">Paused</string>
+    <string name="timer_status_finished">Rest over!</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_restart">Restart</string>
+</resources>

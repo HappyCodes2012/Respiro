@@ -16,6 +16,9 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             add("implementation", project(":core:domain"))
             add("implementation", project(":core:designsystem"))
             add("implementation", project(":core:ui"))
+            // Qualifiers and Activity-bound contracts (purchase, ad consent); no data implementations.
+            add("implementation", project(":core:common"))
+            add("implementation", libs.lib("androidx-activity-compose"))
             add("implementation", libs.lib("androidx-lifecycle-viewmodel-compose"))
             add("implementation", libs.lib("androidx-hilt-lifecycle-viewmodel-compose"))
             add("testImplementation", project(":core:testing"))
