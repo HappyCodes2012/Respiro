@@ -3,7 +3,7 @@
 Clean Architecture split into Gradle modules, wired with Hilt.
 
 ```
-:app                 Application, MainActivity, navigation shell, AppViewModel
+:app                 Application, MainActivity, Navigation 3 shell, AppViewModel
  ├─ :feature:timer   :feature:plates   :feature:onerm   :feature:log   :feature:settings   :feature:paywall
  │     screens + @HiltViewModels; see only :core:domain, :core:ui, :core:designsystem, :core:common
  ├─ :core:datastore  SettingsRepository over Preferences DataStore
@@ -30,6 +30,21 @@ build-logic/         Convention plugins (respiro.*)
   `:core:domain` (or `:core:common` when it needs an `Activity`), implemented in a core module.
 - **Only `:app` sees everything.** It is where the graph is assembled and where features are
   connected through navigation callbacks.
+
+## Navigation
+
+Navigation 3, owned by `:app` (`ui/navigation`). Routes are `@Serializable` `NavKey`s, so the
+back stack survives process death. The stack is always one `TabRoute` at the bottom with
+overlays (Settings, Pro, Bars, Warm-up scheme, Lifts) above it; `RespiroNavigator` holds the
+rules: switching tabs replaces the bottom entry, overlays push, Back pops overlays and leaves
+the app from a tab. Features never see routes: screens take callbacks, and the shell maps them
+to navigator calls.
+
+`NavDisplay` decorates entries with saved state and a per-entry `ViewModelStore`, so an
+overlay's ViewModel is cleared when it closes. Tab entries leave the stack when you switch, so
+tab UI state (scroll, typed inputs) is kept in a shell-level `SaveableStateHolder` instead.
+Transitions live in `NavTransitions.kt`: tabs slide towards the picked tab (direction from
+entry metadata), overlays rise in and sink out, the same for predictive Back.
 
 ## Layers inside a feature
 
