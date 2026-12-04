@@ -10,6 +10,7 @@ import org.gradle.kotlin.dsl.configure
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libs.pluginId("android-application"))
+        pluginManager.apply("respiro.detekt")
         pluginManager.apply(libs.pluginId("kotlin-compose"))
         extensions.configure<ApplicationExtension> {
             configureAndroidCommon()

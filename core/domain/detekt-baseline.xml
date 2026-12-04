@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:LogCsv.kt:LogCsv$text.any { it == ',' || it == '"' || it == '\n' || it == '\r' }</ID>
+    <ID>ComplexCondition:StrengthScores.kt:StrengthScores$!totalKg.isFinite() || !bodyweightKg.isFinite() || totalKg &lt;= 0 || bodyweightKg &lt;= 0</ID>
+    <ID>CyclomaticComplexMethod:PlateCalculator.kt:PlateCalculator$fun calculate: PlateResult</ID>
+    <ID>StringShouldBeRawString:LogCsvTest.kt:LogCsvTest$",\"felt \"\"easy\"\", fast\""</ID>
+  </CurrentIssues>
+</SmellBaseline>

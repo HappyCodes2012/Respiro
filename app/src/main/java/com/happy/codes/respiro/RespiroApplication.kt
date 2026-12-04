@@ -1,7 +1,7 @@
 package com.happy.codes.respiro
 
 import android.app.Application
-import com.happy.codes.respiro.di.AppInitializer
+import com.happy.codes.respiro.core.common.di.AppInitializer
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 

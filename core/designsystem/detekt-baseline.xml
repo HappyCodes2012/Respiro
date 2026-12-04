@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MatchingDeclarationName:Color.kt:RespiroColors</ID>
+    <ID>MatchingDeclarationName:Motion.kt:RespiroMotion</ID>
+    <ID>MaxLineLength:RespiroComponents.kt:val navStyle = if (fontScale &gt; MAX_NAV_FONT_SCALE) RespiroType.Nav.copy(fontSize = RespiroType.Nav.fontSize * (MAX_NAV_FONT_SCALE / fontScale)) else RespiroType.Nav</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -3,7 +3,7 @@
 Clean Architecture split into Gradle modules, wired with Hilt.
 
 ```
-:app                 Application, MainActivity, navigation shell, AppViewModel
+:app                 Application, MainActivity, Navigation 3 shell, AppViewModel
  ├─ :feature:timer   :feature:plates   :feature:onerm   :feature:log   :feature:settings   :feature:paywall
  │     screens + @HiltViewModels; see only :core:domain, :core:ui, :core:designsystem, :core:common
  ├─ :core:datastore  SettingsRepository over Preferences DataStore
@@ -31,6 +31,21 @@ build-logic/         Convention plugins (respiro.*)
 - **Only `:app` sees everything.** It is where the graph is assembled and where features are
   connected through navigation callbacks.
 
+## Navigation
+
+Navigation 3, owned by `:app` (`ui/navigation`). Routes are `@Serializable` `NavKey`s, so the
+back stack survives process death. The stack is always one `TabRoute` at the bottom with
+overlays (Settings, Pro, Bars, Warm-up scheme, Lifts) above it; `RespiroNavigator` holds the
+rules: switching tabs replaces the bottom entry, overlays push, Back pops overlays and leaves
+the app from a tab. Features never see routes: screens take callbacks, and the shell maps them
+to navigator calls.
+
+`NavDisplay` decorates entries with saved state and a per-entry `ViewModelStore`, so an
+overlay's ViewModel is cleared when it closes. Tab entries leave the stack when you switch, so
+tab UI state (scroll, typed inputs) is kept in a shell-level `SaveableStateHolder` instead.
+Transitions live in `NavTransitions.kt`: tabs slide towards the picked tab (direction from
+entry metadata), overlays rise in and sink out, the same for predictive Back.
+
 ## Layers inside a feature
 
 - `XScreen(..., viewModel = hiltViewModel())` collects one `StateFlow<XUiState>` with
@@ -48,10 +63,16 @@ follow an in-app language change); `RespiroApplication` runs them all in `onCrea
 
 ## Resources
 
-Each module owns its resources, with namespace `com.happy.codes.respiro.<core|feature>.<name>`.
-Kotlin packages were kept as they were (`com.happy.codes.respiro.ui.log`, `...data`, ...), so a
-package can span modules. A file using another module's resources imports that module's R
-with an alias: `import com.happy.codes.respiro.core.designsystem.R as DesignR`.
+Each module's Kotlin package and resource namespace are the same:
+`com.happy.codes.respiro.<core|feature>.<name>` (sub-packages such as `.di`, `.theme`,
+`.repository` inside it), and `com.happy.codes.respiro` for the app shell. A file using another
+module's resources imports that module's R with an alias:
+`import com.happy.codes.respiro.core.designsystem.R as DesignR`.
+
+Strings the system or the user's data keep are not tied to packages and must not follow a
+rename: the database and DataStore names, notification channel ids, intent actions and the
+FileProvider authority. Room's exported schemas live in a folder named after the database
+class (`core/database/schemas/<package>.LogDatabase`), so that folder moves with the class.
 
 Every Android module applies the translation lint rules (`MissingTranslation`,
 `ExtraTranslation`, `MissingQuantity` as errors): each string must exist in English and Spanish
@@ -69,7 +90,15 @@ in the module that owns it.
 
 Library modules without `src/androidTest` build no test APK.
 
+## Static analysis
+
+Every module runs detekt (`respiro.detekt`, applied by the module conventions) with
+`config/detekt/detekt.yml` on top of the defaults: Compose-friendly naming and size rules, and
+`MagicNumber` off (weight tables and formula coefficients). Findings that predate detekt are in
+each module's `detekt-baseline.xml`; new code must pass. Fixing an old finding? Regenerate that
+module's baseline with `./gradlew :<module>:detektBaseline`.
+
 ```bash
-./gradlew test lint assembleDebug
+./gradlew test lint detekt assembleDebug
 ./gradlew connectedDebugAndroidTest
 ```

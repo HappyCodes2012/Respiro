@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.respiro.android.application)
     alias(libs.plugins.respiro.hilt)
+    // Navigation 3 saves the back stack through kotlinx-serialization.
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // Google's public AdMob test IDs. Real IDs go in ~/.gradle/gradle.properties (never commit them):
@@ -73,6 +75,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.kotlinx.serialization.core)
 
     testImplementation(project(":core:testing"))
     androidTestImplementation(platform(libs.androidx.compose.bom))

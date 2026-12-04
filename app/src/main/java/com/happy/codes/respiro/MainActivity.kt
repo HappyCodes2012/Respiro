@@ -8,12 +8,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
-import com.happy.codes.respiro.domain.repository.EntitlementRepository
-import com.happy.codes.respiro.domain.repository.RestTimerController
-import com.happy.codes.respiro.domain.repository.SettingsRepository
+import com.happy.codes.respiro.core.domain.repository.EntitlementRepository
+import com.happy.codes.respiro.core.domain.repository.RestTimerController
+import com.happy.codes.respiro.core.domain.repository.SettingsRepository
 import com.happy.codes.respiro.ui.RespiroAppUi
-import com.happy.codes.respiro.ui.platform.AdsConsent
-import com.happy.codes.respiro.ui.theme.RespiroTheme
+import com.happy.codes.respiro.core.common.platform.AdsConsent
+import com.happy.codes.respiro.core.designsystem.theme.RespiroTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject

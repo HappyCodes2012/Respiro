@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ReturnCount:SettingsCodec.kt:SettingsCodec$fun decodeBars: List&lt;SavedBar&gt;?</ID>
+    <ID>ReturnCount:SettingsCodec.kt:SettingsCodec$fun decodePlates: List&lt;PlateStock&gt;?</ID>
+    <ID>ReturnCount:SettingsCodec.kt:SettingsCodec$fun decodeScheme: WarmupScheme?</ID>
+    <ID>ReturnCount:SettingsCodec.kt:SettingsCodec$fun decodeSession: List&lt;SessionSet&gt;?</ID>
+    <ID>ReturnCount:SettingsCodec.kt:SettingsCodec$fun decodeTimer: TimerState?</ID>
+  </CurrentIssues>
+</SmellBaseline>

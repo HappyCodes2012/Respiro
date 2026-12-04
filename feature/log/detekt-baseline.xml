@@ -1,0 +1,25 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MatchingDeclarationName:LogEntrySheet.kt:LogDraft</ID>
+    <ID>MatchingDeclarationName:LogScreen.kt:PrFlash</ID>
+    <ID>MaxLineLength:LiftsManagerScreen.kt:Icon(painterResource(DesignR.drawable.ic_close), stringResource(UiR.string.bars_delete_cd, name), tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))</ID>
+    <ID>MaxLineLength:LogEntrySheet.kt:Text(option ?: main, style = RespiroType.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = if (on) RespiroColors.Accent else RespiroColors.Chalk, maxLines = 1)</ID>
+    <ID>MaxLineLength:LogEntrySheet.kt:onUpdate(editing.copy(lift = lift, weight = w, unit = unit, reps = reps, rpeHalves = rpe, note = note.trim().ifEmpty { null }, variation = variation))</ID>
+    <ID>MaxLineLength:LogPro.kt:RespiroCard</ID>
+    <ID>MaxLineLength:LogPro.kt:Text(Format.number(totalKg, locale, maxFractionDigits = 1), style = RespiroType.Total.copy(fontSize = 48.sp, lineHeight = 48.sp), color = RespiroColors.Accent)</ID>
+    <ID>MaxLineLength:LogPro.kt:Text(value?.let { Format.number(it, locale, maxFractionDigits = 1, minFractionDigits = 1) } ?: "—", style = RespiroType.Numeral, color = RespiroColors.Chalk)</ID>
+    <ID>MaxLineLength:LogProgress.kt:RespiroCard</ID>
+    <ID>MaxLineLength:LogProgress.kt:drawLine(RespiroColors.Divider, Offset(left, ty), Offset(right, ty), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())))</ID>
+    <ID>MaxLineLength:LogProgress.kt:drawText(value, topLeft = Offset((c.x - value.size.width - 2.dp.toPx()).coerceAtLeast(left), (c.y - value.size.height - 6.dp.toPx()).coerceAtLeast(0f)))</ID>
+    <ID>MaxLineLength:LogProgress.kt:if (change &gt; 0) Icon(painterResource(DesignR.drawable.ic_trend_up), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(16.dp))</ID>
+    <ID>MaxLineLength:LogScreen.kt:Icon(painterResource(DesignR.drawable.ic_trend_up), contentDescription = null, tint = RespiroColors.Accent, modifier = Modifier.size(16.dp))</ID>
+    <ID>MaxLineLength:LogScreen.kt:PageTabs(page, isPro, onSelect = { if (it.pro &amp;&amp; !isPro) onOpenPaywall(ProFeature.MEET) else chosen = it }, modifier = Modifier.padding(horizontal = 24.dp).padding(top = 4.dp))</ID>
+    <ID>MaxLineLength:LogScreen.kt:Text(e1rm?.let { formatE1rm(it, locale) } ?: "—", style = RespiroType.NumeralSmall.copy(fontSize = 24.sp), color = if (isPr) RespiroColors.Accent else RespiroColors.Chalk)</ID>
+    <ID>MaxLineLength:LogScreen.kt:Text(formatE1rm(shown.value.toDouble(), locale), style = RespiroType.Total.copy(fontSize = 56.sp, lineHeight = 56.sp), color = RespiroColors.Accent)</ID>
+    <ID>MaxLineLength:LogScreen.kt:Text(stringResource(R.string.log_rpe, formatRpe(it, locale)), style = RespiroType.CaptionSmall, color = RespiroColors.Dim, modifier = Modifier.padding(bottom = 4.dp))</ID>
+    <ID>MaxLineLength:LogScreen.kt:Text(stringResource(UiR.string.warmup_reps, unitLabel(unit), set.reps), style = RespiroType.Caption, color = RespiroColors.Muted, modifier = Modifier.padding(bottom = 3.dp))</ID>
+    <ID>MaxLineLength:LogScreen.kt:if (isPro) ScoresCard(settings, ui.maxesKg, viewModel::setBodyweightKg, viewModel::setSex) else LockedProCards(ui.maxesKg, onOpenPaywall)</ID>
+  </CurrentIssues>
+</SmellBaseline>

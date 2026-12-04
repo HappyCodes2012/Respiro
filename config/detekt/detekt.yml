@@ -1,0 +1,38 @@
+# Respiro overrides on top of detekt's defaults (buildUponDefaultConfig = true).
+# Mostly Compose: composables are PascalCase, take many parameters and hold layout numbers.
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+complexity:
+  LongParameterList:
+    allowedFunctionParameters: 7
+    allowedConstructorParameters: 7
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    allowedFunctionsPerFile: 19
+    allowedFunctionsPerClass: 19
+    allowedFunctionsPerInterface: 29
+    allowedFunctionsPerObject: 19
+    ignorePrivate: true
+    ignoreOverridden: true
+
+style:
+  # Off: the domain is weight tables and published formula coefficients (plate sizes, Epley,
+  # DOTS), and the UI is layout values; naming each one would hide the numbers they are.
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    maxLineLength: 160
+  ReturnCount:
+    max: 3
+  UnusedPrivateFunction:
+    ignoreAnnotated: ['Preview']

@@ -1,21 +1,9 @@
 package com.happy.codes.respiro.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -45,67 +33,55 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.happy.codes.respiro.BuildConfig
 import com.happy.codes.respiro.R
-import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.core.ui.R as UiR
-import com.happy.codes.respiro.ui.paywall.ProFeature
-import com.happy.codes.respiro.ads.GatedBanner
-import com.happy.codes.respiro.domain.BillingMessage
-import com.happy.codes.respiro.domain.Lift
-import com.happy.codes.respiro.domain.LogEntry
-import com.happy.codes.respiro.domain.TimerState
-import com.happy.codes.respiro.domain.Weights
-import com.happy.codes.respiro.ui.components.NavItem
-import com.happy.codes.respiro.ui.components.RespiroNavBar
-import com.happy.codes.respiro.ui.components.RespiroTopBar
-import com.happy.codes.respiro.ui.log.LogDraft
-import com.happy.codes.respiro.ui.log.LogEntrySheet
-import com.happy.codes.respiro.ui.log.LiftsManagerScreen
-import com.happy.codes.respiro.ui.log.LogScreen
-import com.happy.codes.respiro.ui.log.PrFlash
-import com.happy.codes.respiro.ui.log.e1rmText
-import com.happy.codes.respiro.ui.onerm.OneRmScreen
-import com.happy.codes.respiro.ui.paywall.PaywallScreen
-import com.happy.codes.respiro.ui.plates.BarsManagerScreen
-import com.happy.codes.respiro.ui.plates.PlatesScreen
-import com.happy.codes.respiro.ui.plates.WarmupSchemeScreen
-import com.happy.codes.respiro.ui.settings.SettingsScreen
-import com.happy.codes.respiro.ui.theme.RespiroColors
-import com.happy.codes.respiro.ui.theme.RespiroMotion
-import com.happy.codes.respiro.ui.timer.TimerScreen
+import com.happy.codes.respiro.core.ui.ProFeature
+import com.happy.codes.respiro.core.ads.GatedBanner
+import com.happy.codes.respiro.core.domain.BillingMessage
+import com.happy.codes.respiro.core.domain.Lift
+import com.happy.codes.respiro.core.domain.LogEntry
+import com.happy.codes.respiro.core.domain.TimerState
+import com.happy.codes.respiro.core.domain.Weights
+import com.happy.codes.respiro.core.designsystem.component.NavItem
+import com.happy.codes.respiro.core.designsystem.component.RespiroNavBar
+import com.happy.codes.respiro.core.designsystem.component.RespiroTopBar
+import com.happy.codes.respiro.feature.log.LogDraft
+import com.happy.codes.respiro.feature.log.LogEntrySheet
+import com.happy.codes.respiro.feature.log.LiftsManagerScreen
+import com.happy.codes.respiro.feature.log.LogScreen
+import com.happy.codes.respiro.feature.log.PrFlash
+import com.happy.codes.respiro.core.ui.e1rmText
+import com.happy.codes.respiro.feature.onerm.OneRmScreen
+import com.happy.codes.respiro.feature.paywall.PaywallScreen
+import com.happy.codes.respiro.feature.plates.BarsManagerScreen
+import com.happy.codes.respiro.feature.plates.PlatesScreen
+import com.happy.codes.respiro.feature.plates.WarmupSchemeScreen
+import com.happy.codes.respiro.feature.settings.SettingsScreen
+import com.happy.codes.respiro.core.designsystem.theme.RespiroColors
+import com.happy.codes.respiro.core.designsystem.theme.RespiroMotion
+import com.happy.codes.respiro.feature.timer.TimerScreen
+import com.happy.codes.respiro.ui.navigation.BarsRoute
+import com.happy.codes.respiro.ui.navigation.LiftsRoute
+import com.happy.codes.respiro.ui.navigation.LogRoute
+import com.happy.codes.respiro.ui.navigation.OneRmRoute
+import com.happy.codes.respiro.ui.navigation.PaywallRoute
+import com.happy.codes.respiro.ui.navigation.PlatesRoute
+import com.happy.codes.respiro.ui.navigation.RespiroNavigator
+import com.happy.codes.respiro.ui.navigation.SettingsRoute
+import com.happy.codes.respiro.ui.navigation.Tab
+import com.happy.codes.respiro.ui.navigation.TabRoute
+import com.happy.codes.respiro.ui.navigation.TimerRoute
+import com.happy.codes.respiro.ui.navigation.WarmupSchemeRoute
+import com.happy.codes.respiro.ui.navigation.forwardTransition
+import com.happy.codes.respiro.ui.navigation.popTransition
+import com.happy.codes.respiro.ui.navigation.tabMetadata
 import kotlinx.coroutines.launch
-
-enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
-    TIMER(R.string.tab_timer, DesignR.drawable.ic_timer),
-    PLATES(R.string.tab_plates, DesignR.drawable.ic_plates),
-    ONE_RM(R.string.tab_one_rm, DesignR.drawable.ic_one_rm),
-    LOG(R.string.tab_log, DesignR.drawable.ic_log),
-}
-
-enum class Overlay { SETTINGS, PAYWALL, BARS, WARMUP_SCHEME, LIFTS }
-
-/** What the content area shows; [depth] is how many overlays are stacked over the tabs. */
-private data class Destination(val tab: Tab, val top: Overlay?, val depth: Int)
-
-/**
- * Tabs drift sideways towards the tab you picked; overlays rise from below and sink back
- * on the way out. Short travel and a soft spring keep it calm rather than flashy.
- */
-private fun transitionFor(from: Destination, to: Destination): ContentTransform = when {
-    to.depth > from.depth ->
-        (slideInVertically(RespiroMotion.slide) { it / 8 } + fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM)))
-            .togetherWith(fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)) + scaleOut(RespiroMotion.eased(RespiroMotion.MEDIUM), targetScale = 0.97f))
-    to.depth < from.depth ->
-        (fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM)))
-            .togetherWith(slideOutVertically(RespiroMotion.slide) { it / 8 } + fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)))
-            .apply { targetContentZIndex = -1f }
-    else -> {
-        val dir = if (to.tab.ordinal >= from.tab.ordinal) 1 else -1
-        (slideInHorizontally(RespiroMotion.slide) { dir * it / 10 } + fadeIn(RespiroMotion.eased(RespiroMotion.MEDIUM, delay = 40)))
-            .togetherWith(slideOutHorizontally(RespiroMotion.slide) { -dir * it / 10 } + fadeOut(RespiroMotion.eased(RespiroMotion.SHORT)))
-    }
-}
 
 @StringRes
 private fun BillingMessage.text(): Int = when (this) {
@@ -119,11 +95,11 @@ private fun BillingMessage.text(): Int = when (this) {
 @Composable
 fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(Tab.TIMER) }
-    var overlays by rememberSaveable { mutableStateOf(listOf<Overlay>()) }
-    val top = overlays.lastOrNull()
-    val goBack = { overlays = overlays.dropLast(1) }
-    BackHandler(enabled = top != null, onBack = goBack)
+    val backStack = rememberNavBackStack(TimerRoute)
+    val navigator = remember(backStack) { RespiroNavigator(backStack) }
+    val top = navigator.top
+    val onTabs = !navigator.hasOverlay
+    val goBack: () -> Unit = { navigator.back() }
 
     val snackbar = remember { SnackbarHostState() }
     val message = ui.billingMessage
@@ -136,7 +112,7 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
     }
 
     // "Rest over" takes over the app bar and content with the accent colour.
-    val takeover = top == null && tab == Tab.TIMER && ui.timer is TimerState.Finished
+    val takeover = onTabs && navigator.tab == Tab.TIMER && ui.timer is TimerState.Finished
     val ground by animateColorAsState(
         if (takeover) RespiroColors.Accent else RespiroColors.Ground,
         RespiroMotion.eased(RespiroMotion.LONG),
@@ -155,14 +131,7 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
     )
     DarkStatusBarIcons(enabled = takeover)
 
-    val openSettings = { overlays = listOf(Overlay.SETTINGS) }
-    val open = { o: Overlay -> overlays = overlays + o }
-    // The feature a locked control was tapped for: the paywall opens on its row.
-    var paywallFeature by rememberSaveable { mutableStateOf<ProFeature?>(null) }
-    val openPaywall = { f: ProFeature? ->
-        paywallFeature = f
-        open(Overlay.PAYWALL)
-    }
+    val openPaywall = { feature: ProFeature? -> navigator.open(PaywallRoute(feature)) }
 
     // Log: the quick-entry sheet lives here so any tab can open it.
     val scope = rememberCoroutineScope()
@@ -178,8 +147,7 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
     val deleteSet = { entry: LogEntry -> viewModel.delete(entry) }
 
     // One-shot results from the view model: snackbars, Undo and the PR moment.
-    // The collector outlives recompositions, so it reads the latest tab, overlay and unit.
-    val currentTab by rememberUpdatedState(tab)
+    // The collector outlives recompositions, so it reads the latest screen and unit.
     val currentTop by rememberUpdatedState(top)
     val currentUnit by rememberUpdatedState(settings.unit)
     LaunchedEffect(viewModel) {
@@ -199,7 +167,7 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
                     logLift = event.lift
                     // Only the first of several identical sets beats the old best.
                     if (logged.isPr) prFlash = PrFlash(event.lift, logged.ids.take(1).toSet(), logged.previousBest, main = logged.entry.isMain)
-                    if (currentTab != Tab.LOG || currentTop != null) {
+                    if (currentTop != LogRoute) {
                         val text = if (logged.isPr) {
                             resources.getString(R.string.log_saved_pr, e1rmText(resources, logged.entry.e1rm(unit) ?: 0.0, unit))
                         } else {
@@ -219,15 +187,15 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
         topBar = {
             RespiroTopBar(
                 title = when (top) {
-                    null -> null
-                    Overlay.SETTINGS -> stringResource(R.string.settings_title)
-                    Overlay.PAYWALL -> stringResource(UiR.string.settings_pro)
-                    Overlay.BARS -> stringResource(UiR.string.bars_title)
-                    Overlay.WARMUP_SCHEME -> stringResource(R.string.scheme_title)
-                    Overlay.LIFTS -> stringResource(R.string.lifts_title)
+                    is TabRoute -> null
+                    SettingsRoute -> stringResource(R.string.settings_title)
+                    is PaywallRoute -> stringResource(UiR.string.settings_pro)
+                    BarsRoute -> stringResource(UiR.string.bars_title)
+                    WarmupSchemeRoute -> stringResource(R.string.scheme_title)
+                    LiftsRoute -> stringResource(R.string.lifts_title)
                 },
-                onBack = if (top != null) goBack else null,
-                onSettings = if (top == null) openSettings else null,
+                onBack = if (onTabs) null else goBack,
+                onSettings = if (onTabs) { { navigator.open(SettingsRoute) } } else null,
                 contentColor = onGround,
                 logoColor = logo,
                 modifier = Modifier.background(ground),
@@ -239,56 +207,73 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
                     .fillMaxWidth()
                     .background(RespiroColors.Nav)
                     .animateContentSize(RespiroMotion.size)
-                    .then(if (top != null) Modifier.navigationBarsPadding() else Modifier),
+                    .then(if (onTabs) Modifier else Modifier.navigationBarsPadding()),
             ) {
                 // Banners never cover content: they sit above the nav bar, below every screen's controls.
-                if (top != Overlay.PAYWALL && ui.showBanner) GatedBanner(BuildConfig.BANNER_AD_UNIT_ID)
-                if (top == null) {
+                if (top !is PaywallRoute && ui.showBanner) GatedBanner(BuildConfig.BANNER_AD_UNIT_ID)
+                if (onTabs) {
                     val items = Tab.entries.map { NavItem(stringResource(it.label), it.icon) }
-                    RespiroNavBar(items, selected = tab.ordinal, onSelect = { tab = Tab.entries[it] })
+                    RespiroNavBar(items, selected = navigator.tab.ordinal, onSelect = { navigator.selectTab(Tab.entries[it]) })
                 }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        val modifier = Modifier
-            .padding(padding)
-            .fillMaxSize()
-        // Each tab keeps its scroll and inputs while you visit the others.
-        val saveable = rememberSaveableStateHolder()
-        AnimatedContent(
-            targetState = Destination(tab, top, overlays.size),
-            transitionSpec = { transitionFor(initialState, targetState) },
-            label = "destination",
-        ) { dest ->
-            when (dest.top) {
-                null -> saveable.SaveableStateProvider(dest.tab) {
-                    when (dest.tab) {
-                        Tab.TIMER -> TimerScreen(
-                            onLogAfterRest = { last ->
-                                if (last == null) {
-                                    openLog(logLift)
-                                } else {
-                                    viewModel.repeat(last)
-                                }
-                            },
-                            modifier = modifier,
+        val screen = Modifier.fillMaxSize()
+        // Each tab keeps its scroll and inputs while you visit the others: tab entries leave the
+        // back stack when you switch, so their state lives in this holder rather than the entry's.
+        val tabStates = rememberSaveableStateHolder()
+        val tabContent: @Composable (Tab, @Composable () -> Unit) -> Unit = { tab, content ->
+            tabStates.SaveableStateProvider(tab, content)
+        }
+        NavDisplay(
+            backStack = backStack,
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
+            onBack = goBack,
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                // Each screen's ViewModel lives as long as its entry: closing Settings clears it.
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            transitionSpec = { forwardTransition() },
+            popTransitionSpec = { popTransition() },
+            predictivePopTransitionSpec = { popTransition() },
+            entryProvider = entryProvider {
+                entry<TimerRoute>(metadata = tabMetadata(Tab.TIMER)) {
+                    tabContent(Tab.TIMER) {
+                        TimerScreen(
+                            onLogAfterRest = { last -> if (last == null) openLog(logLift) else viewModel.repeat(last) },
+                            modifier = screen,
                         )
-                        Tab.PLATES -> PlatesScreen(
+                    }
+                }
+                entry<PlatesRoute>(metadata = tabMetadata(Tab.PLATES)) {
+                    tabContent(Tab.PLATES) {
+                        PlatesScreen(
                             loadRequest = platesLoad,
                             onLoadHandled = { platesLoad = null },
                             onOpenPaywall = openPaywall,
-                            onOpenBars = { open(Overlay.BARS) },
-                            onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
+                            onOpenBars = { navigator.open(BarsRoute) },
+                            onOpenScheme = { navigator.open(WarmupSchemeRoute) },
                             onLogSet = openLog,
-                            onOpenOneRm = { tab = Tab.ONE_RM },
-                            modifier = modifier,
+                            onOpenOneRm = { navigator.selectTab(Tab.ONE_RM) },
+                            modifier = screen,
                         )
-                        Tab.ONE_RM -> OneRmScreen(
+                    }
+                }
+                entry<OneRmRoute>(metadata = tabMetadata(Tab.ONE_RM)) {
+                    tabContent(Tab.ONE_RM) {
+                        OneRmScreen(
                             onLogSet = { weight, reps -> logDraft = LogDraft(logLift, weight, settings.unit, reps) },
-                            modifier = modifier,
+                            modifier = screen,
                         )
-                        Tab.LOG -> LogScreen(
+                    }
+                }
+                entry<LogRoute>(metadata = tabMetadata(Tab.LOG)) {
+                    tabContent(Tab.LOG) {
+                        LogScreen(
                             lift = logLift,
                             onLift = { logLift = it },
                             pr = prFlash,
@@ -298,29 +283,31 @@ fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
                             onDelete = deleteSet,
                             onLoadInPlates = { entry ->
                                 platesLoad = entry.weightIn(settings.unit)
-                                tab = Tab.PLATES
+                                navigator.selectTab(Tab.PLATES)
                             },
-                            onOpenOneRm = { tab = Tab.ONE_RM },
+                            onOpenOneRm = { navigator.selectTab(Tab.ONE_RM) },
                             onOpenPaywall = openPaywall,
-                            modifier = modifier,
+                            modifier = screen,
                         )
                     }
                 }
-                Overlay.SETTINGS -> SettingsScreen(
-                    onOpenPaywall = openPaywall,
-                    onOpenBars = { open(Overlay.BARS) },
-                    onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
-                    onOpenLifts = { open(Overlay.LIFTS) },
-                    versionName = BuildConfig.VERSION_NAME,
-                    showDebugTools = BuildConfig.DEBUG,
-                    modifier = modifier,
-                )
-                Overlay.PAYWALL -> PaywallScreen(paywallFeature, modifier)
-                Overlay.BARS -> BarsManagerScreen(modifier)
-                Overlay.WARMUP_SCHEME -> WarmupSchemeScreen(onSaved = goBack, modifier = modifier)
-                Overlay.LIFTS -> LiftsManagerScreen(modifier)
-            }
-        }
+                entry<SettingsRoute> {
+                    SettingsScreen(
+                        onOpenPaywall = openPaywall,
+                        onOpenBars = { navigator.open(BarsRoute) },
+                        onOpenScheme = { navigator.open(WarmupSchemeRoute) },
+                        onOpenLifts = { navigator.open(LiftsRoute) },
+                        versionName = BuildConfig.VERSION_NAME,
+                        showDebugTools = BuildConfig.DEBUG,
+                        modifier = screen,
+                    )
+                }
+                entry<PaywallRoute> { route -> PaywallScreen(route.feature, screen) }
+                entry<BarsRoute> { BarsManagerScreen(screen) }
+                entry<WarmupSchemeRoute> { WarmupSchemeScreen(onSaved = goBack, modifier = screen) }
+                entry<LiftsRoute> { LiftsManagerScreen(screen) }
+            },
+        )
     }
 
     logDraft?.let { draft ->
