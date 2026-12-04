@@ -11,7 +11,6 @@ import androidx.lifecycle.lifecycleScope
 import com.happy.codes.respiro.domain.repository.EntitlementRepository
 import com.happy.codes.respiro.domain.repository.RestTimerController
 import com.happy.codes.respiro.domain.repository.SettingsRepository
-import com.happy.codes.respiro.timer.TimerNotifications
 import com.happy.codes.respiro.ui.RespiroAppUi
 import com.happy.codes.respiro.ui.platform.AdsConsent
 import com.happy.codes.respiro.ui.theme.RespiroTheme
@@ -22,8 +21,6 @@ import javax.inject.Inject
 /** AppCompatActivity (not ComponentActivity) so in-app language switching works below Android 13. */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-
-    @Inject lateinit var timerNotifications: TimerNotifications
 
     @Inject lateinit var settings: SettingsRepository
 
@@ -42,8 +39,6 @@ class MainActivity : AppCompatActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
-        // Refresh channel names in case the app language changed.
-        timerNotifications.createChannels()
         lifecycleScope.launch {
             // Pro users never see ads, so don't bother them with the consent form.
             if (!settings.current().proCached) adsConsent.gatherConsent(this@MainActivity)

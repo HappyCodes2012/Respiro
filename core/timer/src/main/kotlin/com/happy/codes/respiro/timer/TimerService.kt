@@ -85,9 +85,9 @@ class TimerService : Service() {
 class TimerRunningIndicator @Inject constructor(
     @ApplicationContext private val context: Context,
     private val notifications: TimerNotifications,
-) {
+) : RunningIndicator {
 
-    fun show(endAt: Long) {
+    override fun show(endAt: Long) {
         try {
             ContextCompat.startForegroundService(context, TimerService.intent(context, endAt))
         } catch (_: IllegalStateException) {
@@ -99,7 +99,7 @@ class TimerRunningIndicator @Inject constructor(
         }
     }
 
-    fun hide() {
+    override fun hide() {
         context.stopService(TimerService.stopIntent(context))
         notifications.cancelRunning()
     }

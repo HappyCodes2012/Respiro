@@ -11,4 +11,6 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:common"))
     implementation(libs.androidx.core.ktx)
+
+    testImplementation(project(":core:testing"))
 }

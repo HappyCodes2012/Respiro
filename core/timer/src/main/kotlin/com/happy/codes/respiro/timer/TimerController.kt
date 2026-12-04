@@ -21,9 +21,9 @@ import kotlinx.coroutines.launch
 class TimerController(
     private val settings: SettingsRepository,
     private val scope: CoroutineScope,
-    private val alarms: TimerAlarmScheduler,
-    private val notifications: TimerNotifications,
-    private val running: TimerRunningIndicator,
+    private val alarms: RestAlarm,
+    private val notifications: RestOverAlert,
+    private val running: RunningIndicator,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : RestTimerController {
     /** End time of the rest we already rang for: the alarm and the service may both report it. */

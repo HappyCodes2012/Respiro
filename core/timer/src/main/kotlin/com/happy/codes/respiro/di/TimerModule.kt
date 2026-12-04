@@ -2,6 +2,7 @@ package com.happy.codes.respiro.di
 
 import com.happy.codes.respiro.domain.repository.RestTimerController
 import com.happy.codes.respiro.domain.repository.SettingsRepository
+import com.happy.codes.respiro.timer.NotificationChannelsInitializer
 import com.happy.codes.respiro.timer.TimerAlarmScheduler
 import com.happy.codes.respiro.timer.TimerController
 import com.happy.codes.respiro.timer.TimerNotifications
@@ -22,12 +23,11 @@ interface TimerModule {
     @Binds
     fun restTimer(impl: TimerController): RestTimerController
 
-    companion object {
-        @Provides
-        @IntoSet
-        fun notificationChannels(notifications: TimerNotifications): AppInitializer =
-            AppInitializer(notifications::createChannels)
+    @Binds
+    @IntoSet
+    fun notificationChannels(impl: NotificationChannelsInitializer): AppInitializer
 
+    companion object {
         /** Provided rather than @Inject-constructed: its wall clock is a plain function for tests. */
         @Provides
         @Singleton

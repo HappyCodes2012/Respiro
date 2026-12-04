@@ -20,7 +20,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class TimerNotifications @Inject constructor(@ApplicationContext private val context: Context) {
+class TimerNotifications @Inject constructor(@ApplicationContext private val context: Context) : RestOverAlert {
 
     private val manager = NotificationManagerCompat.from(context)
 
@@ -80,7 +80,7 @@ class TimerNotifications @Inject constructor(@ApplicationContext private val con
             .setContentIntent(openAppIntent())
             .build()
 
-    fun showDone() {
+    override fun showDone() {
         manager.cancel(ID_RUNNING)
         val n = NotificationCompat.Builder(context, CHANNEL_DONE)
             .setSmallIcon(R.drawable.ic_stat_timer)
@@ -97,7 +97,7 @@ class TimerNotifications @Inject constructor(@ApplicationContext private val con
 
     fun cancelRunning() = manager.cancel(ID_RUNNING)
 
-    fun cancelDone() = manager.cancel(ID_DONE)
+    override fun cancelDone() = manager.cancel(ID_DONE)
 
     private fun notifySafely(id: Int, notification: android.app.Notification) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

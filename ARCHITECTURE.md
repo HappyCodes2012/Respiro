@@ -43,7 +43,8 @@ build-logic/         Convention plugins (respiro.*)
 ## Start-up
 
 Modules contribute `AppInitializer`s with `@IntoSet` (billing connects to Play, the timer
-creates notification channels); `RespiroApplication` runs them all in `onCreate`.
+creates notification channels and refreshes their names whenever an activity is created, so they
+follow an in-app language change); `RespiroApplication` runs them all in `onCreate`.
 
 ## Resources
 

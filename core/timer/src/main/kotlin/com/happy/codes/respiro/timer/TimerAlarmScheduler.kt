@@ -11,7 +11,7 @@ import javax.inject.Singleton
 
 /** Schedules the "rest over" alarm. Exact when allowed, otherwise the closest inexact fallback. */
 @Singleton
-class TimerAlarmScheduler @Inject constructor(@ApplicationContext private val context: Context) {
+class TimerAlarmScheduler @Inject constructor(@ApplicationContext private val context: Context) : RestAlarm {
 
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
 
@@ -22,7 +22,7 @@ class TimerAlarmScheduler @Inject constructor(@ApplicationContext private val co
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    fun schedule(atEpochMs: Long) {
+    override fun schedule(atEpochMs: Long) {
         val pi = pendingIntent()
         val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
         try {
@@ -37,7 +37,7 @@ class TimerAlarmScheduler @Inject constructor(@ApplicationContext private val co
         }
     }
 
-    fun cancel() = alarmManager.cancel(pendingIntent())
+    override fun cancel() = alarmManager.cancel(pendingIntent())
 
     private companion object {
         const val REQUEST_CODE = 1001
