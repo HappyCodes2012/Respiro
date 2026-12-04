@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -42,16 +43,17 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.happy.codes.respiro.LocalAppContainer
+import com.happy.codes.respiro.BuildConfig
 import com.happy.codes.respiro.R
+import com.happy.codes.respiro.core.designsystem.R as DesignR
+import com.happy.codes.respiro.core.ui.R as UiR
 import com.happy.codes.respiro.ui.paywall.ProFeature
 import com.happy.codes.respiro.ads.GatedBanner
-import com.happy.codes.respiro.billing.BillingMessage
-import com.happy.codes.respiro.data.UserSettings
+import com.happy.codes.respiro.domain.BillingMessage
 import com.happy.codes.respiro.domain.Lift
 import com.happy.codes.respiro.domain.LogEntry
-import com.happy.codes.respiro.domain.LogStats
 import com.happy.codes.respiro.domain.TimerState
 import com.happy.codes.respiro.domain.Weights
 import com.happy.codes.respiro.ui.components.NavItem
@@ -72,14 +74,13 @@ import com.happy.codes.respiro.ui.settings.SettingsScreen
 import com.happy.codes.respiro.ui.theme.RespiroColors
 import com.happy.codes.respiro.ui.theme.RespiroMotion
 import com.happy.codes.respiro.ui.timer.TimerScreen
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
-    TIMER(R.string.tab_timer, R.drawable.ic_timer),
-    PLATES(R.string.tab_plates, R.drawable.ic_plates),
-    ONE_RM(R.string.tab_one_rm, R.drawable.ic_one_rm),
-    LOG(R.string.tab_log, R.drawable.ic_log),
+    TIMER(R.string.tab_timer, DesignR.drawable.ic_timer),
+    PLATES(R.string.tab_plates, DesignR.drawable.ic_plates),
+    ONE_RM(R.string.tab_one_rm, DesignR.drawable.ic_one_rm),
+    LOG(R.string.tab_log, DesignR.drawable.ic_log),
 }
 
 enum class Overlay { SETTINGS, PAYWALL, BARS, WARMUP_SCHEME, LIFTS }
@@ -116,8 +117,8 @@ private fun BillingMessage.text(): Int = when (this) {
 }
 
 @Composable
-fun RespiroAppUi() {
-    val container = LocalAppContainer.current
+fun RespiroAppUi(viewModel: AppViewModel = hiltViewModel()) {
+    val ui by viewModel.uiState.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.TIMER) }
     var overlays by rememberSaveable { mutableStateOf(listOf<Overlay>()) }
     val top = overlays.lastOrNull()
@@ -125,18 +126,17 @@ fun RespiroAppUi() {
     BackHandler(enabled = top != null, onBack = goBack)
 
     val snackbar = remember { SnackbarHostState() }
-    val message by container.billing.message.collectAsStateWithLifecycle()
+    val message = ui.billingMessage
     val messageText = message?.let { stringResource(it.text()) }
     LaunchedEffect(message, messageText) {
         if (messageText != null) {
-            container.billing.consumeMessage()
+            viewModel.consumeBillingMessage()
             snackbar.showSnackbar(messageText)
         }
     }
 
     // "Rest over" takes over the app bar and content with the accent colour.
-    val timerState by container.timerController.state.collectAsStateWithLifecycle()
-    val takeover = top == null && tab == Tab.TIMER && timerState is TimerState.Finished
+    val takeover = top == null && tab == Tab.TIMER && ui.timer is TimerState.Finished
     val ground by animateColorAsState(
         if (takeover) RespiroColors.Accent else RespiroColors.Ground,
         RespiroMotion.eased(RespiroMotion.LONG),
@@ -167,21 +167,49 @@ fun RespiroAppUi() {
     // Log: the quick-entry sheet lives here so any tab can open it.
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
-    val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
-    val isPro by container.billing.isPro.collectAsStateWithLifecycle()
+    val settings = ui.settings
+    val isPro = ui.isPro
     var logLift by rememberSaveable { mutableStateOf(Lift.SQUAT) }
     var logDraft by remember { mutableStateOf<LogDraft?>(null) }
     var prFlash by remember { mutableStateOf<PrFlash?>(null) }
     var platesLoad by rememberSaveable { mutableStateOf<Long?>(null) }
     val openLog = { lift: Lift -> logDraft = LogDraft(lift, unit = settings.unit) }
     val logStep = (settings.platesFor(isPro).filter { it.pairs > 0 }.minOfOrNull { it.weight } ?: Weights.fromUnits(1.25)) * 2
-    val deleteSet = { entry: LogEntry ->
-        scope.launch {
-            container.log.delete(entry.id)
-            val undo = snackbar.showSnackbar(resources.getString(R.string.log_deleted), resources.getString(R.string.tray_undo), withDismissAction = false)
-            if (undo == SnackbarResult.ActionPerformed) container.log.restore(entry)
+    val deleteSet = { entry: LogEntry -> viewModel.delete(entry) }
+
+    // One-shot results from the view model: snackbars, Undo and the PR moment.
+    // The collector outlives recompositions, so it reads the latest tab, overlay and unit.
+    val currentTab by rememberUpdatedState(tab)
+    val currentTop by rememberUpdatedState(top)
+    val currentUnit by rememberUpdatedState(settings.unit)
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is AppEvent.Deleted -> scope.launch {
+                    val undo = snackbar.showSnackbar(resources.getString(R.string.log_deleted), resources.getString(UiR.string.tray_undo), withDismissAction = false)
+                    if (undo == SnackbarResult.ActionPerformed) viewModel.undoDelete(event.entry)
+                }
+                is AppEvent.Repeated -> {
+                    logLift = event.lift
+                    scope.launch { snackbar.showSnackbar(resources.getQuantityString(R.plurals.log_saved, 1, 1)) }
+                }
+                is AppEvent.Logged -> {
+                    val logged = event.result
+                    val unit = currentUnit
+                    logLift = event.lift
+                    // Only the first of several identical sets beats the old best.
+                    if (logged.isPr) prFlash = PrFlash(event.lift, logged.ids.take(1).toSet(), logged.previousBest, main = logged.entry.isMain)
+                    if (currentTab != Tab.LOG || currentTop != null) {
+                        val text = if (logged.isPr) {
+                            resources.getString(R.string.log_saved_pr, e1rmText(resources, logged.entry.e1rm(unit) ?: 0.0, unit))
+                        } else {
+                            resources.getQuantityString(R.plurals.log_saved, event.sets, event.sets)
+                        }
+                        scope.launch { snackbar.showSnackbar(text) }
+                    }
+                }
+            }
         }
-        Unit
     }
 
     Scaffold(
@@ -193,8 +221,8 @@ fun RespiroAppUi() {
                 title = when (top) {
                     null -> null
                     Overlay.SETTINGS -> stringResource(R.string.settings_title)
-                    Overlay.PAYWALL -> stringResource(R.string.settings_pro)
-                    Overlay.BARS -> stringResource(R.string.bars_title)
+                    Overlay.PAYWALL -> stringResource(UiR.string.settings_pro)
+                    Overlay.BARS -> stringResource(UiR.string.bars_title)
                     Overlay.WARMUP_SCHEME -> stringResource(R.string.scheme_title)
                     Overlay.LIFTS -> stringResource(R.string.lifts_title)
                 },
@@ -214,7 +242,7 @@ fun RespiroAppUi() {
                     .then(if (top != null) Modifier.navigationBarsPadding() else Modifier),
             ) {
                 // Banners never cover content: they sit above the nav bar, below every screen's controls.
-                if (top != Overlay.PAYWALL) GatedBanner()
+                if (top != Overlay.PAYWALL && ui.showBanner) GatedBanner(BuildConfig.BANNER_AD_UNIT_ID)
                 if (top == null) {
                     val items = Tab.entries.map { NavItem(stringResource(it.label), it.icon) }
                     RespiroNavBar(items, selected = tab.ordinal, onSelect = { tab = Tab.entries[it] })
@@ -241,11 +269,7 @@ fun RespiroAppUi() {
                                 if (last == null) {
                                     openLog(logLift)
                                 } else {
-                                    scope.launch {
-                                        container.log.repeat(last)
-                                        logLift = last.lift
-                                        snackbar.showSnackbar(resources.getQuantityString(R.plurals.log_saved, 1, 1))
-                                    }
+                                    viewModel.repeat(last)
                                 }
                             },
                             modifier = modifier,
@@ -287,6 +311,8 @@ fun RespiroAppUi() {
                     onOpenBars = { open(Overlay.BARS) },
                     onOpenScheme = { open(Overlay.WARMUP_SCHEME) },
                     onOpenLifts = { open(Overlay.LIFTS) },
+                    versionName = BuildConfig.VERSION_NAME,
+                    showDebugTools = BuildConfig.DEBUG,
                     modifier = modifier,
                 )
                 Overlay.PAYWALL -> PaywallScreen(paywallFeature, modifier)
@@ -303,32 +329,14 @@ fun RespiroAppUi() {
             step = logStep,
             isPro = isPro,
             variations = { lift -> settings.variationsFor(isPro, lift) },
-            log = container.log,
+            lastSet = viewModel::lastSet,
             onSave = { new ->
                 logDraft = null
-                scope.launch {
-                    val unit = settings.unit
-                    val history = container.log.lift(new.lift).first()
-                    val candidate = LogEntry(0, new.lift, new.weight, new.unit, new.reps, new.rpeHalves, null, container.log.today(), 0, new.variation)
-                    val isPr = LogStats.isE1rmPr(history, candidate, unit)
-                    val previousBest = if (candidate.isMain) LogStats.bestByLift(history, unit)[new.lift] else null
-                    val ids = container.log.add(new)
-                    logLift = new.lift
-                    // Only the first of several identical sets beats the old best.
-                    if (isPr) prFlash = PrFlash(new.lift, ids.take(1).toSet(), previousBest, main = candidate.isMain)
-                    if (tab != Tab.LOG || top != null) {
-                        val text = if (isPr) {
-                            resources.getString(R.string.log_saved_pr, e1rmText(resources, candidate.e1rm(unit) ?: 0.0, unit))
-                        } else {
-                            resources.getQuantityString(R.plurals.log_saved, new.sets, new.sets)
-                        }
-                        snackbar.showSnackbar(text)
-                    }
-                }
+                viewModel.log(new)
             },
             onUpdate = { entry ->
                 logDraft = null
-                scope.launch { container.log.update(entry) }
+                viewModel.update(entry)
             },
             onDismiss = { logDraft = null },
         )

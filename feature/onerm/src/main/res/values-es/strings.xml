@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1RM -->
+    <string name="orm_weight_label">Peso levantado</string>
+    <string name="orm_reps_label">Repeticiones</string>
+    <string name="orm_reps_invalid">Entre 1 y %1$d</string>
+    <string name="orm_hint">Introduce un peso y las repeticiones que hiciste con él.</string>
+    <string name="orm_log_this">Registrar esta serie</string>
+    <string name="orm_formulas">Por fórmula</string>
+    <string name="orm_percent_table">Porcentajes de entrenamiento</string>
+    <string name="orm_estimated">1RM estimado</string>
+    <string name="orm_unreliable">Las estimaciones con más de %1$d repeticiones son menos precisas.</string>
+</resources>

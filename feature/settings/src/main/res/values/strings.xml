@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_units">Units</string>
+    <string name="settings_unit_label">Weight unit</string>
+    <string name="settings_units_note">Changing units resets the bar and plates.</string>
+    <string name="settings_timer">Timer</string>
+    <string name="settings_keep_screen_on">Keep screen on while resting</string>
+    <string name="settings_alert_sound">Alert sound and vibration</string>
+    <string name="settings_presets">Timer presets</string>
+    <string name="settings_plates">Plate inventory</string>
+    <!-- Settings: plates tools -->
+    <string name="settings_plates_tools">Plates</string>
+    <string name="settings_collars">Competition collars</string>
+    <string name="settings_collars_note">%1$s each, added to the load</string>
+    <string name="settings_comp_colors">Competition plate colours</string>
+    <string name="settings_comp_colors_note">IPF colours for kg plates</string>
+    <string name="settings_saved_bars">Saved bars</string>
+    <string name="settings_saved_bars_note">Safety squat, trap bar and more</string>
+    <string name="settings_warmup">Warm-up schemes</string>
+    <string name="settings_warmup_note">Build your own ramps</string>
+    <string name="settings_log_group">Log</string>
+    <string name="settings_offer_log">Offer to log a set after rest</string>
+    <string name="settings_offer_log_note">Adds a Log set button when the timer ends</string>
+    <string name="settings_custom_lifts">Custom lifts</string>
+    <string name="settings_custom_lifts_note">Variations such as pause bench</string>
+    <string name="settings_export">Export log as CSV</string>
+    <string name="settings_export_note">Share your full history</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_pro_active">Pro is active. Thank you!</string>
+    <string name="settings_get_pro">Get Respiro Pro</string>
+    <string name="settings_privacy">Ad privacy options</string>
+    <string name="settings_debug_pro">Simulate Pro (debug builds only)</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_bar_weight">Bar weight</string>
+    <string name="settings_pro_locked">Available with Respiro Pro</string>
+    <string name="settings_remove_cd">Remove %1$s</string>
+    <string name="settings_presets_add_label">Seconds</string>
+    <string name="settings_fewer_pairs_cd">Fewer pairs</string>
+    <string name="settings_more_pairs_cd">More pairs</string>
+    <plurals name="settings_pairs">
+        <item quantity="one">%d pair</item>
+        <item quantity="other">%d pairs</item>
+    </plurals>
+    <string name="settings_plate_weight_label">Plate weight</string>
+    <string name="settings_plates_reset">Restore defaults</string>
+    <string name="settings_language_system">System default</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_spanish" translatable="false">Español</string>
+</resources>

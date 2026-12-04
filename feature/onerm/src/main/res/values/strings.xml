@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1RM -->
+    <string name="orm_weight_label">Weight lifted</string>
+    <string name="orm_reps_label">Reps</string>
+    <string name="orm_reps_invalid">Between 1 and %1$d</string>
+    <string name="orm_hint">Enter a weight and the reps you did with it.</string>
+    <string name="orm_log_this">Log this set</string>
+    <string name="orm_formulas">By formula</string>
+    <string name="orm_percent_table">Training percentages</string>
+    <string name="orm_estimated">Estimated 1RM</string>
+    <string name="orm_unreliable">Estimates above %1$d reps are less accurate.</string>
+    <string name="orm_epley" translatable="false">Epley</string>
+    <string name="orm_brzycki" translatable="false">Brzycki</string>
+    <string name="orm_lombardi" translatable="false">Lombardi</string>
+</resources>

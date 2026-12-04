@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_units">Unidades</string>
+    <string name="settings_unit_label">Unidad de peso</string>
+    <string name="settings_units_note">Cambiar de unidad restablece la barra y los discos.</string>
+    <string name="settings_timer">Temporizador</string>
+    <string name="settings_keep_screen_on">Mantener la pantalla encendida al descansar</string>
+    <string name="settings_alert_sound">Sonido y vibración del aviso</string>
+    <string name="settings_presets">Tiempos predefinidos</string>
+    <string name="settings_plates">Inventario de discos</string>
+    <!-- Ajustes: herramientas de discos -->
+    <string name="settings_plates_tools">Discos</string>
+    <string name="settings_collars">Collarines de competición</string>
+    <string name="settings_collars_note">%1$s cada uno, se suman a la carga</string>
+    <string name="settings_comp_colors">Colores de competición</string>
+    <string name="settings_comp_colors_note">Colores IPF para discos en kg</string>
+    <string name="settings_saved_bars">Barras guardadas</string>
+    <string name="settings_saved_bars_note">Safety squat, barra hexagonal y más</string>
+    <string name="settings_warmup">Esquemas de calentamiento</string>
+    <string name="settings_warmup_note">Crea tus propias rampas</string>
+    <string name="settings_log_group">Registro</string>
+    <string name="settings_offer_log">Ofrecer registrar una serie tras el descanso</string>
+    <string name="settings_offer_log_note">Añade un botón Registrar serie al terminar el descanso</string>
+    <string name="settings_custom_lifts">Ejercicios personalizados</string>
+    <string name="settings_custom_lifts_note">Variantes como banca con pausa</string>
+    <string name="settings_export">Exportar registro en CSV</string>
+    <string name="settings_export_note">Comparte todo tu historial</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_pro_active">Pro está activo. ¡Gracias!</string>
+    <string name="settings_get_pro">Obtener Respiro Pro</string>
+    <string name="settings_privacy">Opciones de privacidad de anuncios</string>
+    <string name="settings_debug_pro">Simular Pro (solo versiones de depuración)</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_bar_weight">Peso de la barra</string>
+    <string name="settings_pro_locked">Disponible con Respiro Pro</string>
+    <string name="settings_remove_cd">Quitar %1$s</string>
+    <string name="settings_presets_add_label">Segundos</string>
+    <string name="settings_fewer_pairs_cd">Menos pares</string>
+    <string name="settings_more_pairs_cd">Más pares</string>
+    <plurals name="settings_pairs">
+        <item quantity="one">%d par</item>
+        <item quantity="many">%d pares</item>
+        <item quantity="other">%d pares</item>
+    </plurals>
+    <string name="settings_plate_weight_label">Peso del disco</string>
+    <string name="settings_plates_reset">Restaurar predeterminados</string>
+    <string name="settings_language_system">Predeterminado del sistema</string>
+</resources>

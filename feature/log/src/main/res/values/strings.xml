@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_edit_title">Edit set</string>
+    <string name="log_close_cd">Close</string>
+    <string name="log_weight">Weight</string>
+    <string name="log_error_weight">Enter a weight above 0 %1$s to save this set.</string>
+    <string name="log_reps">Reps</string>
+    <string name="log_sets">Sets</string>
+    <string name="log_rpe_optional">RPE · optional</string>
+    <string name="log_rpe_e1rm">By RPE: %1$s</string>
+    <string name="log_note">Note (optional)</string>
+    <string name="log_repeat_last">Repeat last</string>
+    <string name="log_save">Save set</string>
+    <string name="log_save_changes">Save changes</string>
+    <string name="log_variations_cd">Variation</string>
+    <string name="log_less_cd">Fewer %1$s</string>
+    <string name="log_more_cd">More %1$s</string>
+    <!-- Log -->
+    <string name="log_tab_history">History</string>
+    <string name="log_tab_progress">Progress</string>
+    <!-- Log: Pro -->
+    <string name="log_tab_meet">Meet</string>
+    <string name="log_empty_squat">No squat sets yet</string>
+    <string name="log_empty_bench">No bench sets yet</string>
+    <string name="log_empty_deadlift">No deadlift sets yet</string>
+    <string name="log_empty_body">Log a set and Respiro estimates your max, flags PRs and tracks your trend. Logging is always free.</string>
+    <string name="log_first_set">Log first set</string>
+    <string name="log_estimate_1rm">Estimate a max in 1RM</string>
+    <string name="log_history_cd">Set history</string>
+    <string name="log_best_cd">Best estimated max</string>
+    <string name="log_best_e1rm">Best e1RM</string>
+    <string name="log_heaviest">Heaviest %1$s × %2$d</string>
+    <string name="log_new_pr">New PR</string>
+    <string name="log_today">Today · %1$s</string>
+    <plurals name="log_sets_count">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <string name="log_row_cd">%1$s for %2$d reps, estimated max %3$s</string>
+    <string name="log_row_pr_cd">Personal record</string>
+    <string name="log_rpe">RPE %1$s</string>
+    <string name="log_pr_short" translatable="false">PR</string>
+    <string name="log_menu_load">Load %1$s in Plates</string>
+    <string name="log_menu_edit">Edit set</string>
+    <string name="log_menu_delete">Delete set</string>
+    <string name="scores_title">Estimated total and scores</string>
+    <string name="scores_body">Body</string>
+    <string name="scores_male">Male</string>
+    <string name="scores_female">Female</string>
+    <string name="scores_need_lifts">Log squat, bench and deadlift to see your estimated total.</string>
+    <string name="scores_estimated_total">estimated total</string>
+    <string name="scores_need_body">Enter your bodyweight to see your scores.</string>
+    <string name="scores_locked_title">Total and scores</string>
+    <string name="meet_title">Meet attempt planner</string>
+    <string name="meet_locked_note">9 attempts with plates for each</string>
+    <string name="meet_equipment">Bar 20 kg · collars 2.5 kg</string>
+    <string name="meet_need_max">Log %1$s to plan your attempts.</string>
+    <string name="meet_opener">Opener</string>
+    <string name="meet_second">Second</string>
+    <string name="meet_third">Third</string>
+    <string name="meet_projected">Projected total · %1$d of 3</string>
+    <string name="meet_federation">%1$s · kg · %2$s steps</string>
+    <string name="meet_attempt_cd">Attempt %1$d</string>
+    <string name="meet_plates">%1$s / side</string>
+    <string name="lifts_note">Variations get their own PRs. Only the competition lift counts for your max, chart, scores and meet.</string>
+    <string name="lifts_built_in">Built in</string>
+    <string name="lifts_add_squat">Add squat variation</string>
+    <string name="lifts_add_bench">Add bench variation</string>
+    <string name="lifts_add_deadlift">Add deadlift variation</string>
+    <string name="log_range_1m">1M</string>
+    <string name="log_range_3m">3M</string>
+    <string name="log_range_6m">6M</string>
+    <string name="log_range_1y">1Y</string>
+    <string name="log_range_all">All</string>
+    <!-- Log: progress -->
+    <string name="log_progress_title">e1RM · %1$s</string>
+    <plurals name="log_change_days">
+        <item quantity="one">%1$s · %2$d day</item>
+        <item quantity="other">%1$s · %2$d days</item>
+    </plurals>
+    <string name="log_progress_empty">Log %1$s on two different days to see your trend.</string>
+    <string name="log_chart_cd">%1$s estimated max went from %2$s to %3$s</string>
+</resources>

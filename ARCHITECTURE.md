@@ -1,0 +1,74 @@
+# Respiro architecture
+
+Clean Architecture split into Gradle modules, wired with Hilt.
+
+```
+:app                 Application, MainActivity, navigation shell, AppViewModel
+ ├─ :feature:timer   :feature:plates   :feature:onerm   :feature:log   :feature:settings   :feature:paywall
+ │     screens + @HiltViewModels; see only :core:domain, :core:ui, :core:designsystem, :core:common
+ ├─ :core:datastore  SettingsRepository over Preferences DataStore
+ ├─ :core:database   LogRepository over Room (+ schemas, migration tests), CSV LogExporter
+ ├─ :core:billing    EntitlementRepository + PurchaseLauncher over Play Billing
+ ├─ :core:ads        AdsConsent (UMP + AdMob) and the GatedBanner composable
+ ├─ :core:timer      RestTimerController: alarm, foreground service, notifications, receivers
+ ├─ :core:ui         Shared UI helpers: formatting, lift labels/chips, WeightStepper, ProFeature
+ ├─ :core:designsystem  Theme, motion, components, fonts, icons
+ ├─ :core:common     DI qualifiers, app scope/dispatchers/clock, Activity-bound contracts,
+ │                   AppInitializer, notification channel ids
+ ├─ :core:domain     Pure Kotlin: models, calculators, repository interfaces, use cases
+ └─ :core:testing    Test fakes (domain test fixtures), MainDispatcherRule, FakeAdsConsent
+build-logic/         Convention plugins (respiro.*)
+```
+
+## Rules
+
+- **Dependencies point inwards.** `:core:domain` depends on nothing in the project. Data
+  modules (`datastore`, `database`, `billing`, `ads`, `timer`) implement domain contracts
+  and bind them with Hilt `@Binds` in their own `di/` module.
+- **Features never depend on data modules or on each other.** `respiro.android.feature`
+  fails the build if one does. A feature that needs something new gets a contract in
+  `:core:domain` (or `:core:common` when it needs an `Activity`), implemented in a core module.
+- **Only `:app` sees everything.** It is where the graph is assembled and where features are
+  connected through navigation callbacks.
+
+## Layers inside a feature
+
+- `XScreen(..., viewModel = hiltViewModel())` collects one `StateFlow<XUiState>` with
+  `collectAsStateWithLifecycle()`; sub-composables take state and callbacks only.
+- `XViewModel` combines repository flows with `stateInUi()` (WhileSubscribed 5 s) and exposes
+  plain intent functions that write through `viewModelScope`.
+- One-shot results (snackbars, the PR moment) are events on a `Channel`, collected once by the shell.
+- Use cases exist only where there is logic to own (`LogSetsUseCase`); no pass-through use cases.
+
+## Start-up
+
+Modules contribute `AppInitializer`s with `@IntoSet` (billing connects to Play, the timer
+creates notification channels); `RespiroApplication` runs them all in `onCreate`.
+
+## Resources
+
+Each module owns its resources, with namespace `com.happy.codes.respiro.<core|feature>.<name>`.
+Kotlin packages were kept as they were (`com.happy.codes.respiro.ui.log`, `...data`, ...), so a
+package can span modules. A file using another module's resources imports that module's R
+with an alias: `import com.happy.codes.respiro.core.designsystem.R as DesignR`.
+
+Every Android module applies the translation lint rules (`MissingTranslation`,
+`ExtraTranslation`, `MissingQuantity` as errors): each string must exist in English and Spanish
+in the module that owns it.
+
+## Tests
+
+| Where | What |
+|---|---|
+| `:core:domain` `src/test` | Calculators and use cases (JUnit 4) |
+| `:core:domain` `src/testFixtures` | In-memory fakes for every repository contract |
+| `:feature:*`, `:app` `src/test` | ViewModels with fakes, `MainDispatcherRule`, Turbine |
+| `:core:datastore` `src/test` | Settings encoding |
+| `:core:database` `src/androidTest` | Room repository and migrations (in-memory DB) |
+
+Library modules without `src/androidTest` build no test APK.
+
+```bash
+./gradlew test lint assembleDebug
+./gradlew connectedDebugAndroidTest
+```

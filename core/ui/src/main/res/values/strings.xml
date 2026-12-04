@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Units and generic formats (not translated) -->
+    <string name="unit_kg" translatable="false">kg</string>
+    <string name="unit_lb" translatable="false">lb</string>
+    <string name="weight_with_unit" translatable="false">%1$s %2$s</string>
+    <!-- Paywall: groups and new rows -->
+    <string name="paywall_group_general">General</string>
+    <string name="paywall_group_timer_plates">Timer and Plates</string>
+    <string name="paywall_group_log">Log</string>
+    <string name="paywall_benefit_no_ads">No ads</string>
+    <string name="paywall_benefit_support">Support an independent developer</string>
+    <string name="paywall_benefit_presets">Custom timer presets</string>
+    <string name="paywall_benefit_plates">Your own plate inventory</string>
+    <string name="paywall_benefit_session_bars">Saved bars and session plan</string>
+    <string name="paywall_benefit_comp_colors">Competition plate colours</string>
+    <string name="paywall_benefit_warmup">Custom warm-up schemes</string>
+    <string name="paywall_part_warmup">Built-in scheme is free</string>
+    <string name="paywall_benefit_scores">Scores (DOTS / IPF GL / Wilks)</string>
+    <string name="paywall_benefit_meet">Meet attempt planner</string>
+    <string name="paywall_benefit_rpe">e1RM from RPE</string>
+    <string name="paywall_benefit_lifts_csv">Custom lifts and CSV export</string>
+    <string name="paywall_part_lifts">Squat, bench, deadlift are free</string>
+    <string name="tray_undo">Undo</string>
+    <string name="settings_pro">Respiro Pro</string>
+    <!-- Plates: bars -->
+    <string name="bars_title">Saved bars</string>
+    <string name="plates_decrease_cd">Decrease by %1$s</string>
+    <string name="plates_increase_cd">Increase by %1$s</string>
+    <string name="lift_squat">Squat</string>
+    <string name="lift_bench">Bench</string>
+    <string name="lift_deadlift">Deadlift</string>
+    <string name="log_lifts_cd">Lift</string>
+    <string name="log_set">Log set</string>
+    <string name="warmup_reps">%1$s × %2$d</string>
+    <string name="plates_invalid">Enter a valid number</string>
+    <string name="bars_delete_cd">Delete %1$s</string>
+    <string name="percent_value" translatable="false">%1$d%%</string>
+    <string name="settings_add">Add</string>
+    <string name="settings_restore">Restore purchase</string>
+</resources>

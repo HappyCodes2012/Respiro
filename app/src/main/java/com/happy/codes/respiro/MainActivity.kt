@@ -6,18 +6,32 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import com.happy.codes.respiro.domain.repository.EntitlementRepository
+import com.happy.codes.respiro.domain.repository.RestTimerController
+import com.happy.codes.respiro.domain.repository.SettingsRepository
+import com.happy.codes.respiro.timer.TimerNotifications
 import com.happy.codes.respiro.ui.RespiroAppUi
+import com.happy.codes.respiro.ui.platform.AdsConsent
 import com.happy.codes.respiro.ui.theme.RespiroTheme
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /** AppCompatActivity (not ComponentActivity) so in-app language switching works below Android 13. */
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    private val container: AppContainer
-        get() = (application as RespiroApplication).container
+    @Inject lateinit var timerNotifications: TimerNotifications
+
+    @Inject lateinit var settings: SettingsRepository
+
+    @Inject lateinit var entitlements: EntitlementRepository
+
+    @Inject lateinit var timer: RestTimerController
+
+    @Inject lateinit var adsConsent: AdsConsent
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Must run before super.onCreate: shows the ring splash, then switches to Theme.Respiro.
@@ -29,23 +43,21 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         // Refresh channel names in case the app language changed.
-        container.timerNotifications.createChannels()
+        timerNotifications.createChannels()
         lifecycleScope.launch {
             // Pro users never see ads, so don't bother them with the consent form.
-            if (!container.settings.current().proCached) container.ads.gatherConsent(this@MainActivity)
+            if (!settings.current().proCached) adsConsent.gatherConsent(this@MainActivity)
         }
         setContent {
             RespiroTheme {
-                CompositionLocalProvider(LocalAppContainer provides container) {
-                    RespiroAppUi()
-                }
+                RespiroAppUi()
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        container.timerController.tick()
-        lifecycleScope.launch { container.billing.refresh() }
+        timer.tick()
+        lifecycleScope.launch { entitlements.refresh() }
     }
 }

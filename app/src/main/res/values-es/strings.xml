@@ -5,105 +5,14 @@
     <string name="tab_plates">Discos</string>
     <string name="tab_one_rm">1RM</string>
     <string name="tab_log">Registro</string>
-    <string name="action_settings">Ajustes</string>
-    <string name="action_back">Atrás</string>
 
-    <!-- Timer -->
-    <string name="timer_status_ready">Listo</string>
-    <string name="timer_status_running">Descansando</string>
-    <string name="timer_status_paused">En pausa</string>
-    <string name="timer_status_finished">¡Descanso terminado!</string>
-    <string name="timer_start">Iniciar</string>
-    <string name="timer_pause">Pausar</string>
-    <string name="timer_resume">Reanudar</string>
-    <string name="timer_restart">Reiniciar</string>
-    <string name="timer_reset">Restablecer</string>
-    <string name="timer_minus_15_cd">Quitar 15 segundos</string>
-    <string name="timer_plus_15_cd">Añadir 15 segundos</string>
-    <string name="timer_presets_title">Inicio rápido</string>
-    <string name="timer_remaining_cd">Quedan %1$s</string>
-    <string name="timer_remaining_paused_cd">Quedan %1$s, en pausa</string>
 
-    <!-- Notifications -->
-    <string name="notif_channel_running">Temporizador de descanso activo</string>
-    <string name="notif_channel_running_desc">Muestra la cuenta atrás mientras descansas</string>
-    <string name="notif_channel_done">Descanso terminado</string>
-    <string name="notif_channel_done_desc">Te avisa cuando toca la siguiente serie</string>
-    <string name="notif_running_title">Descansando…</string>
-    <string name="notif_done_title">¡Descanso terminado!</string>
-    <string name="notif_done_text">Hora de la siguiente serie 💪</string>
 
-    <!-- Plate calculator -->
-    <string name="plates_target_label">Peso objetivo</string>
-    <string name="plates_invalid">Introduce un número válido</string>
-    <string name="plates_bar">Barra: %1$s</string>
-    <string name="plates_hint">Introduce el peso total que quieres en la barra.</string>
-    <string name="plates_below_bar">El objetivo pesa menos que la barra (%1$s).</string>
-    <string name="plates_bar_only">Solo la barra. No hacen falta discos.</string>
-    <string name="plates_loaded">Cargado</string>
-    <string name="plates_remainder">No se puede cargar exacto. Lo más cercano es %1$s (faltan %2$s).</string>
-    <string name="plates_decrease_cd">Reducir %1$s</string>
-    <string name="plates_increase_cd">Aumentar %1$s</string>
-    <string name="plates_drawing_cd">Barra cargada con %1$s por lado</string>
 
-    <!-- 1RM -->
-    <string name="orm_weight_label">Peso levantado</string>
-    <string name="orm_reps_label">Repeticiones</string>
-    <string name="orm_reps_invalid">Entre 1 y %1$d</string>
-    <string name="orm_hint">Introduce un peso y las repeticiones que hiciste con él.</string>
-    <string name="orm_estimated">1RM estimado</string>
-    <string name="orm_unreliable">Las estimaciones con más de %1$d repeticiones son menos precisas.</string>
-    <string name="orm_formulas">Por fórmula</string>
-    <string name="orm_percent_table">Porcentajes de entrenamiento</string>
 
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>
-    <string name="settings_units">Unidades</string>
-    <string name="settings_unit_label">Unidad de peso</string>
-    <string name="settings_units_note">Cambiar de unidad restablece la barra y los discos.</string>
-    <string name="settings_bar_weight">Peso de la barra</string>
-    <string name="settings_timer">Temporizador</string>
-    <string name="settings_keep_screen_on">Mantener la pantalla encendida al descansar</string>
-    <string name="settings_alert_sound">Sonido y vibración del aviso</string>
-    <string name="settings_presets">Tiempos predefinidos</string>
-    <string name="settings_presets_add_label">Segundos</string>
-    <string name="settings_add">Añadir</string>
-    <string name="settings_remove_cd">Quitar %1$s</string>
-    <string name="settings_plates">Inventario de discos</string>
-    <string name="settings_plate_weight_label">Peso del disco</string>
-    <string name="settings_plates_reset">Restaurar predeterminados</string>
-    <string name="settings_fewer_pairs_cd">Menos pares</string>
-    <string name="settings_more_pairs_cd">Más pares</string>
-    <plurals name="settings_pairs">
-        <item quantity="one">%d par</item>
-        <item quantity="many">%d pares</item>
-        <item quantity="other">%d pares</item>
-    </plurals>
-    <string name="settings_pro_locked">Disponible con Respiro Pro</string>
-    <string name="settings_language">Idioma</string>
-    <string name="settings_language_system">Predeterminado del sistema</string>
-    <string name="settings_pro">Respiro Pro</string>
-    <string name="settings_pro_active">Pro está activo. ¡Gracias!</string>
-    <string name="settings_get_pro">Obtener Respiro Pro</string>
-    <string name="settings_restore">Restaurar compra</string>
-    <string name="settings_privacy">Opciones de privacidad de anuncios</string>
-    <string name="settings_debug_pro">Simular Pro (solo versiones de depuración)</string>
-    <string name="settings_version">Versión %1$s</string>
 
-    <!-- Paywall -->
-    <string name="paywall_subtitle">Un solo pago. Para siempre.</string>
-    <string name="paywall_benefit_no_ads">Sin anuncios</string>
-    <string name="paywall_benefit_plates">Tu propio inventario de discos</string>
-    <string name="paywall_benefit_presets">Tiempos de descanso personalizados</string>
-    <string name="paywall_benefit_support">Apoya a un desarrollador independiente</string>
-    <string name="paywall_buy">Desbloquear por %1$s</string>
-    <string name="paywall_buy_no_price">Desbloquear Pro</string>
-    <string name="paywall_one_time">Compra única. Sin suscripción.</string>
-    <string name="paywall_active">Pro está activo. ¡Gracias por tu apoyo!</string>
-    <string name="paywall_free">Gratis</string>
-    <string name="paywall_included">Incluido</string>
-    <string name="paywall_not_included">No incluido</string>
-    <string name="paywall_compare_cd">Comparativa entre Gratis y Pro</string>
 
     <!-- Billing messages -->
     <string name="billing_pending">Tu pago está pendiente. Pro se activará cuando se complete.</string>
@@ -111,153 +20,14 @@
     <string name="billing_unavailable">Google Play no está disponible ahora mismo.</string>
     <string name="billing_restored_none">No se encontró ninguna compra anterior.</string>
     <string name="billing_thanks">¡Pro activado!</string>
-    <!-- Discos: modos -->
-    <string name="plates_modes_cd">Herramientas de discos</string>
-    <string name="plates_mode_calculator">Calculadora</string>
-    <string name="plates_mode_warmup">Calentamiento</string>
-    <string name="plates_mode_tray">Discos → Peso</string>
-    <string name="plates_mode_session">Sesión</string>
-    <string name="plates_collars">Collarines</string>
-    <plurals name="plates_per_side_count">
-        <item quantity="one">Por lado · %d disco</item>
-        <item quantity="many">Por lado · %d discos</item>
-        <item quantity="other">Por lado · %d discos</item>
-    </plurals>
-    <string name="plates_collar_each">collarín %1$s</string>
-    <string name="plates_breakdown_bar">Barra</string>
-    <string name="plates_breakdown_collars">Collarines</string>
-    <string name="plates_breakdown_plates">Discos</string>
-    <string name="plates_result_cd">Resultado</string>
 
-    <!-- Discos: calentamiento -->
-    <string name="warmup_work_label">Peso de trabajo</string>
-    <string name="warmup_standard">Esquema estándar</string>
-    <string name="warmup_ramp_title">Rampa hasta %1$s · por lado</string>
-    <string name="warmup_ramp_cd">Rampa de calentamiento</string>
-    <string name="warmup_edit">Editar esquema</string>
-    <string name="warmup_reps">%1$s × %2$d</string>
-    <string name="warmup_bar_only">Barra · solo barra</string>
-    <string name="warmup_step_plates">%1$d %% · %2$s</string>
-    <string name="warmup_step_no_plates">%1$d %% · solo barra</string>
-    <string name="warmup_hint">Introduce un peso de trabajo mayor que la barra para crear tu rampa.</string>
 
-    <!-- Discos: discos a peso -->
-    <string name="tray_loaded_cd">Barra cargada</string>
-    <string name="tray_tap_remove">Toca un disco de la barra para quitarlo</string>
-    <string name="tray_empty">Toca un disco de abajo para cargar la barra.</string>
-    <string name="tray_total">Total</string>
-    <string name="tray_formula">Barra %1$s + 2 × %2$s</string>
-    <plurals name="tray_plates_per_side">
-        <item quantity="one">%d disco por lado</item>
-        <item quantity="many">%d discos por lado</item>
-        <item quantity="other">%d discos por lado</item>
-    </plurals>
-    <string name="tray_add_hint">Toca para añadir un par (uno por lado)</string>
-    <string name="tray_add_cd">Añadir un par de %1$s</string>
-    <string name="tray_drawing_cd">Barra con %1$s por lado. Toca un disco para quitarlo.</string>
-    <string name="tray_undo">Deshacer</string>
-    <string name="tray_clear">Vaciar barra</string>
 
-    <!-- Discos: plan de sesión -->
-    <string name="session_current_cd">Serie actual</string>
-    <string name="session_list_cd">Series de la sesión</string>
-    <string name="session_set_of">Serie %1$d de %2$d</string>
-    <string name="session_per_side">Por lado:</string>
-    <string name="session_start">Inicio</string>
-    <string name="session_no_change">Sin cambios</string>
-    <string name="session_add">Añadir serie</string>
-    <string name="session_edit">Editar series</string>
-    <string name="session_done">Listo</string>
-    <string name="session_empty">Planifica tus series y mira qué poner o quitar de la barra entre cada una.</string>
-    <string name="session_weight_label">Peso</string>
-    <string name="session_reps_label">Reps</string>
-    <string name="session_remove_cd">Quitar la serie %1$d</string>
-    <string name="session_select_cd">Serie %1$d: %2$s a %3$d repeticiones</string>
 
-    <!-- Discos: barras -->
-    <string name="bars_title">Barras guardadas</string>
-    <string name="bars_manage">Añadir o editar barras</string>
-    <string name="bar_olympic">Barra olímpica</string>
-    <string name="bar_womens">Barra de mujeres</string>
-    <string name="bar_ssb">Safety squat</string>
-    <string name="bar_trap">Barra hexagonal</string>
-    <string name="bars_in_use">En uso</string>
-    <string name="bars_new">Nueva barra</string>
-    <string name="bars_name">Nombre</string>
-    <string name="bars_weight">Peso</string>
-    <string name="bars_save">Guardar barra</string>
-    <string name="bars_delete_cd">Eliminar %1$s</string>
 
     <!-- Discos: editor de calentamiento -->
     <string name="scheme_title">Esquema de calentamiento</string>
-    <string name="scheme_name">Nombre del esquema</string>
-    <string name="scheme_default_name">Mi rampa</string>
-    <string name="scheme_steps">Pasos · % del peso de trabajo y reps</string>
-    <string name="scheme_empty_bar">Barra vacía</string>
-    <string name="scheme_fixed">Fijo</string>
-    <string name="scheme_percent_of_work">% del trabajo</string>
-    <string name="scheme_percent_cd">Porcentaje del peso de trabajo, paso %1$d</string>
-    <string name="scheme_reps_cd">Repeticiones, paso %1$d</string>
-    <string name="scheme_add_step">Añadir paso</string>
-    <string name="scheme_remove_step_cd">Quitar el paso %1$d</string>
-    <string name="scheme_preview">Vista previa a %1$s</string>
-    <string name="scheme_reset">Restablecer</string>
-    <string name="scheme_save">Guardar esquema</string>
 
-    <!-- Ajustes: herramientas de discos -->
-    <string name="settings_plates_tools">Discos</string>
-    <string name="settings_collars">Collarines de competición</string>
-    <string name="settings_collars_note">%1$s cada uno, se suman a la carga</string>
-    <string name="settings_comp_colors">Colores de competición</string>
-    <string name="settings_comp_colors_note">Colores IPF para discos en kg</string>
-    <string name="settings_saved_bars">Barras guardadas</string>
-    <string name="settings_saved_bars_note">Safety squat, barra hexagonal y más</string>
-    <string name="settings_warmup">Esquemas de calentamiento</string>
-    <string name="settings_warmup_note">Crea tus propias rampas</string>
-    <!-- Registro -->
-    <string name="log_tab_history">Historial</string>
-    <string name="log_tab_progress">Progreso</string>
-    <string name="log_lifts_cd">Ejercicio</string>
-    <string name="lift_squat">Sentadilla</string>
-    <string name="lift_bench">Banca</string>
-    <string name="lift_deadlift">Peso muerto</string>
-    <string name="log_best_e1rm">Mejor 1RM est.</string>
-    <string name="log_best_cd">Mejor máximo estimado</string>
-    <string name="log_heaviest">Más pesada %1$s × %2$d</string>
-    <string name="log_new_pr">Nuevo PR</string>
-    <string name="log_today">Hoy · %1$s</string>
-    <plurals name="log_sets_count">
-        <item quantity="one">%d serie</item>
-        <item quantity="many">%d series</item>
-        <item quantity="other">%d series</item>
-    </plurals>
-    <string name="log_rpe">RPE %1$s</string>
-    <string name="log_history_cd">Historial de series</string>
-    <string name="log_row_cd">%1$s a %2$d repeticiones, máximo estimado %3$s</string>
-    <string name="log_row_pr_cd">Récord personal</string>
-    <string name="log_empty_squat">Aún no hay series de sentadilla</string>
-    <string name="log_empty_bench">Aún no hay series de banca</string>
-    <string name="log_empty_deadlift">Aún no hay series de peso muerto</string>
-    <string name="log_empty_body">Registra una serie y Respiro estimará tu máximo, marcará tus PR y seguirá tu progreso. Registrar es siempre gratis.</string>
-    <string name="log_first_set">Registrar primera serie</string>
-    <string name="log_estimate_1rm">Calcular un máximo en 1RM</string>
-    <string name="log_set">Registrar serie</string>
-    <string name="log_edit_title">Editar serie</string>
-    <string name="log_close_cd">Cerrar</string>
-    <string name="log_weight">Peso</string>
-    <string name="log_reps">Reps</string>
-    <string name="log_sets">Series</string>
-    <string name="log_less_cd">Menos %1$s</string>
-    <string name="log_more_cd">Más %1$s</string>
-    <string name="log_rpe_optional">RPE · opcional</string>
-    <string name="log_note">Nota (opcional)</string>
-    <string name="log_repeat_last">Repetir última</string>
-    <string name="log_save">Guardar serie</string>
-    <string name="log_save_changes">Guardar cambios</string>
-    <string name="log_error_weight">Introduce un peso mayor que 0 %1$s para guardar la serie.</string>
-    <string name="log_menu_load">Cargar %1$s en Discos</string>
-    <string name="log_menu_edit">Editar serie</string>
-    <string name="log_menu_delete">Eliminar serie</string>
     <string name="log_deleted">Serie eliminada</string>
     <plurals name="log_saved">
         <item quantity="one">Serie registrada</item>
@@ -266,88 +36,6 @@
     </plurals>
     <string name="log_saved_pr">Nuevo PR: máximo estimado de %1$s</string>
 
-    <!-- Registro: progreso -->
-    <string name="log_progress_title">1RM est. · %1$s</string>
-    <string name="log_range_1m">1M</string>
-    <string name="log_range_3m">3M</string>
-    <string name="log_range_6m">6M</string>
-    <string name="log_range_1y">1A</string>
-    <string name="log_range_all">Todo</string>
-    <plurals name="log_change_days">
-        <item quantity="one">%1$s · %2$d día</item>
-        <item quantity="many">%1$s · %2$d días</item>
-        <item quantity="other">%1$s · %2$d días</item>
-    </plurals>
-    <string name="log_progress_empty">Registra %1$s en dos días distintos para ver tu tendencia.</string>
-    <string name="log_chart_cd">El máximo estimado de %1$s pasó de %2$s a %3$s</string>
-    <!-- Enlaces entre pestañas -->
-    <string name="timer_log_detail">%1$s · %2$s × %3$d</string>
-    <string name="orm_log_this">Registrar esta serie</string>
-    <string name="plates_percent_button">% del máx</string>
-    <string name="plates_percent_title">Máx. del Registro</string>
-    <string name="plates_percent_type">Escribir peso</string>
-    <string name="plates_percent_line">%1$d %% de %2$s = %3$s → %4$s</string>
-    <string name="plates_percent_cd">Porcentaje del máximo</string>
-    <string name="plates_percent_empty_squat">Aún no hay máximo de sentadilla</string>
-    <string name="plates_percent_empty_bench">Aún no hay máximo de banca</string>
-    <string name="plates_percent_empty_deadlift">Aún no hay máximo de peso muerto</string>
-    <string name="plates_percent_empty_body">Registra una serie o calcula tu 1RM y los discos por porcentaje aparecerán aquí.</string>
-    <string name="plates_percent_1rm">Calcular en 1RM</string>
-    <string name="settings_log_group">Registro</string>
-    <string name="settings_offer_log">Ofrecer registrar una serie tras el descanso</string>
-    <string name="settings_offer_log_note">Añade un botón Registrar serie al terminar el descanso</string>
-    <!-- Registro: Pro -->
-    <string name="log_tab_meet">Competición</string>
-    <string name="scores_title">Total estimado y puntuaciones</string>
-    <string name="scores_locked_title">Total y puntuaciones</string>
-    <string name="scores_body">Peso corporal</string>
-    <string name="scores_male">Hombre</string>
-    <string name="scores_female">Mujer</string>
-    <string name="scores_estimated_total">total estimado</string>
-    <string name="scores_need_lifts">Registra sentadilla, banca y peso muerto para ver tu total estimado.</string>
-    <string name="scores_need_body">Introduce tu peso corporal para ver tus puntuaciones.</string>
-    <string name="meet_title">Planificador de intentos</string>
-    <string name="meet_locked_note">9 intentos con los discos de cada uno</string>
-    <string name="meet_federation">%1$s · kg · saltos de %2$s</string>
-    <string name="meet_equipment">Barra 20 kg · collarines 2,5 kg</string>
-    <string name="meet_need_max">Registra %1$s para planificar tus intentos.</string>
-    <string name="meet_opener">Apertura</string>
-    <string name="meet_second">Segundo</string>
-    <string name="meet_third">Tercero</string>
-    <string name="meet_attempt_cd">Intento %1$d</string>
-    <string name="meet_plates">%1$s / lado</string>
-    <string name="meet_projected">Total previsto · %1$d de 3</string>
-    <string name="log_rpe_e1rm">Según RPE: %1$s</string>
-    <string name="settings_export">Exportar registro en CSV</string>
-    <string name="settings_export_note">Comparte todo tu historial</string>
-    <string name="export_subject">Registro de entrenamiento de Respiro</string>
-    <string name="export_chooser">Compartir tu registro</string>
     <!-- Ejercicios personalizados -->
     <string name="lifts_title">Ejercicios</string>
-    <string name="lifts_built_in">Incluido</string>
-    <string name="lifts_add_squat">Añadir variante de sentadilla</string>
-    <string name="lifts_add_bench">Añadir variante de banca</string>
-    <string name="lifts_add_deadlift">Añadir variante de peso muerto</string>
-    <string name="lifts_note">Las variantes tienen sus propios PR. Solo el ejercicio de competición cuenta para tu máximo, gráfica, puntuaciones y competición.</string>
-    <string name="settings_custom_lifts">Ejercicios personalizados</string>
-    <string name="settings_custom_lifts_note">Variantes como banca con pausa</string>
-    <string name="log_variations_cd">Variante</string>
-    <!-- Pro: grupos y filas nuevas -->
-    <string name="paywall_group_general">General</string>
-    <string name="paywall_group_timer_plates">Descanso y Discos</string>
-    <string name="paywall_group_log">Registro</string>
-    <string name="paywall_benefit_session_bars">Barras guardadas y plan de sesión</string>
-    <string name="paywall_benefit_comp_colors">Colores de competición</string>
-    <string name="paywall_benefit_warmup">Esquemas de calentamiento propios</string>
-    <string name="paywall_part_warmup">El esquema estándar es gratis</string>
-    <string name="paywall_benefit_scores">Puntuaciones (DOTS / IPF GL / Wilks)</string>
-    <string name="paywall_benefit_meet">Planificador de intentos</string>
-    <string name="paywall_benefit_rpe">1RM estimado según RPE</string>
-    <string name="paywall_benefit_lifts_csv">Ejercicios propios y exportar CSV</string>
-    <string name="paywall_part_lifts">Sentadilla, banca y peso muerto son gratis</string>
-    <string name="paywall_partly">Parcialmente gratis</string>
-    <string name="paywall_in_pro">En Pro</string>
-    <string name="paywall_you_tapped">Lo que tocaste</string>
-    <string name="paywall_feature_banner">%1$s forma parte de Respiro Pro.</string>
-    <string name="paywall_feature_free_note">Tus series registradas siguen siendo gratis.</string>
 </resources>

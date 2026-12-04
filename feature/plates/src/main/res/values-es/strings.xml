@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_empty">Planifica tus series y mira qué poner o quitar de la barra entre cada una.</string>
+    <string name="session_list_cd">Series de la sesión</string>
+    <string name="session_add">Añadir serie</string>
+    <string name="session_done">Listo</string>
+    <string name="session_edit">Editar series</string>
+    <!-- Discos: plan de sesión -->
+    <string name="session_current_cd">Serie actual</string>
+    <string name="session_set_of">Serie %1$d de %2$d</string>
+    <string name="session_per_side">Por lado:</string>
+    <string name="plates_remainder">No se puede cargar exacto. Lo más cercano es %1$s (faltan %2$s).</string>
+    <string name="session_select_cd">Serie %1$d: %2$s a %3$d repeticiones</string>
+    <string name="session_remove_cd">Quitar la serie %1$d</string>
+    <string name="session_start">Inicio</string>
+    <string name="session_no_change">Sin cambios</string>
+    <string name="session_weight_label">Peso</string>
+    <string name="session_reps_label">Reps</string>
+    <!-- Plate calculator -->
+    <string name="plates_target_label">Peso objetivo</string>
+    <string name="plates_percent_button">% del máx</string>
+    <string name="plates_bar">Barra: %1$s</string>
+    <string name="plates_result_cd">Resultado</string>
+    <string name="plates_hint">Introduce el peso total que quieres en la barra.</string>
+    <string name="plates_below_bar">El objetivo pesa menos que la barra (%1$s).</string>
+    <string name="plates_bar_only">Solo la barra. No hacen falta discos.</string>
+    <string name="plates_drawing_cd">Barra cargada con %1$s por lado</string>
+    <plurals name="plates_per_side_count">
+        <item quantity="one">Por lado · %d disco</item>
+        <item quantity="many">Por lado · %d discos</item>
+        <item quantity="other">Por lado · %d discos</item>
+    </plurals>
+    <string name="plates_collar_each">collarín %1$s</string>
+    <string name="plates_loaded">Cargado</string>
+    <string name="bars_new">Nueva barra</string>
+    <string name="bars_name">Nombre</string>
+    <string name="bars_weight">Peso</string>
+    <string name="bars_save">Guardar barra</string>
+    <string name="bars_in_use">En uso</string>
+    <!-- Discos: discos a peso -->
+    <string name="tray_loaded_cd">Barra cargada</string>
+    <string name="tray_drawing_cd">Barra con %1$s por lado. Toca un disco para quitarlo.</string>
+    <string name="tray_empty">Toca un disco de abajo para cargar la barra.</string>
+    <string name="tray_tap_remove">Toca un disco de la barra para quitarlo</string>
+    <string name="tray_total">Total</string>
+    <string name="tray_formula">Barra %1$s + 2 × %2$s</string>
+    <plurals name="tray_plates_per_side">
+        <item quantity="one">%d disco por lado</item>
+        <item quantity="many">%d discos por lado</item>
+        <item quantity="other">%d discos por lado</item>
+    </plurals>
+    <string name="tray_add_hint">Toca para añadir un par (uno por lado)</string>
+    <string name="tray_add_cd">Añadir un par de %1$s</string>
+    <string name="tray_clear">Vaciar barra</string>
+    <string name="plates_mode_calculator">Calculadora</string>
+    <string name="plates_mode_warmup">Calentamiento</string>
+    <string name="plates_mode_tray">Discos → Peso</string>
+    <string name="plates_mode_session">Sesión</string>
+    <!-- Discos: modos -->
+    <string name="plates_modes_cd">Herramientas de discos</string>
+    <string name="plates_collars">Collarines</string>
+    <string name="plates_breakdown_bar">Barra</string>
+    <string name="plates_breakdown_collars">Collarines</string>
+    <string name="plates_breakdown_plates">Discos</string>
+    <string name="bar_olympic">Barra olímpica</string>
+    <string name="bar_womens">Barra de mujeres</string>
+    <string name="bar_ssb">Safety squat</string>
+    <string name="bar_trap">Barra hexagonal</string>
+    <string name="bars_manage">Añadir o editar barras</string>
+    <!-- Discos: calentamiento -->
+    <string name="warmup_work_label">Peso de trabajo</string>
+    <string name="warmup_standard">Esquema estándar</string>
+    <string name="warmup_ramp_cd">Rampa de calentamiento</string>
+    <string name="warmup_ramp_title">Rampa hasta %1$s · por lado</string>
+    <string name="warmup_edit">Editar esquema</string>
+    <string name="warmup_hint">Introduce un peso de trabajo mayor que la barra para crear tu rampa.</string>
+    <string name="scheme_default_name">Mi rampa</string>
+    <string name="warmup_bar_only">Barra · solo barra</string>
+    <string name="warmup_step_no_plates">%1$d %% · solo barra</string>
+    <string name="warmup_step_plates">%1$d %% · %2$s</string>
+    <string name="plates_percent_cd">Porcentaje del máximo</string>
+    <string name="plates_percent_title">Máx. del Registro</string>
+    <string name="plates_percent_type">Escribir peso</string>
+    <string name="plates_percent_line">%1$d %% de %2$s = %3$s → %4$s</string>
+    <string name="plates_percent_empty_squat">Aún no hay máximo de sentadilla</string>
+    <string name="plates_percent_empty_bench">Aún no hay máximo de banca</string>
+    <string name="plates_percent_empty_deadlift">Aún no hay máximo de peso muerto</string>
+    <string name="plates_percent_empty_body">Registra una serie o calcula tu 1RM y los discos por porcentaje aparecerán aquí.</string>
+    <string name="plates_percent_1rm">Calcular en 1RM</string>
+    <string name="scheme_name">Nombre del esquema</string>
+    <string name="scheme_steps">Pasos · % del peso de trabajo y reps</string>
+    <string name="scheme_add_step">Añadir paso</string>
+    <string name="scheme_preview">Vista previa a %1$s</string>
+    <string name="scheme_reset">Restablecer</string>
+    <string name="scheme_save">Guardar esquema</string>
+    <string name="scheme_empty_bar">Barra vacía</string>
+    <string name="scheme_fixed">Fijo</string>
+    <string name="scheme_percent_cd">Porcentaje del peso de trabajo, paso %1$d</string>
+    <string name="scheme_percent_of_work">% del trabajo</string>
+    <string name="scheme_reps_cd">Repeticiones, paso %1$d</string>
+    <string name="scheme_remove_step_cd">Quitar el paso %1$d</string>
+</resources>
