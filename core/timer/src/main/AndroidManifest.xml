@@ -16,11 +16,11 @@
 
     <application>
         <receiver
-            android:name="com.happy.codes.respiro.timer.TimerAlarmReceiver"
+            android:name="com.happy.codes.respiro.core.timer.TimerAlarmReceiver"
             android:exported="false" />
 
         <service
-            android:name="com.happy.codes.respiro.timer.TimerService"
+            android:name="com.happy.codes.respiro.core.timer.TimerService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
@@ -29,7 +29,7 @@
         </service>
 
         <receiver
-            android:name="com.happy.codes.respiro.timer.BootReceiver"
+            android:name="com.happy.codes.respiro.core.timer.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

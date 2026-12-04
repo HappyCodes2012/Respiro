@@ -48,10 +48,16 @@ follow an in-app language change); `RespiroApplication` runs them all in `onCrea
 
 ## Resources
 
-Each module owns its resources, with namespace `com.happy.codes.respiro.<core|feature>.<name>`.
-Kotlin packages were kept as they were (`com.happy.codes.respiro.ui.log`, `...data`, ...), so a
-package can span modules. A file using another module's resources imports that module's R
-with an alias: `import com.happy.codes.respiro.core.designsystem.R as DesignR`.
+Each module's Kotlin package and resource namespace are the same:
+`com.happy.codes.respiro.<core|feature>.<name>` (sub-packages such as `.di`, `.theme`,
+`.repository` inside it), and `com.happy.codes.respiro` for the app shell. A file using another
+module's resources imports that module's R with an alias:
+`import com.happy.codes.respiro.core.designsystem.R as DesignR`.
+
+Strings the system or the user's data keep are not tied to packages and must not follow a
+rename: the database and DataStore names, notification channel ids, intent actions and the
+FileProvider authority. Room's exported schemas live in a folder named after the database
+class (`core/database/schemas/<package>.LogDatabase`), so that folder moves with the class.
 
 Every Android module applies the translation lint rules (`MissingTranslation`,
 `ExtraTranslation`, `MissingQuantity` as errors): each string must exist in English and Spanish

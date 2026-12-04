@@ -49,31 +49,31 @@ import com.happy.codes.respiro.BuildConfig
 import com.happy.codes.respiro.R
 import com.happy.codes.respiro.core.designsystem.R as DesignR
 import com.happy.codes.respiro.core.ui.R as UiR
-import com.happy.codes.respiro.ui.paywall.ProFeature
-import com.happy.codes.respiro.ads.GatedBanner
-import com.happy.codes.respiro.domain.BillingMessage
-import com.happy.codes.respiro.domain.Lift
-import com.happy.codes.respiro.domain.LogEntry
-import com.happy.codes.respiro.domain.TimerState
-import com.happy.codes.respiro.domain.Weights
-import com.happy.codes.respiro.ui.components.NavItem
-import com.happy.codes.respiro.ui.components.RespiroNavBar
-import com.happy.codes.respiro.ui.components.RespiroTopBar
-import com.happy.codes.respiro.ui.log.LogDraft
-import com.happy.codes.respiro.ui.log.LogEntrySheet
-import com.happy.codes.respiro.ui.log.LiftsManagerScreen
-import com.happy.codes.respiro.ui.log.LogScreen
-import com.happy.codes.respiro.ui.log.PrFlash
-import com.happy.codes.respiro.ui.log.e1rmText
-import com.happy.codes.respiro.ui.onerm.OneRmScreen
-import com.happy.codes.respiro.ui.paywall.PaywallScreen
-import com.happy.codes.respiro.ui.plates.BarsManagerScreen
-import com.happy.codes.respiro.ui.plates.PlatesScreen
-import com.happy.codes.respiro.ui.plates.WarmupSchemeScreen
-import com.happy.codes.respiro.ui.settings.SettingsScreen
-import com.happy.codes.respiro.ui.theme.RespiroColors
-import com.happy.codes.respiro.ui.theme.RespiroMotion
-import com.happy.codes.respiro.ui.timer.TimerScreen
+import com.happy.codes.respiro.core.ui.ProFeature
+import com.happy.codes.respiro.core.ads.GatedBanner
+import com.happy.codes.respiro.core.domain.BillingMessage
+import com.happy.codes.respiro.core.domain.Lift
+import com.happy.codes.respiro.core.domain.LogEntry
+import com.happy.codes.respiro.core.domain.TimerState
+import com.happy.codes.respiro.core.domain.Weights
+import com.happy.codes.respiro.core.designsystem.component.NavItem
+import com.happy.codes.respiro.core.designsystem.component.RespiroNavBar
+import com.happy.codes.respiro.core.designsystem.component.RespiroTopBar
+import com.happy.codes.respiro.feature.log.LogDraft
+import com.happy.codes.respiro.feature.log.LogEntrySheet
+import com.happy.codes.respiro.feature.log.LiftsManagerScreen
+import com.happy.codes.respiro.feature.log.LogScreen
+import com.happy.codes.respiro.feature.log.PrFlash
+import com.happy.codes.respiro.core.ui.e1rmText
+import com.happy.codes.respiro.feature.onerm.OneRmScreen
+import com.happy.codes.respiro.feature.paywall.PaywallScreen
+import com.happy.codes.respiro.feature.plates.BarsManagerScreen
+import com.happy.codes.respiro.feature.plates.PlatesScreen
+import com.happy.codes.respiro.feature.plates.WarmupSchemeScreen
+import com.happy.codes.respiro.feature.settings.SettingsScreen
+import com.happy.codes.respiro.core.designsystem.theme.RespiroColors
+import com.happy.codes.respiro.core.designsystem.theme.RespiroMotion
+import com.happy.codes.respiro.feature.timer.TimerScreen
 import kotlinx.coroutines.launch
 
 enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
