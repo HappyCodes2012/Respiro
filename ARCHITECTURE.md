@@ -69,7 +69,15 @@ in the module that owns it.
 
 Library modules without `src/androidTest` build no test APK.
 
+## Static analysis
+
+Every module runs detekt (`respiro.detekt`, applied by the module conventions) with
+`config/detekt/detekt.yml` on top of the defaults: Compose-friendly naming and size rules, and
+`MagicNumber` off (weight tables and formula coefficients). Findings that predate detekt are in
+each module's `detekt-baseline.xml`; new code must pass. Fixing an old finding? Regenerate that
+module's baseline with `./gradlew :<module>:detektBaseline`.
+
 ```bash
-./gradlew test lint assembleDebug
+./gradlew test lint detekt assembleDebug
 ./gradlew connectedDebugAndroidTest
 ```

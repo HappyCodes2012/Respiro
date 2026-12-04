@@ -1,0 +1,26 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:Barbell.kt:fun plateColor: Color</ID>
+    <ID>MatchingDeclarationName:Barbell.kt:PlatePalette</ID>
+    <ID>MatchingDeclarationName:PlatesScreen.kt:PlatesContext</ID>
+    <ID>MatchingDeclarationName:PlatesShared.kt:PlatesMode</ID>
+    <ID>MaxLineLength:BarsManagerScreen.kt:Text(" " + unitLabel(settings.unit), style = RespiroType.Caption, color = RespiroColors.Muted, modifier = Modifier.padding(bottom = 2.dp))</ID>
+    <ID>MaxLineLength:PlatesScreen.kt:RollingText(Format.centi(result.total, locale), style = RespiroType.Total.copy(fontSize = 58.sp, lineHeight = 58.sp), color = RespiroColors.Accent)</ID>
+    <ID>MaxLineLength:SessionMode.kt:ActionButton</ID>
+    <ID>MaxLineLength:SessionMode.kt:InputBox(stringResource(R.string.session_reps_label), reps, { reps = it.filter(Char::isDigit).take(2) }, null, KeyboardType.Number, Modifier.width(110.dp))</ID>
+    <ID>MaxLineLength:SessionMode.kt:InputBox(stringResource(R.string.session_weight_label), weight, { weight = it.take(9) }, unitLabel(ctx.unit), KeyboardType.Decimal, Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:SessionMode.kt:Text(" " + stringResource(UiR.string.warmup_reps, unitLabel(ctx.unit), set.reps), style = RespiroType.CaptionSmall.copy(fontSize = 15.sp), color = RespiroColors.Muted)</ID>
+    <ID>MaxLineLength:SessionMode.kt:Text("$number", style = RespiroType.NumeralSmall.copy(fontSize = 15.sp, lineHeight = 15.sp), color = if (accent) RespiroColors.Accent else RespiroColors.Muted)</ID>
+    <ID>MaxLineLength:SessionMode.kt:Text(stringResource(R.string.session_per_side), style = RespiroType.Caption, color = RespiroColors.Muted, modifier = Modifier.align(Alignment.CenterVertically))</ID>
+    <ID>MaxLineLength:SessionMode.kt:number == 1 -&gt; Text(stringResource(R.string.session_start), style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)</ID>
+    <ID>MaxLineLength:SessionMode.kt:set.change.none -&gt; Text(stringResource(R.string.session_no_change), style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted)</ID>
+    <ID>MaxLineLength:TrayMode.kt:RollingText(Format.centi(total, locale), style = RespiroType.Total.copy(fontSize = 58.sp, lineHeight = 58.sp), color = RespiroColors.Accent)</ID>
+    <ID>MaxLineLength:TrayMode.kt:Text(unitLabel(ctx.unit), style = RespiroType.Unit.copy(fontSize = 24.sp), color = RespiroColors.Chalk, modifier = Modifier.padding(bottom = 6.dp))</ID>
+    <ID>MaxLineLength:WarmupSchemeScreen.kt:Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(R.string.scheme_remove_step_cd, number), tint = RespiroColors.Muted, modifier = Modifier.size(20.dp))</ID>
+    <ID>MaxLineLength:WarmupSchemeScreen.kt:RespiroCard</ID>
+    <ID>MaxLineLength:WarmupSchemeScreen.kt:Text(stringResource(R.string.scheme_percent_of_work), style = RespiroType.CaptionSmall.copy(fontSize = 14.sp), color = RespiroColors.Muted, maxLines = 1)</ID>
+    <ID>ReturnCount:WarmupSchemeScreen.kt:EditStep$fun toStep: WarmupStep?</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:PaywallScreen.kt:LegendItem(stringResource(R.string.paywall_not_included)) { Icon(painterResource(DesignR.drawable.ic_dash), null, tint = RespiroColors.Dim, modifier = Modifier.size(22.dp)) }</ID>
+    <ID>MaxLineLength:PaywallScreen.kt:Row</ID>
+    <ID>MaxLineLength:PaywallScreen.kt:Text(stringResource(DesignR.string.pro_badge), style = RespiroType.Numeral.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.08.em), color = RespiroColors.Chalk)</ID>
+    <ID>MaxLineLength:PaywallScreen.kt:Text(stringResource(R.string.paywall_pro).caps(), style = RespiroType.Overline.copy(fontWeight = FontWeight.Bold), color = RespiroColors.Ground)</ID>
+    <ID>MaxLineLength:PaywallScreen.kt:Text(stringResource(R.string.paywall_you_tapped).caps(), style = RespiroType.Badge.copy(fontSize = 12.sp), color = RespiroColors.Accent)</ID>
+  </CurrentIssues>
+</SmellBaseline>

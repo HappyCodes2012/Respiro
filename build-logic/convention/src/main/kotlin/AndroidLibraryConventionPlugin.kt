@@ -13,6 +13,7 @@ import org.gradle.kotlin.dsl.dependencies
 class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libs.pluginId("android-library"))
+        pluginManager.apply("respiro.detekt")
         extensions.configure<LibraryExtension> {
             configureAndroidCommon()
             defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -30,8 +31,12 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             add("testImplementation", libs.lib("junit"))
             add("testImplementation", libs.lib("kotlinx-coroutines-test"))
             add("testImplementation", libs.lib("turbine"))
-            add("androidTestImplementation", libs.lib("androidx-test-runner"))
-            add("androidTestImplementation", libs.lib("androidx-junit"))
+        }
+        if (file("src/androidTest").exists()) {
+            dependencies {
+                add("androidTestImplementation", libs.lib("androidx-test-runner"))
+                add("androidTestImplementation", libs.lib("androidx-junit"))
+            }
         }
     }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:SettingsScreen.kt:DetailLinkRow(stringResource(R.string.settings_comp_colors), stringResource(R.string.settings_comp_colors_note), pro = true, onClick = { onOpenPaywall(ProFeature.COMP_COLORS) })</ID>
+  </CurrentIssues>
+</SmellBaseline>

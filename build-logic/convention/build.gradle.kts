@@ -24,6 +24,8 @@ dependencies {
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.room.gradlePlugin)
     compileOnly(libs.hilt.gradlePlugin)
+    // Applied by respiro.detekt, so it must be on the plugin classpath, not compileOnly.
+    implementation(libs.detekt.gradlePlugin)
 }
 
 gradlePlugin {
@@ -51,6 +53,10 @@ gradlePlugin {
         register("hilt") {
             id = libs.plugins.respiro.hilt.get().pluginId
             implementationClass = "HiltConventionPlugin"
+        }
+        register("detekt") {
+            id = libs.plugins.respiro.detekt.get().pluginId
+            implementationClass = "DetektConventionPlugin"
         }
         register("jvmLibrary") {
             id = libs.plugins.respiro.jvm.library.get().pluginId
